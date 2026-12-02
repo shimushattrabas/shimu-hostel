@@ -22,7 +22,7 @@ function AnimatedRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/shimu-hostel">
       <AnimatedRoutes />
     </BrowserRouter>
   );
