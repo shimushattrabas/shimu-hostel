@@ -1,0 +1,176 @@
+
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  LockKeyhole,
+  UserRound,
+  Home,
+  ShieldCheck
+} from "lucide-react";
+
+import "../css/Login.css";
+
+function Login() {
+  const navigate = useNavigate();
+
+  const handleLogin = (event) => {
+    event.preventDefault();
+    navigate("/dashboard");
+  };
+
+  return (
+    <motion.main
+      className="login-page"
+      initial={{ opacity: 0, scale: 1.04, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96, y: -15 }}
+      transition={{
+        duration: 0.45,
+        ease: [0.22, 1, 0.36, 1]
+      }}
+    >
+
+      {/* Background Decorations */}
+      <div className="login-orb orb-one"></div>
+      <div className="login-orb orb-two"></div>
+      <div className="login-orb orb-three"></div>
+
+      {/* Back Button */}
+      <button
+        className="back-button"
+        onClick={() => navigate("/")}
+      >
+        <ArrowLeft size={19} />
+        <span>Back to Welcome</span>
+      </button>
+
+      {/* Login Container */}
+      <section className="login-container">
+
+        {/* Left Side */}
+        <div className="login-intro">
+
+          <div className="login-brand">
+            <div className="login-brand-icon">
+              <Home size={25} />
+            </div>
+            <span>Shimu Hostel</span>
+          </div>
+
+          <div className="intro-content">
+            <span className="intro-tag">
+              <span className="intro-dot"></span>
+              WELCOME BACK
+            </span>
+
+            <h1>
+              Your Home.
+              <br />
+              Your <span>Space.</span>
+            </h1>
+
+            <p>
+              Every great day starts with a place
+              you belong. Welcome back to Shimu
+              Hostel.
+            </p>
+
+            <div className="intro-decoration">
+              <div className="decoration-circle">
+                <Home size={34} />
+              </div>
+              <div className="decoration-lines">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+
+          <div className="intro-footer">
+            A place to belong. A family to grow with.
+          </div>
+
+        </div>
+
+        {/* Right Side */}
+        <div className="login-form-area">
+
+          <div className="login-heading">
+            <span className="form-eyebrow">
+              MEMBER ACCESS
+            </span>
+
+            <h2>Welcome Back!</h2>
+
+            <p>
+              Enter your credentials to continue.
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin}>
+
+            <div className="form-group">
+              <label htmlFor="username">
+                Username
+              </label>
+
+              <div className="input-wrapper">
+                <UserRound size={19} />
+
+                <input
+                  id="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="password">
+                Password
+              </label>
+
+              <div className="input-wrapper">
+                <LockKeyhole size={19} />
+
+                <input
+                  id="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="login-submit"
+            >
+              <span>Login ( Demo Dashboard )</span>
+              <ArrowRight size={19} />
+            </button>
+
+          </form>
+
+          <div className="login-security">
+            <ShieldCheck size={17} />
+            <span>Shimu Hostel Member Portal</span>
+          </div>
+
+        </div>
+
+      </section>
+
+      <footer className="login-bottom">
+        © Shimu Hostel · All rights reserved
+      </footer>
+
+    </motion.main>
+  );
+}
+
+export default Login;
