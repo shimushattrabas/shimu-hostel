@@ -2,9 +2,9 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 
-import Welcome from "./pages/jsx/Welcome";
-import Login from "./pages/jsx/Login";
-import Dashboard from "./pages/jsx/Member_Dashboard";
+import Welcome from "./pages/Welcome";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Member_Dashboard";
 
 function AnimatedRoutes() {
   const location = useLocation();
