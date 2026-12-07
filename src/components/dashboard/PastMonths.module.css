@@ -1,0 +1,69 @@
+
+.pastMonthsSection {
+  margin: 20px 6% 30px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e8efe9;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #25452e08;
+}
+
+.pastMonthsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  color: #32834e;
+}
+
+.pastMonthsHeading h2 {
+  margin-top: 7px;
+  font-size: 21px;
+  color: #263b2c;
+  letter-spacing: -0.5px;
+}
+
+.sectionEyebrow {
+  color: #4b9862;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.pastMonthsButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border: 1px solid #dceee1;
+  border-radius: 13px;
+  background: #f0f8f2;
+  color: #32834e;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.pastMonthsButton:hover {
+  background: #e3f2e7;
+  border-color: #b9dfc4;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+  .pastMonthsSection {
+    margin: 15px 5% 25px;
+    padding: 18px;
+  }
+
+  .pastMonthsHeading h2 {
+    font-size: 19px;
+  }
+
+  .pastMonthsButton {
+    padding: 14px;
+    font-size: 12px;
+  }
+}

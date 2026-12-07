@@ -1,0 +1,198 @@
+
+.chartSection {
+  margin: 20px 6% 25px;
+  padding: 25px;
+  border: 1px solid #e8efe9;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #25452e08;
+}
+/* Chart Heading */
+
+.chartHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.sectionEyebrow {
+  color: #4b9862;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.chartHeading h2 {
+  font-size: 21px;
+  margin-top: 7px;
+  letter-spacing: -0.6px;
+}
+
+.chartTrend {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #e7f3e9;
+  color: #32834e;
+}
+
+/* Chart Legend */
+
+.chartLegend {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.chartLegend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #809087;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.legendMeals,
+.legendRice {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legendMeals {
+  background: #54a96c;
+}
+
+.legendRice {
+  background: #78a9dc;
+}
+
+/* Bar Chart */
+
+.barChart {
+  height: 190px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.chartColumn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.bars {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+}
+
+.bar {
+  width: 15px;
+  max-width: 40%;
+  border-radius: 6px 6px 2px 2px;
+  min-height: 3px;
+}
+
+.mealsBar {
+  background: #79c58c;
+}
+
+.riceBar {
+  background: #9dc2e8;
+}
+
+.currentBar {
+  filter: saturate(1.2);
+  box-shadow: 0 3px 10px #00000012;
+}
+
+.chartColumn > span {
+  color: #8a9890;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.currentMonth {
+  color: #32834e !important;
+  font-weight: 800 !important;
+}
+
+/* Chart Footer */
+
+.chartFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #edf2ee;
+}
+
+.chartFooter span {
+  color: #91a096;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Desktop */
+
+@media (min-width: 1000px) {
+  .chartSection {
+    padding: 35px 6%;
+  }
+
+  .barChart {
+    height: 220px;
+  }
+
+  .bar {
+    width: 22px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .chartSection {
+    margin: 15px 6% 25px;
+    padding: 18px;
+    }
+
+  .chartHeading h2 {
+    font-size: 19px;
+  }
+
+  .barChart {
+    height: 160px;
+    gap: 5px;
+  }
+
+  .bars {
+    gap: 3px;
+  }
+
+  .bar {
+    width: 11px;
+  }
+
+  .chartFooter span {
+    font-size: 9px;
+  }
+}

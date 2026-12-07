@@ -10,6 +10,7 @@ import {
   Settings
 } from "lucide-react";
 
+import Meals from "./Meals";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import ProfileHeader from "../components/profile/ProfileHeader";
 import RecordCards from "../components/dashboard/RecordCards";
@@ -50,14 +51,19 @@ function Dashboard() {
 
   // Handle dashboard scrolling
   const handleScroll = (event) => {
+    // অন্য section-এ scroll করলে Profile-এর state পরিবর্তন হবে না
+    if (activeTab !== "home") return;
+
     const scrollPosition = event.currentTarget.scrollTop;
 
     setIsScrolled((previous) => {
+      // একবার ছোট হলে একেবারে উপরে না আসা পর্যন্ত ছোটই থাকবে
       if (previous) {
-        return scrollPosition > 160;
+        return scrollPosition > 40;
       }
 
-      return scrollPosition > 240;
+      // আগের 240px-এর পরিবর্তে অল্প scroll করলেই ছোট হবে
+      return scrollPosition > 80;
     });
   };
 
@@ -69,10 +75,8 @@ function Dashboard() {
     const container = document.querySelector(".dashboard-scroll");
 
     if (container) {
-      container.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
+      // Section পরিবর্তনের সময় scroll animation হবে না
+      container.scrollTop = 0;
     }
   };
 
@@ -83,6 +87,7 @@ function Dashboard() {
       onNavigate={handleNavigation}
       profileImage={profileImage}
       onScroll={handleScroll}
+      isScrolled={isScrolled}
     >
 
       <AnimatePresence mode="wait">
@@ -98,11 +103,6 @@ function Dashboard() {
             transition={{ duration: 0.35 }}
           >
 
-            <ProfileHeader
-              profileImage={profileImage}
-              isScrolled={isScrolled}
-            />
-
             <RecordCards />
 
             <ConsumptionChart monthlyData={monthlyData} />
@@ -115,13 +115,19 @@ function Dashboard() {
 
           </motion.section>
 
+        ) : activeTab === "meals" ? (
+          <Meals
+            key="meals"
+            profileImage={profileImage}
+          />
         ) : (
 
-          <UnderDevelopment
-            title={selectedTab.label}
-            Icon={selectedTab.icon}
-            onBack={() => handleNavigation("home")}
-          />
+        <UnderDevelopment
+          key={activeTab}
+          title={selectedTab.label}
+          Icon={selectedTab.icon}
+          onBack={() => handleNavigation("home")}
+        />
 
         )}
 

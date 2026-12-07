@@ -1,6 +1,7 @@
 
 import Sidebar from "../navigation/Sidebar";
 import BottomNav from "../navigation/BottomNav";
+import ProfileHeader from "../profile/ProfileHeader";
 
 function DashboardLayout({
   children,
@@ -8,12 +9,17 @@ function DashboardLayout({
   activeTab,
   onNavigate,
   profileImage,
-  onScroll
+  onScroll,
+  isScrolled
 }) {
+  const isHome = activeTab === "home";
+
+  // Dashboard-এ scroll করলে অথবা অন্য section-এ গেলে compact হবে
+  const isCompact = !isHome || isScrolled;
+
   return (
     <div className="dashboard-layout">
 
-      {/* Desktop Sidebar */}
       <Sidebar
         navigation={navigation}
         activeTab={activeTab}
@@ -21,24 +27,27 @@ function DashboardLayout({
         profileImage={profileImage}
       />
 
-      {/* Main Area */}
       <main className="dashboard-main">
-
-        {/* Scrollable Content */}
         <div
           className="dashboard-scroll"
           onScroll={onScroll}
         >
+
+          <ProfileHeader
+            profileImage={profileImage}
+            isCompact={isCompact}
+            showCover={isHome}
+          />
+
           {children}
+
         </div>
 
-        {/* Permanent Bottom Navigation */}
         <BottomNav
           navigation={navigation}
           activeTab={activeTab}
           onNavigate={onNavigate}
         />
-
       </main>
     </div>
   );

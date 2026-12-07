@@ -1,68 +1,69 @@
 
 import { Utensils, TrendingUp, CalendarDays } from "lucide-react";
 import { motion } from "framer-motion";
+import styles from "./RecordCards.module.css";
 
 function RecordCards() {
   return (
-    <section className="records-section">
+    <section className={styles.recordsSection}>
 
-      <div className="section-heading">
+      <div className={styles.sectionHeading}>
         <div>
-          <span className="section-eyebrow">
+          <span className={styles.sectionEyebrow}>
             YOUR ACTIVITY
           </span>
 
           <h2>
             Your Records
-            <span className="month-label">
+            <span className={styles.monthLabel}>
               December
             </span>
           </h2>
         </div>
 
-        <div className="month-icon">
+        <div className={styles.monthIcon}>
           <CalendarDays size={21} />
         </div>
       </div>
 
       {/* Meal Card */}
       <motion.div
-        className="record-card meal-card"
+        className={`${styles.recordCard} ${styles.mealCard}`}
         whileHover={{ y: -4 }}
         transition={{ duration: 0.2 }}
       >
-        <div className="record-icon meal-icon">
+        <div className={`${styles.recordIcon} ${styles.mealIcon}`}>
           <Utensils size={25} />
         </div>
 
-        <div className="record-info">
+        <div className={styles.recordInfo}>
           <span>MEALS CONSUMED</span>
           <strong>54</strong>
           <small>Total meals this month</small>
         </div>
 
-        <div className="record-decoration meal-decoration">
+        <div className={`${styles.recordDecoration} ${styles.mealDecoration}`}>
           <Utensils size={85} />
         </div>
       </motion.div>
 
       {/* Rice Card */}
       <motion.div
-        className="record-card rice-card"
+        className={`${styles.recordCard} ${styles.riceCard}`}
         whileHover={{ y: -4 }}
         transition={{ duration: 0.2 }}
       >
-        <div className="record-icon rice-icon">
+        <div className={`${styles.recordIcon} ${styles.riceIcon}`}>
           <TrendingUp size={25} />
         </div>
 
-        <div className="record-info">
+        <div className={styles.recordInfo}>
           <span>RICE CONSUMED</span>
           <strong>43</strong>
           <small>Total rice this month</small>
         </div>
 
-        <div className="record-decoration rice-decoration">
+        <div className={`${styles.recordDecoration} ${styles.riceDecoration}`}>
           <TrendingUp size={85} />
         </div>
       </motion.div>

@@ -1,0 +1,270 @@
+
+.mealsPage {
+  width: 100%;
+  padding-bottom: 35px;
+}
+
+.mealsSection {
+  padding: 30px 6% 20px;
+}
+
+/* Section Heading */
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.sectionEyebrow {
+  color: #4b9862;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.sectionHeading h2 {
+  margin-top: 7px;
+  font-size: 23px;
+  color: #263b2c;
+  letter-spacing: -0.7px;
+}
+
+.headingIcon,
+.selectedCalendarIcon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #e7f3e9;
+  color: #32834e;
+}
+
+/* Selected Day Card */
+
+.selectedCard {
+  padding: 23px;
+  border: 1px solid #dceee1;
+  border-radius: 21px;
+  background: linear-gradient(125deg, #e8f6ec, #f7fbf7);
+  box-shadow: 0 8px 25px #25452e08;
+  margin-bottom: 30px;
+}
+
+.selectedCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.todayLabel {
+  color: #32834e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.selectedCardTop h3 {
+  color: #263b2c;
+  font-size: 20px;
+  margin-top: 6px;
+}
+
+.mealStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.statItem {
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  border: 1px solid #e1eee4;
+  border-radius: 14px;
+  background: #ffffffc9;
+}
+
+.statIcon {
+  color: #398953;
+}
+
+.statItem > span {
+  color: #829187;
+  font-size: 11px;
+}
+
+.statItem strong {
+  color: #286e40;
+  font-size: 25px;
+}
+
+.changeButton {
+  width: 100%;
+  margin-top: 17px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #32834e;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.changeButton:hover {
+  background: #256d3e;
+}
+
+/* Remaining Days */
+
+.remainingHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.remainingHeading h3 {
+  color: #263b2c;
+  font-size: 17px;
+}
+
+.remainingHeading p {
+  margin-top: 5px;
+  color: #89968d;
+  font-size: 11px;
+}
+
+.remainingHeading > span {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #e8f4eb;
+  color: #32834e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Day Cards */
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dayCard {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e6eee8;
+  border-radius: 15px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.dayCard:hover {
+  border-color: #a9d5b5;
+}
+
+.dayCardDate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dayCardDate > strong {
+  color: #32834e;
+  font-size: 25px;
+}
+
+.dayCardDate div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dayCardDate span {
+  color: #435448;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dayCardDate small {
+  color: #9aa69d;
+  font-size: 9px;
+}
+
+.dayCardStats {
+  display: flex;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid #edf2ee;
+}
+
+.dayCardStats span {
+  color: #78877c;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .mealsSection {
+    padding: 25px 5% 15px;
+  }
+
+  .sectionHeading h2 {
+    font-size: 21px;
+  }
+
+  .selectedCard {
+    padding: 17px;
+    border-radius: 18px;
+  }
+
+  .selectedCardTop h3 {
+    font-size: 18px;
+  }
+
+  .mealStats {
+    gap: 7px;
+  }
+
+  .statItem {
+    padding: 11px 8px;
+  }
+
+  .statItem > span {
+    font-size: 10px;
+  }
+
+  .statItem strong {
+    font-size: 22px;
+  }
+
+  .daysGrid {
+    gap: 9px;
+  }
+
+  .dayCard {
+    padding: 11px;
+  }
+
+  .dayCardStats {
+    gap: 8px;
+  }
+
+  .dayCardStats span {
+    font-size: 9px;
+  }
+}
