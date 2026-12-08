@@ -1,0 +1,544 @@
+
+/* =================================
+   PROFILE HEADER
+================================= */
+
+.profileHeader {
+  display: contents;
+}
+
+/* Cover photo */
+
+.coverTrack {
+  height: 245px;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  overflow: hidden;
+  transition: height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profileCover {
+  height: 245px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #dcefe0;
+}
+
+.profileCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 25px 6%;
+  background: linear-gradient(
+    transparent 40%,
+    #102c1b75
+  );
+}
+
+.coverOverlay span {
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Main profile */
+
+.profileSection {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  box-sizing: border-box;
+  background-color: white;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  overflow-anchor: none;
+
+  transition:
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    min-height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease,
+    opacity 0.35s ease,
+    transform 0.45s ease;
+}
+
+/* Profile avatar */
+
+.profileAvatar {
+  position: absolute;
+  top: -78px;
+  left: 6%;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  border: 7px solid white;
+  background: #e3f0e5;
+  overflow: hidden;
+  box-shadow: 0 5px 20px #183c251c;
+  z-index: 2;
+
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.45s ease,
+    border-width 0.45s ease;
+}
+
+.profileAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Profile details */
+
+.profileDetails {
+  transition:
+    margin 0.45s ease,
+    padding 0.45s ease,
+    transform 0.45s ease;
+}
+
+.profileDetails h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #233c2c;
+
+  transition:
+    font-size 0.45s ease,
+    letter-spacing 0.45s ease;
+}
+
+.profileDescription {
+  margin-top: 5px;
+  color: #819287;
+  font-size: 13px;
+}
+
+
+
+/* =================================
+   PROFILE INFORMATION
+================================= */
+
+.profileDetails h1 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.profileDescription {
+  margin: 5px 0 0;
+  color: #819287;
+  font-size: 13px;
+}
+
+/* Profile metadata */
+
+.profileMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  color: #718277;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.profileMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.profileMeta svg {
+  flex-shrink: 0;
+  color: #398653;
+}
+
+.metaDot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #319b59;
+}
+
+/* Member status badge */
+
+.memberStatus {
+  position: absolute;
+  top: 25px;
+  right: 6%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 30px;
+  background: #eaf7ed;
+  color: #32834c;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.memberStatus span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #32a85b;
+  flex-shrink: 0;
+}
+
+/* Compact profile information */
+
+.isCompact .profileMeta {
+  display: flex;
+  align-items: center;
+  margin-top: 3px;
+  gap: 10px;
+  font-size: 9px;
+}
+
+.isCompact .memberStatus {
+  display: none;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .profileMeta {
+    gap: 11px;
+    font-size: 10px;
+  }
+
+  .memberStatus {
+    top: 13px;
+    right: 5%;
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+
+  .isCompact .profileMeta {
+    gap: 7px;
+    font-size: 8px;
+  }
+}
+
+
+/* =================================
+   COMPACT PROFILE
+================================= */
+
+.isCompact {
+  min-height: 72px;
+  height: 72px;
+  padding: 8px 6%;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 7px 22px #193c2510;
+}
+
+.isCompact .profileAvatar {
+  top: 10px;
+  left: 6%;
+  width: 52px;
+  height: 52px;
+  border-width: 3px;
+}
+
+.isCompact .profileDetails {
+  margin-left: 68px;
+  padding: 0;
+}
+
+.isCompact .profileDetails h1 {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+
+.isCompact .profileDescription {
+  display: none;
+}
+
+.isCompact .profileMeta {
+  margin-top: 3px;
+  font-size: 9px;
+  gap: 10px;
+}
+
+.isCompact .memberStatus {
+  display: none;
+}
+
+/* =================================
+   NAVIGATION TRANSITIONS
+================================= */
+
+/* Other sections: cover collapses upward */
+
+.compact .coverTrack {
+  height: 0;
+}
+
+/* Settings: entire profile disappears upward */
+
+.hidden .coverTrack {
+  height: 0;
+}
+
+.hidden .profileSection {
+  min-height: 0;
+  height: 0;
+  padding: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-25px);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* =================================
+   TABLET / MOBILE
+================================= */
+
+@media (max-width: 600px) {
+
+  .coverTrack,
+  .profileCover {
+    height: 190px;
+  }
+
+  .profileSection {
+    padding: 66px 5% 23px;
+  }
+
+  .profileAvatar {
+    left: 5%;
+    width: 118px;
+    height: 118px;
+    top: -63px;
+    border-width: 5px;
+  }
+
+  .profileDetails h1 {
+    font-size: 23px;
+  }
+
+  .profileMeta {
+    gap: 11px;
+    font-size: 10px;
+  }
+
+  .isCompact {
+    min-height: 66px;
+    height: 66px;
+    padding: 7px 5%;
+  }
+
+  .isCompact .profileAvatar {
+    width: 46px;
+    height: 46px;
+    top: 10px;
+    left: 5%;
+  }
+
+  .isCompact .profileDetails {
+    margin-left: 57px;
+  }
+
+  .isCompact .profileDetails h1 {
+    font-size: 14px;
+  }
+
+  .isCompact .profileMeta {
+    font-size: 8px;
+    gap: 7px;
+  }
+}
+
+/* =================================
+   DESKTOP
+================================= */
+
+@media (min-width: 1000px) {
+
+  .profileHeader {
+    max-width: 100%;
+  }
+
+  .coverTrack,
+  .profileCover {
+    height: 300px;
+  }
+
+  .profileSection {
+    position: relative;
+    min-height: 170px;
+    height: auto;
+    padding: 85px 6% 24px;
+    display: block;
+  }
+
+  .profileAvatar {
+    width: 160px;
+    height: 160px;
+    top: -90px;
+    left: 6%;
+  }
+
+  .profileDetails {
+    margin-left: 0;
+  }
+
+  /* Other sections: hide the entire header immediately */
+
+  .profileHeader.compact,
+  .profileHeader.hidden {
+    display: none !important;
+  }
+
+  /* Dashboard: retain the full profile even after scrolling */
+
+  .scrollCompact .coverTrack {
+    height: 300px;
+    transition: none;
+  }
+
+  .scrollCompact .profileSection {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: 170px;
+    height: auto;
+    padding: 85px 6% 24px;
+    display: block;
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .scrollCompact .profileAvatar {
+    width: 160px;
+    height: 160px;
+    top: -90px;
+    left: 6%;
+    border-width: 7px;
+  }
+
+  .scrollCompact .profileDetails {
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .scrollCompact .profileDetails h1 {
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+
+  .scrollCompact .profileDescription {
+    display: block;
+  }
+
+  .scrollCompact .profileMeta {
+    margin-top: 14px;
+    font-size: 12px;
+    gap: 18px;
+  }
+
+  .scrollCompact .memberStatus {
+    display: flex;
+  }
+}
+
+
+/* =================================
+   DESKTOP PROFILE NAVIGATION
+================================= */
+
+@media (min-width: 1000px) {
+
+  /* Hide Settings immediately */
+
+  .profileHeader.hidden {
+    display: none !important;
+  }
+
+  /*
+    Other sections:
+    Hide compact profile without animation.
+    Keep the collapsed state ready for expansion.
+  */
+
+  .profileHeader.compact {
+    visibility: hidden;
+  }
+
+  .profileHeader.compact .coverTrack {
+    height: 0;
+    transition: none !important;
+  }
+
+  .profileHeader.compact .profileSection {
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0 auto;
+    overflow: hidden;
+    opacity: 0;
+    transform: none;
+    box-shadow: none;
+    transition: none !important;
+  }
+
+  .profileHeader.compact .profileAvatar,
+  .profileHeader.compact .profileDetails,
+  .profileHeader.compact .profileDetails h1 {
+    transition: none !important;
+  }
+}
+
+
+/* =================================
+   COMPACT PROFILE - OTHER SECTIONS
+================================= */
+
+.profileHeader.compact {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.profileHeader.compact .coverTrack {
+  height: 0;
+  transition: none !important;
+}
+
+.profileHeader.compact .profileSection {
+  opacity: 1;
+  transform: none;
+  overflow: visible;
+  box-shadow: 0 7px 22px #193c2510;
+  transition: none !important;
+}
+
+.profileHeader.compact .profileAvatar,
+.profileHeader.compact .profileDetails,
+.profileHeader.compact .profileDetails h1 {
+  transition: none !important;
+  animation: none !important;
+}

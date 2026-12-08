@@ -12,10 +12,15 @@ function DashboardLayout({
   onScroll,
   isScrolled
 }) {
-  const isHome = activeTab === "home";
 
-  // Dashboard-এ scroll করলে অথবা অন্য section-এ গেলে compact হবে
-  const isCompact = !isHome || isScrolled;
+  const profileMode =
+    activeTab === "settings"
+      ? "hidden"
+      : activeTab === "home"
+        ? isScrolled
+          ? "scrollCompact"
+          : "expanded"
+        : "compact";
 
   return (
     <div className="dashboard-layout">
@@ -28,6 +33,7 @@ function DashboardLayout({
       />
 
       <main className="dashboard-main">
+
         <div
           className="dashboard-scroll"
           onScroll={onScroll}
@@ -35,8 +41,7 @@ function DashboardLayout({
 
           <ProfileHeader
             profileImage={profileImage}
-            isCompact={isCompact}
-            showCover={isHome}
+            mode={profileMode}
           />
 
           {children}
@@ -48,6 +53,7 @@ function DashboardLayout({
           activeTab={activeTab}
           onNavigate={onNavigate}
         />
+
       </main>
     </div>
   );

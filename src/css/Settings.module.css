@@ -1,0 +1,391 @@
+
+.settingsPage {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+  color: #203b2b;
+}
+
+.settingsHome,
+.developmentPage {
+  width: 100%;
+}
+
+.pageHeading {
+  margin: 30px 6% 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #78a987;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.pageHeading h2,
+.detailHeading h2 {
+  margin: 0;
+  color: #203b2b;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.pageHeading p {
+  margin: 6px 0 0;
+  color: #8a9b8f;
+  font-size: 12px;
+}
+
+.headingIcon {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  color: #398653;
+  background: #eaf5ed;
+  border-radius: 15px;
+}
+
+/* Account Card */
+
+.accountCard {
+  margin: 0 6% 30px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #e8efe9;
+  border-radius: 18px;
+  box-shadow: 0 7px 22px #25452e08;
+}
+
+.accountAvatar {
+  width: 55px;
+  height: 55px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.accountAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 2px solid #e2eee5;
+  border-radius: 50%;
+}
+
+.accountAvatar span {
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #398653;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.accountInfo {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.accountInfo strong {
+  overflow: hidden;
+  color: #294b34;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountInfo span {
+  color: #91a096;
+  font-size: 11px;
+}
+
+.accountArrow {
+  color: #9aaca0;
+}
+
+/* Setting Groups */
+
+.settingGroup {
+  margin: 0 6% 25px;
+}
+
+.settingGroup h3 {
+  margin: 0 0 10px 5px;
+  color: #89a18e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.settingList {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8efe9;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px #25452e06;
+}
+
+.settingItem {
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #eff3ef;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settingItem:last-child {
+  border-bottom: none;
+}
+
+.settingItem:hover {
+  background: #f7faf7;
+}
+
+.settingIcon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #438a57;
+  background: #edf6ef;
+  border-radius: 13px;
+}
+
+.settingText {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.settingText strong {
+  color: #31523a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settingText small {
+  color: #97a39a;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.settingExtra {
+  color: #83a18a;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.settingChevron {
+  flex-shrink: 0;
+  color: #a0b0a4;
+}
+
+/* Version */
+
+.versionInfo {
+  margin: 35px 6% 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.versionInfo span {
+  color: #8eaa95;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.versionInfo small {
+  color: #aab5ac;
+  font-size: 10px;
+}
+
+/* Development Screen */
+
+.detailHeading {
+  margin: 30px 6% 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.detailIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #398653;
+  background: #eaf5ed;
+  border-radius: 15px;
+}
+
+.detailHeading h2 {
+  font-size: 21px;
+}
+
+.developmentContent {
+  min-height: 430px;
+  margin: 20px 6%;
+  padding: 35px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e8efe9;
+  border-radius: 22px;
+  box-shadow: 0 8px 25px #25452e08;
+}
+
+.constructionIcon {
+  width: 82px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  color: #438c58;
+  background: #edf7ef;
+  border: 1px solid #dceee0;
+  border-radius: 25px;
+}
+
+.developmentContent h3 {
+  margin: 23px 0 8px;
+  color: #31523a;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.developmentContent p {
+  margin: 0;
+  color: #8b9b90;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.developmentBadge {
+  margin-top: 19px;
+  padding: 8px 13px;
+  color: #5b966b;
+  background: #edf7ef;
+  border: 1px solid #dfefe2;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.goBackButton {
+  min-width: 145px;
+  margin-top: 30px;
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #fff;
+  background: #32834d;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px #32834d25;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.goBackButton:hover {
+  background: #256e3e;
+  transform: translateY(-2px);
+}
+
+.bottomSpace {
+  height: 30px;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .pageHeading {
+    margin: 23px 5% 18px;
+  }
+
+  .pageHeading h2 {
+    font-size: 22px;
+  }
+
+  .accountCard {
+    margin: 0 5% 25px;
+    padding: 14px;
+  }
+
+  .settingGroup {
+    margin: 0 5% 22px;
+  }
+
+  .settingItem {
+    min-height: 70px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .settingIcon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+  }
+
+  .settingText strong {
+    font-size: 12px;
+  }
+
+  .settingText small {
+    font-size: 9px;
+  }
+
+  .settingExtra {
+    font-size: 9px;
+  }
+
+  .developmentContent {
+    min-height: 390px;
+    margin: 20px 5%;
+  }
+
+  .detailHeading {
+    margin: 23px 5% 0;
+  }
+
+  .versionInfo {
+    margin-top: 30px;
+  }
+}

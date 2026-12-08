@@ -1,0 +1,765 @@
+
+.balancePage {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+  color: #243c2d;
+}
+
+/* Shared */
+
+.eyebrow {
+  display: block;
+  color: #4b9862;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.section {
+  padding: 30px 6% 5px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.sectionHeading h2 {
+  margin-top: 7px;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.sectionHeading p {
+  margin-top: 6px;
+  color: #91a096;
+  font-size: 11px;
+}
+
+.countBadge {
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: #eaf5ed;
+  color: #398653;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Deposit Overview */
+
+.depositOverview {
+  position: relative;
+  overflow: hidden;
+  margin: 25px 6% 0;
+  padding: 25px;
+  border-radius: 22px;
+  color: white;
+  background: linear-gradient(125deg, #176b3a, #32975a);
+  box-shadow: 0 12px 30px #217c4530;
+}
+
+.depositOverview::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  right: -65px;
+  bottom: -90px;
+  border: 1px solid #ffffff25;
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px #ffffff0b,
+              0 0 0 50px #ffffff08;
+}
+
+.overviewTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.overviewTop .eyebrow {
+  color: #c4e7ce;
+}
+
+.overviewTop h2 {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.overviewIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: white;
+  background: #ffffff20;
+}
+
+.depositOverview h1 {
+  margin-top: 22px;
+  font-size: clamp(32px, 7vw, 43px);
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+
+.overviewFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #ffffff30;
+  color: #d7eddd;
+  font-size: 11px;
+}
+
+.overviewFooter span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Deposit History */
+
+.depositList,
+.balanceList {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.depositCard {
+  overflow: hidden;
+  border: 1px solid #e6eee8;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 5px 18px #25452e06;
+}
+
+.depositButton {
+  width: 100%;
+  min-height: 85px;
+  padding: 14px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.depositIcon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #27834a;
+  background: #e9f5ec;
+}
+
+.depositInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.depositInfo strong,
+.depositInfo span {
+  display: block;
+}
+
+.depositInfo strong {
+  font-size: 17px;
+  color: #286d40;
+}
+
+.depositInfo span {
+  margin-top: 5px;
+  color: #9aa79d;
+  font-size: 10px;
+}
+
+.depositRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #398653;
+}
+
+.depositRight span {
+  max-width: 95px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #eef7f0;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rotated {
+  transform: rotate(180deg);
+}
+
+.depositRight svg,
+.expandIcon svg,
+.pastButton > svg {
+  transition: transform 0.3s ease;
+}
+
+.depositDetails,
+.balanceDetails,
+.pastList {
+  overflow: hidden;
+}
+
+.depositDetails {
+  padding: 0 16px 16px 69px;
+}
+
+.depositDetails > p {
+  margin-bottom: 10px;
+  color: #91a096;
+  font-size: 10px;
+}
+
+.detailRow,
+.breakdownRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid #edf2ee;
+  font-size: 11px;
+}
+
+.detailRow span,
+.breakdownRow span {
+  color: #748579;
+}
+
+.detailRow strong,
+.breakdownRow strong {
+  color: #315f3d;
+  white-space: nowrap;
+}
+
+/* Unpaid Balance */
+
+.pendingIcon,
+.chartIcon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #398653;
+  background: #eaf5ed;
+}
+
+.balanceCard {
+  overflow: hidden;
+  border: 1px solid #e5ede7;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 6px 20px #25452e08;
+}
+
+.balanceButton {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.balanceCardTop,
+.balanceCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.monthName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #536e5b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.currentBadge,
+.previousBadge {
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.currentBadge {
+  color: #a56b1d;
+  background: #fff3df;
+}
+
+.previousBadge {
+  color: #64806b;
+  background: #edf3ee;
+}
+
+.balanceCardBottom {
+  margin-top: 18px;
+}
+
+.balanceCardBottom > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.balanceCardBottom strong {
+  color: #287744;
+  font-size: 27px;
+  letter-spacing: -0.7px;
+}
+
+.balanceCardBottom span {
+  color: #91a096;
+  font-size: 10px;
+}
+
+.expandIcon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #398653;
+  background: #edf6ef;
+}
+
+.balanceDetails {
+  padding: 0 18px 18px;
+}
+
+.breakdownTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid #edf2ee;
+}
+
+.breakdownTitle span {
+  color: #4b9862;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.breakdownTitle strong {
+  color: #75877a;
+  font-size: 10px;
+}
+
+.breakdownRow span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breakdownRow span svg {
+  color: #4c9561;
+}
+
+.mealCarry {
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid #dceee1;
+  border-radius: 14px;
+  background: #f3faf5;
+}
+
+.carryHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #287744;
+  font-size: 12px;
+}
+
+.mealCarry .breakdownRow {
+  border-color: #e3efe6;
+}
+
+.carryResult {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  margin-top: 5px;
+  border-top: 1px solid #dceee1;
+  color: #287744;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mealCarry > p {
+  margin-top: 12px;
+  color: #84968a;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.mealCarry > p strong {
+  color: #287744;
+}
+
+.prepaidInfo {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 11px;
+  background: #f5f8f5;
+}
+
+.prepaidInfo > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #388650;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.prepaidInfo p {
+  margin-top: 7px;
+  color: #8c9b90;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.totalDue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #e8efe9;
+  font-size: 11px;
+}
+
+.totalDue span {
+  color: #718277;
+}
+
+.totalDue strong {
+  color: #247a43;
+  font-size: 18px;
+}
+
+/* Monthly Expense */
+
+.expenseSection {
+  margin: 30px 6% 0;
+  padding: 22px;
+  border: 1px solid #e6eee8;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 7px 24px #25452e08;
+}
+
+.chart {
+  height: 220px;
+  margin-top: 15px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf1ed;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 48px,
+    #f0f4f0 49px
+  );
+}
+
+.chartBars {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+}
+
+.chartColumn {
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.barAmount {
+  color: #8d9b90;
+  font-size: 9px;
+}
+
+.barTrack {
+  height: 155px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: 65%;
+  max-width: 30px;
+  min-height: 3px;
+  border-radius: 7px 7px 2px 2px;
+  background: #a9d7b5;
+}
+
+.currentBar {
+  background: #27864b;
+}
+
+.monthLabel,
+.currentMonth {
+  padding-top: 4px;
+  font-size: 10px;
+}
+
+.monthLabel {
+  color: #9ba89e;
+}
+
+.currentMonth {
+  color: #27864b;
+  font-weight: 800;
+}
+
+.chartFooter {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: #9aa79d;
+  font-size: 10px;
+}
+
+/* Past Months */
+
+.pastSection {
+  margin: 22px 6% 0;
+  overflow: hidden;
+  border: 1px solid #e1ebe3;
+  border-radius: 16px;
+  background: white;
+}
+
+.pastButton {
+  width: 100%;
+  min-height: 82px;
+  padding: 14px 17px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+  color: #398653;
+}
+
+.pastButton > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.pastIcon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #eaf5ed;
+}
+
+.pastButton strong,
+.pastButton span {
+  display: block;
+}
+
+.pastButton strong {
+  color: #315c3c;
+  font-size: 12px;
+}
+
+.pastButton span {
+  margin-top: 5px;
+  color: #9aa79d;
+  font-size: 10px;
+}
+
+.pastList {
+  padding: 0 17px 12px;
+}
+
+.pastRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 2px;
+  border-top: 1px solid #edf2ee;
+  color: #3b9457;
+}
+
+.pastRow strong,
+.pastRow span {
+  display: block;
+}
+
+.pastRow strong {
+  color: #526d59;
+  font-size: 11px;
+}
+
+.pastRow span {
+  margin-top: 4px;
+  color: #4a9a60;
+  font-size: 9px;
+}
+
+.bottomSpace {
+  height: 25px;
+}
+
+/* Desktop */
+
+@media (min-width: 1000px) {
+  .depositOverview {
+    margin-top: 35px;
+    padding: 32px;
+  }
+
+  .section {
+    padding-top: 40px;
+  }
+
+  .depositButton {
+    min-height: 95px;
+    padding: 17px 20px;
+  }
+
+  .balanceButton {
+    padding: 22px;
+  }
+
+  .expenseSection {
+    margin-top: 40px;
+    padding: 30px;
+  }
+
+  .chart {
+    height: 260px;
+  }
+
+  .barTrack {
+    height: 190px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .depositOverview {
+    margin: 18px 5% 0;
+    padding: 22px;
+    border-radius: 19px;
+  }
+
+  .section {
+    padding: 27px 5% 4px;
+  }
+
+  .sectionHeading h2 {
+    font-size: 20px;
+  }
+
+  .depositButton {
+    min-height: 78px;
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .depositIcon {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+  }
+
+  .depositInfo strong {
+    font-size: 15px;
+  }
+
+  .depositRight {
+    gap: 5px;
+  }
+
+  .depositRight span {
+    max-width: 75px;
+    padding: 6px;
+    font-size: 8px;
+  }
+
+  .depositDetails {
+    padding-left: 60px;
+  }
+
+  .balanceButton {
+    padding: 15px;
+  }
+
+  .balanceCardBottom strong {
+    font-size: 24px;
+  }
+
+  .expenseSection {
+    margin: 25px 5% 0;
+    padding: 19px 14px;
+  }
+
+  .chart {
+    height: 195px;
+  }
+
+  .barTrack {
+    height: 135px;
+  }
+
+  .chartBars {
+    gap: 7px;
+  }
+
+  .barAmount {
+    font-size: 8px;
+  }
+
+  .pastSection {
+    margin: 20px 5% 0;
+  }
+}

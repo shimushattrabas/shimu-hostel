@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 
 import Meals from "./Meals";
+import Information from "./Information";
+import Balance from "./Balance";
+import SettingsPage from "./Settings";
 import DashboardLayout from "../components/layout/DashboardLayout";
-import ProfileHeader from "../components/profile/ProfileHeader";
 import RecordCards from "../components/dashboard/RecordCards";
 import ConsumptionChart from "../components/dashboard/ConsumptionChart";
 import PastMonthsButton from "../components/dashboard/PastMonthsButton";
@@ -51,19 +53,21 @@ function Dashboard() {
 
   // Handle dashboard scrolling
   const handleScroll = (event) => {
-    // অন্য section-এ scroll করলে Profile-এর state পরিবর্তন হবে না
     if (activeTab !== "home") return;
 
     const scrollPosition = event.currentTarget.scrollTop;
 
+    const compactThreshold =
+      window.innerWidth <= 600 ? 190 : 300;
+
+    const expandThreshold = compactThreshold - 50;
+
     setIsScrolled((previous) => {
-      // একবার ছোট হলে একেবারে উপরে না আসা পর্যন্ত ছোটই থাকবে
       if (previous) {
-        return scrollPosition > 40;
+        return scrollPosition > expandThreshold;
       }
 
-      // আগের 240px-এর পরিবর্তে অল্প scroll করলেই ছোট হবে
-      return scrollPosition > 80;
+      return scrollPosition >= compactThreshold;
     });
   };
 
@@ -75,7 +79,6 @@ function Dashboard() {
     const container = document.querySelector(".dashboard-scroll");
 
     if (container) {
-      // Section পরিবর্তনের সময় scroll animation হবে না
       container.scrollTop = 0;
     }
   };
@@ -120,8 +123,21 @@ function Dashboard() {
             key="meals"
             profileImage={profileImage}
           />
+        ) : activeTab === "balance" ? (
+          <Balance key="balance" />
+        ) : activeTab === "information" ? (
+          <motion.div
+            key="information"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          >
+            <Information />
+          </motion.div>
+        ) : activeTab === "settings" ? (
+          <SettingsPage key="settings" />
         ) : (
-
         <UnderDevelopment
           key={activeTab}
           title={selectedTab.label}

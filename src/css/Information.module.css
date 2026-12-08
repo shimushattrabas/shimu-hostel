@@ -1,0 +1,711 @@
+
+.informationPage {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+  color: #203b2b;
+}
+
+.section {
+  margin: 25px 6%;
+}
+
+.sectionHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #78a987;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: #203b2b;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.sectionHeading p {
+  margin: 5px 0 0;
+  color: #8a9b8f;
+  font-size: 12px;
+}
+
+.headingIcon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: #398653;
+  background: #eaf5ed;
+  border-radius: 15px;
+}
+
+/* Meal Calendar */
+
+.calendarCard {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e8efe9;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #25452e08;
+}
+
+.weekDays,
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.weekDays {
+  margin-bottom: 12px;
+}
+
+.weekDays span {
+  color: #93a398;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dayCard {
+  min-width: 0;
+  min-height: 75px;
+  padding: 7px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #45634e;
+  background: #f5f9f5;
+  border: 1px solid #edf2ed;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dayCard:hover {
+  border-color: #9bc9a6;
+  background: #edf7ef;
+}
+
+.selectedDay {
+  color: #fff;
+  background: #31834d;
+  border-color: #31834d;
+  box-shadow: 0 5px 13px #31834d30;
+}
+
+.selectedDay:hover {
+  background: #31834d;
+}
+
+.today:not(.selectedDay) {
+  border: 1px solid #55a66c;
+}
+
+.dayNumber {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.dayMeal,
+.dayRice {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.selectedDay .dayMeal,
+.selectedDay .dayRice {
+  color: #e8f8ec;
+}
+
+.calendarLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  color: #829288;
+  font-size: 10px;
+}
+
+.calendarLegend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calendarLegend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.mealDot {
+  background: #31834d;
+}
+
+.riceDot {
+  background: #d4a34a;
+}
+
+.legendHint {
+  margin-left: auto;
+}
+
+.selectedDayInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 15px 18px;
+  background: #edf6ef;
+  border: 1px solid #dfede2;
+  border-radius: 15px;
+}
+
+.selectedDateLabel {
+  display: block;
+  margin-bottom: 5px;
+  color: #80a18a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.selectedDayInfo strong {
+  font-size: 14px;
+}
+
+.selectedStats {
+  display: flex;
+  gap: 9px;
+}
+
+.selectedStats span {
+  padding: 8px 11px;
+  color: #62816a;
+  background: #fff;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.selectedStats b {
+  margin-left: 4px;
+  color: #2d8148;
+}
+
+/* Market Schedule */
+
+.marketList {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.marketCard {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8efe9;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px #25452e06;
+}
+
+.marketOpen {
+  border-color: #b9d9c1;
+}
+
+.marketHeader {
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.marketDateIcon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #3e9257;
+  background: #edf7ef;
+  border-radius: 13px;
+}
+
+.marketDateInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.marketDateInfo span {
+  color: #79a487;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.marketDateInfo strong {
+  color: #294b34;
+  font-size: 15px;
+}
+
+.marketDateInfo small {
+  color: #94a198;
+  font-size: 10px;
+}
+
+.marketExpand {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #699276;
+  background: #f3f8f4;
+  border-radius: 50%;
+}
+
+.marketExpand svg {
+  transition: transform 0.25s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.marketDetails {
+  overflow: hidden;
+  border-top: 1px solid #edf2ed;
+}
+
+.shoppingCategories {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.categoryCard {
+  padding: 14px;
+  background: #f8faf8;
+  border: 1px solid #edf2ed;
+  border-radius: 13px;
+}
+
+.categoryHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #398653;
+}
+
+.categoryHeading strong {
+  color: #31543b;
+  font-size: 13px;
+}
+
+.categoryCard ul {
+  margin: 12px 0 0;
+  padding-left: 17px;
+  color: #718078;
+  font-size: 11px;
+  line-height: 2;
+}
+
+.emptyMarket {
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #83a28a;
+}
+
+.emptyMarket strong {
+  margin-top: 10px;
+  color: #496b52;
+  font-size: 13px;
+}
+
+.emptyMarket p {
+  max-width: 310px;
+  margin: 7px 0 0;
+  color: #94a198;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Meal Rate */
+
+.rateCard {
+  padding: 22px;
+  color: #fff;
+  background: linear-gradient(135deg, #246d3e, #3b9858);
+  border-radius: 21px;
+  box-shadow: 0 12px 28px #2c804a24;
+}
+
+.rateTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rateLabel {
+  color: #c7e6ce;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.rateValue {
+  margin-top: 9px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.rateValue small {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+.rateStatus {
+  padding: 8px 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  background: #ffffff20;
+  border: 1px solid #ffffff2b;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rateComparison {
+  margin-top: 20px;
+  padding: 13px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #ffffff30;
+  border-bottom: 1px solid #ffffff30;
+  color: #d3ead8;
+  font-size: 11px;
+}
+
+.rateComparison strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.rateChange {
+  padding: 4px 7px;
+  color: #fff;
+  background: #ffffff20;
+  border-radius: 7px;
+  font-weight: 700;
+}
+
+.rateProgress {
+  padding-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rateProgress div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rateProgress span {
+  color: #c7e6ce;
+  font-size: 10px;
+}
+
+.rateProgress strong {
+  font-size: 13px;
+}
+
+.rateFormula {
+  margin-top: 18px;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #e1f2e5;
+  background: #ffffff16;
+  border-radius: 12px;
+}
+
+.rateFormula svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rateFormula p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* Estimated Cost */
+
+.costCard {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8efe9;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #25452e08;
+}
+
+.costSummary {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  background: #edf7ef;
+  border-bottom: 1px solid #e0eee3;
+}
+
+.costSummary span {
+  color: #72927a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.costSummary strong {
+  margin-top: 5px;
+  color: #287944;
+  font-size: 31px;
+  font-weight: 800;
+}
+
+.costSummary small {
+  margin-top: 4px;
+  color: #91a397;
+  font-size: 10px;
+}
+
+.costBreakdown {
+  padding: 8px 20px;
+}
+
+.costRow {
+  min-height: 49px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #eff3ef;
+}
+
+.costRow:last-child {
+  border-bottom: none;
+}
+
+.costRow div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #789080;
+  font-size: 11px;
+}
+
+.costRow div svg {
+  color: #65a477;
+}
+
+.costRow strong {
+  color: #355b3e;
+  font-size: 12px;
+}
+
+.minimumNotice {
+  margin: 0 16px 16px;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #8a7748;
+  background: #fff8e9;
+  border: 1px solid #f4ebd5;
+  border-radius: 12px;
+}
+
+.minimumNotice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.minimumNotice p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.bottomSpace {
+  height: 30px;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .section {
+    margin: 20px 5%;
+  }
+
+  .sectionHeading h2 {
+    font-size: 20px;
+  }
+
+  .headingIcon {
+    width: 41px;
+    height: 41px;
+    border-radius: 13px;
+  }
+
+  .calendarCard {
+    padding: 12px 9px;
+    border-radius: 16px;
+  }
+
+  .weekDays,
+  .calendarGrid {
+    gap: 5px;
+  }
+
+  .dayCard {
+    min-height: 62px;
+    padding: 5px 1px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+
+  .dayNumber {
+    font-size: 12px;
+  }
+
+  .dayMeal,
+  .dayRice {
+    gap: 2px;
+    font-size: 9px;
+  }
+
+  .dayMeal svg,
+  .dayRice svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .calendarLegend {
+    gap: 9px;
+    font-size: 9px;
+  }
+
+  .legendHint {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .selectedDayInfo {
+    padding: 12px;
+  }
+
+  .selectedDayInfo strong {
+    font-size: 12px;
+  }
+
+  .selectedStats {
+    gap: 5px;
+  }
+
+  .selectedStats span {
+    padding: 7px;
+    font-size: 10px;
+  }
+
+  .marketHeader {
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .marketDateIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .marketDateInfo strong {
+    font-size: 13px;
+  }
+
+  .shoppingCategories {
+    padding: 10px;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .categoryCard {
+    padding: 12px;
+  }
+
+  .rateCard {
+    padding: 18px;
+    border-radius: 17px;
+  }
+
+  .rateValue {
+    font-size: 32px;
+  }
+
+  .rateProgress {
+    gap: 8px;
+  }
+
+  .costSummary {
+    padding: 18px;
+  }
+
+  .costSummary strong {
+    font-size: 28px;
+  }
+
+  .costBreakdown {
+    padding: 7px 13px;
+  }
+
+  .costRow div {
+    font-size: 10px;
+  }
+
+  .costRow strong {
+    font-size: 11px;
+  }
+}
