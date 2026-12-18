@@ -4,18 +4,19 @@ import app from "./app.js";
 import connectDB from "./config/database.js";
 
 const PORT = process.env.PORT || 5000;
+const HOST = "0.0.0.0";
 
 const startServer = async () => {
   try {
     await connectDB();
 
-    app.listen(PORT, () => {
+    app.listen(PORT, HOST, () => {
       console.log(
-        `Shimu Hostel Backend running on port ${PORT}`
+        `Shimu Hostel Backend running on ${HOST}:${PORT}`
       );
 
       console.log(
-        `API: http://localhost:${PORT}/api/health`
+        `Health check: /api/health`
       );
     });
 

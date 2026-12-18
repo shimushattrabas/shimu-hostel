@@ -3,10 +3,11 @@ import cors from "cors";
 import helmet from "helmet";
 import mongoose from "mongoose";
 
-import authMiddleware from "./middleware/authMiddleware.js";
-
 import authRoutes from "./routes/authRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import memberRoutes from "./routes/memberRoutes.js";
+import managerRoutes from "./routes/managerRoutes.js";
+import devRoutes from "./routes/devRoutes.js";
 
 const app = express();
 
@@ -14,8 +15,26 @@ const app = express();
 app.use(helmet());
 
 // Middleware
+// CORS origins are explicit. Production requires CORS_ORIGIN; development keeps
+// the existing local Vite origins without allowing arbitrary external origins.
+const configuredOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const isProduction = process.env.NODE_ENV === "production";
+const localDevelopmentOrigins = isProduction
+  ? []
+  : ["http://localhost:5173", "http://localhost:4173"];
+const allowedOrigins = Array.from(new Set([...configuredOrigins, ...localDevelopmentOrigins]));
+
 app.use(cors({
-  origin: "http://localhost:5173"
+  origin(origin, callback) {
+    // Requests without an Origin header (curl, server-to-server, health checks)
+    // are not browser cross-site requests.
+    if (!origin) return callback(null, true);
+    return callback(null, allowedOrigins.includes(origin.replace(/\/+$/, "")));
+  }
 }));
 
 app.use(express.json());
@@ -38,16 +57,15 @@ app.use("/api/auth", authRoutes);
 // Admin Routes
 app.use("/api/admin", adminRoutes);
 
-// Temporary Protected API Test
-app.get("/api/protected-test", authMiddleware, (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Protected API Access Granted!",
-    account: {
-      loginId: req.account.loginId,
-      role: req.account.role
-    }
-  });
-});
+// Member Routes
+app.use("/api/member", memberRoutes);
+
+// Manager Routes
+app.use("/api/manager", managerRoutes);
+
+// Dev-only routes (demo preview). Disabled in production inside handlers too.
+if (process.env.NODE_ENV !== "production") {
+  app.use("/api/dev", devRoutes);
+}
 
 export default app;

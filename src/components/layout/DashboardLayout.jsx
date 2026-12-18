@@ -1,4 +1,3 @@
-
 import Sidebar from "../navigation/Sidebar";
 import BottomNav from "../navigation/BottomNav";
 import ProfileHeader from "../profile/ProfileHeader";
@@ -9,8 +8,11 @@ function DashboardLayout({
   activeTab,
   onNavigate,
   profileImage,
+  profile,
   onScroll,
-  isScrolled
+  isScrolled,
+  profileActions = [],
+  onProfileAction
 }) {
 
   const profileMode =
@@ -30,6 +32,7 @@ function DashboardLayout({
         activeTab={activeTab}
         onNavigate={onNavigate}
         profileImage={profileImage}
+        profile={profile}
       />
 
       <main className="dashboard-main">
@@ -42,6 +45,9 @@ function DashboardLayout({
           <ProfileHeader
             profileImage={profileImage}
             mode={profileMode}
+            profile={profile}
+            profileActions={profileActions}
+            onProfileAction={onProfileAction}
           />
 
           {children}

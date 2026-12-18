@@ -23,7 +23,7 @@
   width: 100%;
   position: relative;
   overflow: hidden;
-  background: #dcefe0;
+  background: var(--dash-border, #dcefe0);
 }
 
 .profileCover img {
@@ -40,7 +40,7 @@
   padding: 25px 6%;
   background: linear-gradient(
     transparent 40%,
-    #102c1b75
+    var(--dash-overlay, #102c1b75)
   );
 }
 
@@ -83,9 +83,9 @@
   height: 145px;
   border-radius: 50%;
   border: 7px solid white;
-  background: #e3f0e5;
+  background: var(--dash-tint, #e3f0e5);
   overflow: hidden;
-  box-shadow: 0 5px 20px #183c251c;
+  box-shadow: 0 5px 20px var(--dash-shadow, #183c251c);
   z-index: 2;
 
   transition:
@@ -115,7 +115,7 @@
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -1px;
-  color: #233c2c;
+  color: var(--dash-text, #233c2c);
 
   transition:
     font-size 0.45s ease,
@@ -124,7 +124,7 @@
 
 .profileDescription {
   margin-top: 5px;
-  color: #819287;
+  color: var(--dash-text-soft, #819287);
   font-size: 13px;
 }
 
@@ -141,7 +141,7 @@
 
 .profileDescription {
   margin: 5px 0 0;
-  color: #819287;
+  color: var(--dash-text-soft, #819287);
   font-size: 13px;
 }
 
@@ -167,7 +167,7 @@
 
 .profileMeta svg {
   flex-shrink: 0;
-  color: #398653;
+  color: var(--dash-primary, #398653);
 }
 
 .metaDot {
@@ -176,7 +176,7 @@
   display: inline-block;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #319b59;
+  background: var(--dash-primary, #319b59);
 }
 
 /* Member status badge */
@@ -190,8 +190,8 @@
   gap: 7px;
   padding: 9px 13px;
   border-radius: 30px;
-  background: #eaf7ed;
-  color: #32834c;
+  background: var(--dash-tint, #eaf7ed);
+  color: var(--dash-primary, #32834c);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -201,8 +201,37 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #32a85b;
+  background: var(--dash-primary, #32a85b);
   flex-shrink: 0;
+}
+
+/* Expanded-profile actions (manager Settings entry) */
+
+.profileActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.profileActionButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 10px;
+  background: var(--dash-tint, #eaf7ed);
+  color: var(--dash-primary, #32834c);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.profileActionButton:hover {
+  border-color: var(--dash-border-strong, #b5d9bf);
+  background: #fff;
 }
 
 /* Compact profile information */
@@ -251,7 +280,7 @@
   padding: 8px 6%;
   display: flex;
   align-items: center;
-  box-shadow: 0 7px 22px #193c2510;
+  box-shadow: 0 7px 22px var(--dash-shadow, #193c2510);
 }
 
 .isCompact .profileAvatar {
@@ -406,139 +435,37 @@
     margin-left: 0;
   }
 
-  /* Other sections: hide the entire header immediately */
-
-  .profileHeader.compact,
-  .profileHeader.hidden {
-    display: none !important;
-  }
-
-  /* Dashboard: retain the full profile even after scrolling */
-
-  .scrollCompact .coverTrack {
-    height: 300px;
-    transition: none;
-  }
-
-  .scrollCompact .profileSection {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    min-height: 170px;
-    height: auto;
-    padding: 85px 6% 24px;
-    display: block;
-    box-shadow: none;
-    transform: none;
-    opacity: 1;
-  }
-
-  .scrollCompact .profileAvatar {
-    width: 160px;
-    height: 160px;
-    top: -90px;
-    left: 6%;
-    border-width: 7px;
-  }
-
-  .scrollCompact .profileDetails {
-    margin-left: 0;
-    padding: 0;
-  }
-
-  .scrollCompact .profileDetails h1 {
-    font-size: 28px;
-    letter-spacing: -1px;
-  }
-
-  .scrollCompact .profileDescription {
-    display: block;
-  }
-
-  .scrollCompact .profileMeta {
-    margin-top: 14px;
-    font-size: 12px;
-    gap: 18px;
-  }
-
-  .scrollCompact .memberStatus {
-    display: flex;
-  }
-}
-
-
-/* =================================
-   DESKTOP PROFILE NAVIGATION
-================================= */
-
-@media (min-width: 1000px) {
-
-  /* Hide Settings immediately */
+  /* Settings keeps its existing immediate hidden behavior */
 
   .profileHeader.hidden {
     display: none !important;
   }
 
   /*
-    Other sections:
-    Hide compact profile without animation.
-    Keep the collapsed state ready for expansion.
+    Compact profile (other sections, and Home once scrolled).
+    The desktop .profileSection rule above has the same specificity as the
+    shared .isCompact rule but comes later, so it was overriding the compact
+    dimensions on desktop. Restore them here and let the existing transitions
+    run instead of hiding/transition-disabling the header.
   */
 
-  .profileHeader.compact {
-    visibility: hidden;
+  .profileHeader.compact .coverTrack,
+  .profileHeader.scrollCompact .coverTrack {
+    height: 0;
   }
 
-  .profileHeader.compact .coverTrack {
-    height: 0;
-    transition: none !important;
-  }
-
-  .profileHeader.compact .profileSection {
-    height: 0;
-    min-height: 0;
-    padding: 0;
-    margin: 0 auto;
-    overflow: hidden;
-    opacity: 0;
+  .profileHeader.compact .profileSection,
+  .profileHeader.scrollCompact .profileSection {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: 72px;
+    height: 72px;
+    padding: 8px 6%;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 7px 22px var(--dash-shadow, #193c2510);
     transform: none;
-    box-shadow: none;
-    transition: none !important;
+    opacity: 1;
   }
-
-  .profileHeader.compact .profileAvatar,
-  .profileHeader.compact .profileDetails,
-  .profileHeader.compact .profileDetails h1 {
-    transition: none !important;
-  }
-}
-
-
-/* =================================
-   COMPACT PROFILE - OTHER SECTIONS
-================================= */
-
-.profileHeader.compact {
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.profileHeader.compact .coverTrack {
-  height: 0;
-  transition: none !important;
-}
-
-.profileHeader.compact .profileSection {
-  opacity: 1;
-  transform: none;
-  overflow: visible;
-  box-shadow: 0 7px 22px #193c2510;
-  transition: none !important;
-}
-
-.profileHeader.compact .profileAvatar,
-.profileHeader.compact .profileDetails,
-.profileHeader.compact .profileDetails h1 {
-  transition: none !important;
-  animation: none !important;
 }

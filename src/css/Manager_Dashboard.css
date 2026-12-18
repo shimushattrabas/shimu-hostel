@@ -1,0 +1,69 @@
+/* Manager Dashboard theme scope.
+   These variables are only defined on the manager dashboard wrapper, so the
+   member dashboard keeps its original green fallbacks everywhere else. */
+.manager-dashboard {
+  --dash-bg: #fff6f2;
+  --dash-tint: #fdece5;
+  --dash-border: #f1d6ca;
+  --dash-border-strong: #e7ad97;
+  --dash-text: #3b241b;
+  --dash-text-soft: #6f5045;
+  --dash-text-muted: #9a7a70;
+  --dash-primary: #c43e1c;
+  --dash-primary-strong: #98290f;
+  --dash-primary-mid: #dc5126;
+  --dash-shadow: #98290f1a;
+  --dash-shadow-strong: #98290f40;
+  --dash-overlay: #5a1e0f75;
+  --dash-nav-bg: #ffffffed;
+  --dash-focus: #c43e1c1a;
+}
+
+.manager-access-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  background: var(--dash-bg);
+  color: var(--dash-text);
+}
+
+.manager-access-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 38px 30px;
+  border: 1px solid var(--dash-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 20px 60px var(--dash-shadow-strong);
+  text-align: center;
+}
+
+.manager-access-card h2 {
+  margin-bottom: 10px;
+  color: var(--dash-primary-strong);
+  font-size: 24px;
+}
+
+.manager-access-card p {
+  color: var(--dash-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.manager-access-card button {
+  margin-top: 22px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 11px;
+  background: var(--dash-primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.manager-access-card button:hover {
+  background: var(--dash-primary-strong);
+  transform: translateY(-2px);
+}

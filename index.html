@@ -8,6 +8,27 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Restore a route encoded by public/404.html before React Router reads it.
+      (function () {
+        var match = window.location.search.match(/^\?\/(.+)$/);
+        if (!match) return;
+
+        var route;
+        try {
+          route = decodeURIComponent(match[1]);
+        } catch (error) {
+          return;
+        }
+
+        if (!route || route.charAt(0) !== "/") return;
+
+        var hashIndex = route.indexOf("#");
+        var hash = hashIndex >= 0 ? route.slice(hashIndex) : "";
+        var pathAndSearch = hashIndex >= 0 ? route.slice(0, hashIndex) : route;
+        window.history.replaceState(null, "", "/shimu-hostel" + pathAndSearch + hash);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -3,9 +3,9 @@
   margin: 20px 6% 30px;
   padding: 22px;
   background: #ffffff;
-  border: 1px solid #e8efe9;
+  border: 1px solid var(--dash-border, #e8efe9);
   border-radius: 20px;
-  box-shadow: 0 8px 25px #25452e08;
+  box-shadow: 0 8px 25px var(--dash-shadow, #25452e08);
 }
 
 .pastMonthsHeading {
@@ -13,18 +13,18 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
-  color: #32834e;
+  color: var(--dash-primary, #32834e);
 }
 
 .pastMonthsHeading h2 {
   margin-top: 7px;
   font-size: 21px;
-  color: #263b2c;
+  color: var(--dash-text, #263b2c);
   letter-spacing: -0.5px;
 }
 
 .sectionEyebrow {
-  color: #4b9862;
+  color: var(--dash-primary, #4b9862);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.8px;
@@ -36,10 +36,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 18px;
-  border: 1px solid #dceee1;
+  border: 1px solid var(--dash-border, #dceee1);
   border-radius: 13px;
-  background: #f0f8f2;
-  color: #32834e;
+  background: var(--dash-tint, #f0f8f2);
+  color: var(--dash-primary, #32834e);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -47,8 +47,8 @@
 }
 
 .pastMonthsButton:hover {
-  background: #e3f2e7;
-  border-color: #b9dfc4;
+  background: var(--dash-tint, #e3f2e7);
+  border-color: var(--dash-primary-mid, #b9dfc4);
   transform: translateY(-2px);
 }
 

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting...</title>
+    <script>
+      // GitHub Pages serves this file for unknown project paths. Re-encode the
+      // requested route into a query value so index.html can restore it before
+      // React Router mounts.
+      (function () {
+        var basePath = "/shimu-hostel";
+        var path = window.location.pathname || "/";
+        var suffix = path.indexOf(basePath + "/") === 0
+          ? path.slice(basePath.length)
+          : "/";
+        var route = suffix + window.location.search + window.location.hash;
+        window.location.replace(basePath + "/?/" + encodeURIComponent(route));
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting...</p>
+  </body>
+</html>

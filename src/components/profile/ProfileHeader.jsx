@@ -1,24 +1,35 @@
-
 import { Home, CalendarDays } from "lucide-react";
 import styles from "./ProfileHeader.module.css";
 
-function ProfileHeader({ profileImage, mode }) {
+function formatJoined(dateValue) {
+  if (!dateValue) return "Joined";
+  const d = new Date(dateValue);
+  if (Number.isNaN(d.getTime())) return "Joined";
+  return `Joined ${d.toLocaleString("en-US", { month: "short", year: "numeric" })}`;
+}
 
-  const isCompact =
-    mode === "compact" || mode === "scrollCompact";
+function ProfileHeader({ profileImage, mode, profile, profileActions = [], onProfileAction }) {
+  const isCompact = mode === "compact" || mode === "scrollCompact";
+  const isExpanded = mode === "expanded";
+  const isManager = profile?.role === "manager";
+  const name = profile?.name || "Member";
+  const block = profile?.block ? `Block ${profile.block}` : "Block";
+  const room = profile?.room ? `Room ${profile.room}` : "Room";
+  const joined = formatJoined(profile?.joinedAt);
+  const coverImage = profile?.coverImage || "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400";
+  const avatar = profile?.profileImage || profileImage;
 
   return (
     <div className={`${styles.profileHeader} ${styles[mode]}`}>
 
       {/* Cover Photo */}
-
       <div
         className={styles.coverTrack}
         data-profile-cover
       >
         <div className={styles.profileCover}>
           <img
-            src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400"
+            src={coverImage}
             alt="Hostel cover"
           />
 
@@ -38,40 +49,61 @@ function ProfileHeader({ profileImage, mode }) {
 
         <div className={styles.profileAvatar}>
           <img
-            src={profileImage}
+            src={avatar}
             alt="Member profile"
           />
         </div>
 
         <div className={styles.profileDetails}>
-          <h1>Muhammad Yeasin Arafat</h1>
+          <h1>{name}</h1>
 
           <p className={styles.profileDescription}>
-            Hostel Member
+            {isManager ? "Hostel Manager" : "Hostel Member"}
           </p>
 
           <div className={styles.profileMeta}>
             <span>
               <Home size={15} />
-              Block A
+              {block}
             </span>
 
             <span>
               <span className={styles.metaDot}></span>
-              Room 101
+              {room}
             </span>
 
             <span>
               <CalendarDays size={15} />
-              Joined Jan 2026
+              {joined}
             </span>
           </div>
         </div>
 
         <div className={styles.memberStatus}>
           <span></span>
-          Active Member
+          {profile?.status === "active"
+            ? (isManager ? "Active Manager" : "Active Member")
+            : (isManager ? "Manager" : "Member")}
         </div>
+
+        {isExpanded && profileActions.length > 0 && (
+          <div className={styles.profileActions}>
+            {profileActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <button
+                  key={action.id}
+                  type="button"
+                  className={styles.profileActionButton}
+                  onClick={() => onProfileAction?.(action.id)}
+                >
+                  <Icon size={15} />
+                  {action.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
       </section>
     </div>

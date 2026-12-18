@@ -18,7 +18,7 @@
 }
 
 .sectionEyebrow {
-  color: #4b9862;
+  color: var(--dash-primary, #4b9862);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.8px;
@@ -27,7 +27,7 @@
 .sectionHeading h2 {
   margin-top: 7px;
   font-size: 23px;
-  color: #263b2c;
+  color: var(--dash-text, #263b2c);
   letter-spacing: -0.7px;
 }
 
@@ -38,18 +38,18 @@
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: #e7f3e9;
-  color: #32834e;
+  background: var(--dash-tint, #e7f3e9);
+  color: var(--dash-primary, #32834e);
 }
 
 /* Selected Day Card */
 
 .selectedCard {
   padding: 23px;
-  border: 1px solid #dceee1;
+  border: 1px solid var(--dash-border, #dceee1);
   border-radius: 21px;
-  background: linear-gradient(125deg, #e8f6ec, #f7fbf7);
-  box-shadow: 0 8px 25px #25452e08;
+  background: linear-gradient(125deg, var(--dash-tint, #e8f6ec), var(--dash-tint, #f7fbf7));
+  box-shadow: 0 8px 25px var(--dash-shadow, #25452e08);
   margin-bottom: 30px;
 }
 
@@ -61,14 +61,14 @@
 }
 
 .todayLabel {
-  color: #32834e;
+  color: var(--dash-primary, #32834e);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
 
 .selectedCardTop h3 {
-  color: #263b2c;
+  color: var(--dash-text, #263b2c);
   font-size: 20px;
   margin-top: 6px;
 }
@@ -85,13 +85,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 7px;
-  border: 1px solid #e1eee4;
+  border: 1px solid var(--dash-border, #e1eee4);
   border-radius: 14px;
   background: #ffffffc9;
 }
 
 .statIcon {
-  color: #398953;
+  color: var(--dash-primary, #398953);
 }
 
 .statItem > span {
@@ -100,7 +100,7 @@
 }
 
 .statItem strong {
-  color: #286e40;
+  color: var(--dash-primary-strong, #286e40);
   font-size: 25px;
 }
 
@@ -110,7 +110,7 @@
   padding: 14px;
   border: none;
   border-radius: 12px;
-  background: #32834e;
+  background: var(--dash-primary, #32834e);
   color: white;
   font-size: 13px;
   font-weight: 700;
@@ -119,7 +119,7 @@
 }
 
 .changeButton:hover {
-  background: #256d3e;
+  background: var(--dash-primary-strong, #256d3e);
 }
 
 /* Remaining Days */
@@ -132,7 +132,7 @@
 }
 
 .remainingHeading h3 {
-  color: #263b2c;
+  color: var(--dash-text, #263b2c);
   font-size: 17px;
 }
 
@@ -145,8 +145,8 @@
 .remainingHeading > span {
   padding: 7px 10px;
   border-radius: 8px;
-  background: #e8f4eb;
-  color: #32834e;
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary, #32834e);
   font-size: 10px;
   font-weight: 700;
 }
@@ -162,7 +162,7 @@
 .dayCard {
   min-width: 0;
   padding: 14px;
-  border: 1px solid #e6eee8;
+  border: 1px solid var(--dash-border, #e6eee8);
   border-radius: 15px;
   background: white;
   text-align: left;
@@ -171,7 +171,7 @@
 }
 
 .dayCard:hover {
-  border-color: #a9d5b5;
+  border-color: var(--dash-primary-mid, #a9d5b5);
 }
 
 .dayCardDate {
@@ -181,7 +181,7 @@
 }
 
 .dayCardDate > strong {
-  color: #32834e;
+  color: var(--dash-primary, #32834e);
   font-size: 25px;
 }
 
@@ -192,7 +192,7 @@
 }
 
 .dayCardDate span {
-  color: #435448;
+  color: var(--dash-text, #435448);
   font-size: 11px;
   font-weight: 700;
 }
@@ -207,7 +207,7 @@
   gap: 12px;
   margin-top: 13px;
   padding-top: 10px;
-  border-top: 1px solid #edf2ee;
+  border-top: 1px solid var(--dash-border, #edf2ee);
 }
 
 .dayCardStats span {
@@ -266,5 +266,809 @@
 
   .dayCardStats span {
     font-size: 9px;
+  }
+}
+
+
+/* Meals landing action cards */
+.sectionIntro {
+  margin-top: 8px;
+  color: var(--dash-text-soft, #6f8277);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 620px;
+}
+
+.actionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.actionCard {
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid var(--dash-border, #dfeae2);
+  border-radius: 16px;
+  padding: 18px;
+  cursor: pointer;
+  min-height: 120px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.actionCard:hover {
+  border-color: var(--dash-primary-mid, #b7d8c2);
+  box-shadow: 0 10px 24px var(--dash-shadow, #244e3010);
+  background: var(--dash-tint, #fbfefd);
+}
+
+.actionIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--dash-tint, #edf7f0);
+  color: var(--dash-primary, #2f7a4d);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.actionTitle {
+  display: block;
+  color: var(--dash-text, #244031);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.actionDescription {
+  display: block;
+  color: var(--dash-text-soft, #71847a);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.mealsNote {
+  margin-top: 16px;
+  color: #7f8f86;
+  font-size: 12px;
+}
+
+/* Meal action destination pages */
+.mealActionPage {
+  width: 100%;
+  padding-bottom: 35px;
+}
+
+.mealActionTopBar {
+  padding: 24px 6% 0;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--dash-border, #d7e8dc);
+  background: #ffffff;
+  color: var(--dash-primary, #2f7a4d);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.backButton:hover {
+  background: var(--dash-tint, #eff8f2);
+  border-color: var(--dash-primary-mid, #b9d8c4);
+  transform: translateY(-1px);
+}
+
+.mealActionCard {
+  margin: 16px 6% 0;
+  padding: 24px;
+  border: 1px solid var(--dash-border, #e3ece6);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 25px var(--dash-shadow, #25452e08);
+}
+
+.mealActionState {
+  margin-top: 8px;
+  padding: 28px 20px;
+  border: 1px dashed var(--dash-border, #cfe2d5);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--dash-tint, #f7fbf8) 0%, var(--dash-tint, #f2f8f4) 100%);
+  text-align: center;
+}
+
+.mealActionStateIcon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--dash-tint, #e7f3e9);
+  color: var(--dash-primary, #32834e);
+}
+
+.mealActionStateLabel {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--dash-tint, #e8f4ea);
+  color: var(--dash-primary, #3a8a58);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.mealActionState h3 {
+  color: var(--dash-text, #263b2c);
+  font-size: 20px;
+  margin-bottom: 10px;
+  letter-spacing: -0.4px;
+}
+
+.mealActionState p {
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--dash-text-soft, #71847a);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  .mealActionTopBar {
+    padding: 20px 5% 0;
+  }
+
+  .mealActionCard {
+    margin: 14px 5% 0;
+    padding: 18px;
+  }
+
+  .mealActionState {
+    padding: 22px 16px;
+  }
+
+  .mealActionState h3 {
+    font-size: 18px;
+  }
+}
+
+/* Today's Meal Information - real member data */
+.todayState {
+  margin-top: 18px;
+  padding: 24px;
+  border: 1px dashed var(--dash-border, #cfe2d5);
+  border-radius: 16px;
+  background: var(--dash-tint, #f7fbf8);
+  text-align: center;
+  color: var(--dash-text-soft, #6f8277);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.todayStateTitle {
+  color: var(--dash-text, #263b2c);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.todayRetryButton {
+  margin-top: 12px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--dash-primary, #217c45);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.todayContent {
+  margin-top: 18px;
+}
+
+.todayMeta {
+  color: var(--dash-text-soft, #819287);
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.todayOverall {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--dash-tint, #f2f8f4);
+  color: var(--dash-text-soft, #4b6557);
+  font-size: 13px;
+}
+
+.todayStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.todayStatusPill.verified {
+  background: #e3f5e8;
+  color: #2d7c47;
+}
+
+.todayStatusPill.partial {
+  background: #fff3d9;
+  color: #8a6500;
+}
+
+.todayStatusPill.not_recorded {
+  background: var(--dash-border, #edf0ee);
+  color: #6c7a71;
+}
+
+.todaySlots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.todaySlotCard {
+  padding: 15px;
+  border: 1px solid var(--dash-border, #e2ece5);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.todaySlotHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--dash-text, #263b2c);
+}
+
+.todaySlotCard p {
+  color: var(--dash-text-soft, #6f8277);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.todayTotals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.todayTotals > div {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--dash-tint, #edf7f0);
+}
+
+.todayTotals span {
+  display: block;
+  color: var(--dash-text-soft, #6f8277);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.todayTotals strong {
+  color: var(--dash-primary-strong, #235e3a);
+  font-size: 20px;
+}
+
+.todayEmpty {
+  margin-top: 14px;
+  color: #8a6b00;
+  background: #fff8e6;
+  border: 1px solid #f0dfa8;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .todayOverall {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .todayTotals {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Turn Meal On / Turn Meal Off interaction */
+.toggleForm {
+  margin-top: 20px;
+}
+
+.toggleField {
+  margin-bottom: 20px;
+}
+
+.toggleField label,
+.toggleFieldLabel {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--dash-text, #3d5b48);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.toggleField input[type="date"] {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px 13px;
+  border: 1px solid var(--dash-border, #d7e7dc);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--dash-text, #2f4b39);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.toggleField input[type="date"]:focus {
+  border-color: var(--dash-primary, #63a67c);
+  box-shadow: 0 0 0 3px var(--dash-shadow, #3d8c5a1a);
+}
+
+.toggleField p {
+  margin-top: 8px;
+  color: var(--dash-text-soft, #819287);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.toggleError {
+  color: #a0442f !important;
+}
+
+.toggleSlotGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.toggleSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 13px;
+  border: 1px solid var(--dash-border, #dce9e0);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--dash-text-soft, #4c6556);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.toggleSlot:not(:disabled):hover {
+  border-color: var(--dash-primary-mid, #9bc9aa);
+  background: var(--dash-tint, #f7fcf8);
+  transform: translateY(-1px);
+}
+
+.toggleSlot:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.toggleSlot.selected {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-tint, #ecf8ef);
+  color: var(--dash-primary-strong, #286e40);
+}
+
+.toggleSlotCheck {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--dash-text-muted, #b9d4c2);
+  border-radius: 6px;
+  color: #fff;
+}
+
+.toggleSlot.selected .toggleSlotCheck {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-primary, #32834e);
+}
+
+.toggleSubmit {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--dash-primary, #217c45);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.toggleSubmit:hover:not(:disabled) {
+  background: var(--dash-primary-strong, #176337);
+  transform: translateY(-1px);
+}
+
+.toggleSubmit:disabled {
+  background: var(--dash-text-muted, #a8c9b3);
+  cursor: not-allowed;
+}
+
+.toggleNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--dash-text-soft, #84968b);
+  font-size: 11px;
+}
+
+/* Dynamic Island-style action popup */
+.dynamicIslandLayer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 14px;
+}
+
+.dynamicIsland {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, 100%);
+  padding: 12px 17px;
+  border: 1px solid var(--dash-text, #355043);
+  border-radius: 999px;
+  background: var(--dash-text, #14251c);
+  color: var(--dash-tint, #f4fbf6);
+  box-shadow: 0 14px 35px var(--dash-overlay, #0b1a1270);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+}
+
+.dynamicIslandDot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--dash-primary, #4ad47b);
+  box-shadow: 0 0 0 4px var(--dash-shadow, #4ad47b24);
+}
+
+@media (max-width: 600px) {
+  .toggleSlotGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .dynamicIsland {
+    width: 100%;
+    border-radius: 18px;
+  }
+}
+
+/* Guest meal quantity and Change Meal Request rice controls */
+.toggleField select {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px 13px;
+  border: 1px solid var(--dash-border, #d7e7dc);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--dash-text, #2f4b39);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.toggleField select:focus {
+  border-color: var(--dash-primary, #63a67c);
+  box-shadow: 0 0 0 3px var(--dash-shadow, #3d8c5a1a);
+}
+
+.riceList {
+  display: grid;
+  gap: 10px;
+}
+
+.riceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--dash-border, #e2ece5);
+  border-radius: 12px;
+  background: var(--dash-tint, #f9fcf9);
+  color: var(--dash-text, #3d5b48);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.riceToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--dash-border, #d7e7dc);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--dash-text-soft, #5d7565);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.riceToggle:hover {
+  border-color: var(--dash-primary-mid, #9bc9aa);
+  background: var(--dash-tint, #f7fcf8);
+}
+
+.riceToggle.selected {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-tint, #ecf8ef);
+  color: var(--dash-primary-strong, #286e40);
+}
+
+@media (max-width: 600px) {
+  .riceRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Meal History - real member records */
+.historyContent {
+  margin-top: 20px;
+}
+
+.historyControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.historyControls label {
+  color: var(--dash-text, #3d5b48);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.historyControls input[type="month"] {
+  padding: 11px 12px;
+  border: 1px solid var(--dash-border, #d7e7dc);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--dash-text, #2f4b39);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.historyControls input[type="month"]:focus {
+  border-color: var(--dash-primary, #63a67c);
+  box-shadow: 0 0 0 3px var(--dash-shadow, #3d8c5a1a);
+}
+
+.historyControls span {
+  color: var(--dash-primary, #4b9862);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.historyDemoNote {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #f0dfa8;
+  border-radius: 10px;
+  background: #fff8e6;
+  color: #7a5a00;
+  font-size: 11px;
+}
+
+.historyBody {
+  margin-top: 16px;
+}
+
+.historyOverview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.historyOverviewCard {
+  padding: 14px;
+  border: 1px solid var(--dash-border, #e2ece5);
+  border-radius: 13px;
+  background: var(--dash-tint, #f7fbf8);
+}
+
+.historyOverviewCard span {
+  display: block;
+  color: var(--dash-text-soft, #7d9084);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.historyOverviewCard strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--dash-primary-strong, #286e40);
+  font-size: 19px;
+}
+
+.historyListHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 22px 0 12px;
+}
+
+.historyListHeading h3 {
+  margin: 0;
+  color: var(--dash-text, #263b2c);
+  font-size: 16px;
+}
+
+.historyListHeading span {
+  color: var(--dash-text-soft, #819287);
+  font-size: 11px;
+}
+
+.historyDayList {
+  display: grid;
+  gap: 10px;
+}
+
+.historyDayCard {
+  overflow: hidden;
+  border: 1px solid var(--dash-border, #e2ece5);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.historyFutureDay {
+  background: var(--dash-tint, #fafcfb);
+  opacity: 0.8;
+}
+
+.historyDayButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.historyDayDate {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.historyDayDate strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 13px;
+}
+
+.historyDayDate small {
+  color: var(--dash-text-soft, #819287);
+  font-size: 11px;
+}
+
+.historyChevron,
+.historyChevronOpen {
+  flex: 0 0 auto;
+  color: var(--dash-text-soft, #6f9a7c);
+  transition: transform 0.25s ease;
+}
+
+.historyChevronOpen {
+  transform: rotate(180deg);
+}
+
+.historySlotPreview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+.historySlotPreview span {
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--dash-tint, #f4f9f5);
+  color: var(--dash-text-soft, #6f8277);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.historySlotPreview strong {
+  color: var(--dash-primary, #32834e);
+}
+
+.historyDayDetails {
+  overflow: hidden;
+  padding: 0 14px;
+}
+
+.historySlotRow {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) auto minmax(100px, 1fr) minmax(100px, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--dash-border, #edf3ee);
+  color: var(--dash-text-soft, #5f7568);
+  font-size: 11px;
+}
+
+.historySlotRow strong {
+  color: var(--dash-text, #3d5b48);
+}
+
+.historyDayNote {
+  padding-bottom: 12px;
+  color: #8a6b00;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .historySlotPreview {
+    grid-template-columns: 1fr;
+  }
+
+  .historySlotRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .historySlotRow span {
+    grid-column: 1 / -1;
+  }
+
+  .historyListHeading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

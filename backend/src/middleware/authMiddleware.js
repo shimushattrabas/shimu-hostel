@@ -1,6 +1,8 @@
 import Account from "../models/Account.js";
 import { verifyAccessToken } from "../utils/token.js";
 
+const isProduction = () => process.env.NODE_ENV === "production";
+
 const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -24,6 +26,14 @@ const authMiddleware = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: "Invalid or inactive account"
+      });
+    }
+
+    // Defense in depth: demo accounts are not allowed in production
+    if (isProduction() && account.isDemo) {
+      return res.status(403).json({
+        success: false,
+        message: "Demo access is not available in production"
       });
     }
 

@@ -1,8 +1,29 @@
 import Account from "../models/Account.js";
-import User from "../models/User.js";
 
 import { comparePassword } from "../utils/password.js";
 import { generateAccessToken } from "../utils/token.js";
+
+const isProduction = () => process.env.NODE_ENV === "production";
+
+const toSafeAccount = (account) => ({
+  loginId: account.loginId,
+  role: account.role,
+  managedBlocks: account.managedBlocks,
+  mustChangePassword: account.mustChangePassword,
+  isDemo: Boolean(account.isDemo),
+  user: account.user
+    ? {
+        memberId: account.user.memberId,
+        name: account.user.name,
+        status: account.user.status,
+        block: account.user.block,
+        room: account.user.room,
+        joinedAt: account.user.joinedAt,
+        profileImage: account.user.profileImage || "",
+        coverImage: account.user.coverImage || "",
+      }
+    : null,
+});
 
 export const login = async (req, res) => {
   try {
@@ -26,7 +47,7 @@ export const login = async (req, res) => {
       loginId: loginId.trim().toLowerCase()
     })
       .select("+passwordHash")
-      .populate("user", "memberId name status");
+      .populate("user", "memberId name status block room joinedAt profileImage coverImage isDemo");
 
     // Check credentials
     if (!account) {
@@ -56,6 +77,14 @@ export const login = async (req, res) => {
       });
     }
 
+    // Demo login must not work in production
+    if (isProduction() && account.isDemo) {
+      return res.status(403).json({
+        success: false,
+        message: "Demo access is not available in production"
+      });
+    }
+
     // Generate JWT
     const token = generateAccessToken(account._id);
 
@@ -64,19 +93,7 @@ export const login = async (req, res) => {
       success: true,
       message: "Login successful",
       token,
-      account: {
-        loginId: account.loginId,
-        role: account.role,
-        managedBlocks: account.managedBlocks,
-        mustChangePassword: account.mustChangePassword,
-        user: account.user
-          ? {
-              memberId: account.user.memberId,
-              name: account.user.name,
-              status: account.user.status
-            }
-          : null
-      }
+      account: toSafeAccount(account)
     });
 
   } catch (error) {
@@ -85,6 +102,38 @@ export const login = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error"
+    });
+  }
+};
+
+export const getCurrentSession = async (req, res) => {
+  try {
+    // authMiddleware has already attached a safe account with populated user
+    const account = req.account;
+    if (!account) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    // Defense in depth: block demo sessions in production
+    if (isProduction() && account.isDemo) {
+      return res.status(403).json({
+        success: false,
+        message: "Demo access is not available in production"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      account: toSafeAccount(account),
+    });
+  } catch (error) {
+    console.error("Session Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load session",
     });
   }
 };

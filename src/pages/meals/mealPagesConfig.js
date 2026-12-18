@@ -1,0 +1,58 @@
+import { CalendarDays, Power, PowerOff, UserPlus, RefreshCcw, History } from "lucide-react";
+
+export const MEAL_PAGES = {
+  today: {
+    path: "/dashboard/meals/today",
+    title: "Today's Meal Information",
+    Icon: CalendarDays,
+    eyebrow: "MEALS",
+    intro: "Your personal meal and rice status for today, loaded from your authenticated member records.",
+    emptyTitle: "No meal information available yet",
+    emptyText: "No meal record has been saved for today yet. Missing records are shown as not recorded, not zero.",
+  },
+  off: {
+    path: "/dashboard/meals/off",
+    title: "Turn Meal OFF",
+    Icon: PowerOff,
+    eyebrow: "MEALS",
+    intro: "Choose a date and meal slot to preview a Turn Meal OFF request.",
+    emptyTitle: "Meal OFF workflow not available yet",
+    emptyText: "This action page is ready for navigation, but turning a meal off is not connected yet. No meal changes or database updates happen from this page.",
+  },
+  on: {
+    path: "/dashboard/meals/on",
+    title: "Turn Meal ON",
+    Icon: Power,
+    eyebrow: "MEALS",
+    intro: "Choose a date and meal slot to preview a Turn Meal ON request.",
+    emptyTitle: "Meal ON workflow not available yet",
+    emptyText: "This action page is ready for navigation, but turning a meal on is not connected yet. No meal changes or database updates happen from this page.",
+  },
+  guest: {
+    path: "/dashboard/meals/guest",
+    title: "Add Guest Meal",
+    Icon: UserPlus,
+    eyebrow: "MEALS",
+    intro: "Choose a date, meal slot, and guest quantity to preview a guest meal request.",
+    emptyTitle: "Guest meal workflow not available yet",
+    emptyText: "This action page is ready for navigation, but guest meal submission is not connected yet. No guest meal records are created from this page.",
+  },
+  change: {
+    path: "/dashboard/meals/change",
+    title: "Change Meal Request",
+    Icon: RefreshCcw,
+    eyebrow: "MEALS",
+    intro: "Choose a date, meals, and rice preferences to preview a meal change request.",
+    emptyTitle: "Meal change workflow not available yet",
+    emptyText: "This action page is ready for navigation, but meal change requests are not connected yet. No requests or records are modified from this page.",
+  },
+  history: {
+    path: "/dashboard/meals/history",
+    title: "Meal History",
+    Icon: History,
+    eyebrow: "MEALS",
+    intro: "Review your actual meal and rice records by month, loaded from your authenticated member history.",
+    emptyTitle: "No meal records for this month",
+    emptyText: "Dates without records are shown as Not recorded, not zero.",
+  },
+};

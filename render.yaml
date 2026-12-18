@@ -1,0 +1,19 @@
+# Render Blueprint for the existing Express backend in this monorepo.
+# Secrets are intentionally sync:false and must be set in the Render dashboard.
+services:
+  - type: web
+    name: shimu-hostel-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

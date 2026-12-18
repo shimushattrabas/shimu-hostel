@@ -1,6 +1,11 @@
-
 import { Home } from "lucide-react";
-function Sidebar({ navigation, activeTab, onNavigate, profileImage }) {
+function Sidebar({ navigation, activeTab, onNavigate, profileImage, profile }) {
+  const name = profile?.name || "Member";
+  const roleLabel = profile?.role === "admin"
+    ? "Admin"
+    : profile?.role === "manager"
+      ? "Hostel Manager"
+      : "Hostel Member";
   return (
     <aside className="desktop-sidebar">
       <div className="sidebar-brand">
@@ -33,8 +38,8 @@ function Sidebar({ navigation, activeTab, onNavigate, profileImage }) {
         <img src={profileImage} alt="Member profile" />
 
         <div>
-          <strong>Muhammad Yeasin Arafat</strong>
-          <small>Hostel Member</small>
+          <strong>{name}</strong>
+          <small>{roleLabel}</small>
         </div>
       </div>
     </aside>

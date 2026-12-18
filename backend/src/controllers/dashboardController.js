@@ -1,0 +1,50 @@
+import { getMemberDashboardData } from "../services/dashboardService.js";
+
+const sendRoleDashboard = async ({ req, res, role, errorMessage }) => {
+  try {
+    // Only active accounts with the requested role and a linked profile can access dashboard data.
+    if (!req.account || req.account.role !== role) {
+      return res.status(403).json({
+        success: false,
+        message: `${role[0].toUpperCase()}${role.slice(1)} account required`,
+      });
+    }
+
+    if (!req.account.user || req.account.user.status !== "active") {
+      return res.status(403).json({
+        success: false,
+        message: "Active member profile required",
+      });
+    }
+
+    const data = await getMemberDashboardData({ account: req.account });
+
+    return res.status(200).json({
+      success: true,
+      dashboard: data,
+    });
+  } catch (error) {
+    console.error(`${errorMessage}:`, error.message);
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? errorMessage : error.message,
+    });
+  }
+};
+
+export const getMemberDashboard = (req, res) => sendRoleDashboard({
+  req,
+  res,
+  role: "member",
+  errorMessage: "Unable to load member dashboard",
+});
+
+// Manager dashboard reuses the same read-only dashboard data for the manager's
+// own linked member profile. No manager-specific records or business logic.
+export const getManagerDashboard = (req, res) => sendRoleDashboard({
+  req,
+  res,
+  role: "manager",
+  errorMessage: "Unable to load manager dashboard",
+});

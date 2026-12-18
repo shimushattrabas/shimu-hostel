@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -11,13 +11,34 @@ import {
 } from "lucide-react";
 
 import "../css/Login.css";
+import { apiRequest, setToken, clearToken } from "../api/client";
 
 function Login() {
   const navigate = useNavigate();
+  const [loginId, setLoginId] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault();
-    navigate("/dashboard");
+    setError("");
+    setLoading(true);
+    try {
+      const data = await apiRequest("/api/auth/login", {
+        method: "POST",
+        body: { loginId, password },
+        token: null,
+      });
+      setToken(data.token);
+      // Role comes from the backend login response; member behavior is unchanged.
+      navigate(data.account?.role === "manager" ? "/manager" : "/dashboard");
+    } catch (err) {
+      clearToken();
+      setError(err.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -113,17 +134,19 @@ function Login() {
           <form onSubmit={handleLogin}>
 
             <div className="form-group">
-              <label htmlFor="username">
-                Username
+              <label htmlFor="loginId">
+                Login ID
               </label>
 
               <div className="input-wrapper">
                 <UserRound size={19} />
 
                 <input
-                  id="username"
+                  id="loginId"
                   type="text"
-                  placeholder="Enter your username"
+                  placeholder="Enter your login ID"
+                  value={loginId}
+                  onChange={(e) => setLoginId(e.target.value)}
                   required
                 />
               </div>
@@ -141,16 +164,25 @@ function Login() {
                   id="password"
                   type="password"
                   placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
               </div>
             </div>
 
+            {error && (
+              <p style={{ color: "#b42318", fontSize: 13, marginBottom: 12 }}>
+                {error}
+              </p>
+            )}
+
             <button
               type="submit"
               className="login-submit"
+              disabled={loading}
             >
-              <span>Login ( Demo Dashboard )</span>
+              <span>{loading ? "Logging in..." : "Login"}</span>
               <ArrowRight size={19} />
             </button>
 
