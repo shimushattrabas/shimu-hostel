@@ -1,0 +1,433 @@
+/* Admin-only management UI. Colors come from .admin-dashboard CSS variables. */
+
+.admin-section,
+.admin-form-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+  color: var(--dash-text, #1f2f45);
+}
+
+.admin-section-heading,
+.admin-card-list,
+.admin-form-heading,
+.admin-form {
+  margin-left: 6%;
+  margin-right: 6%;
+}
+
+.admin-section-heading,
+.admin-form-heading {
+  margin-top: 30px;
+  margin-bottom: 20px;
+}
+
+.admin-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--dash-primary, #185abd);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.admin-section-heading h2,
+.admin-form-heading h2,
+.admin-success-card h2 {
+  margin: 0;
+  color: var(--dash-primary-strong, #0f3f85);
+  font-size: 24px;
+  font-weight: 750;
+}
+
+.admin-section-heading p,
+.admin-form-heading p,
+.admin-success-card p {
+  margin: 7px 0 0;
+  color: var(--dash-text-muted, #71849b);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-card {
+  width: 100%;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 15px;
+  border: 1px solid var(--dash-border, #c9dbee);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 22px var(--dash-shadow, #185abd1a);
+  color: var(--dash-text, #1f2f45);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-card:hover:not(.disabled) {
+  border-color: var(--dash-primary-mid, #4b84d0);
+  box-shadow: 0 10px 26px var(--dash-shadow-strong, #185abd40);
+}
+
+.admin-card.disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+
+.admin-card-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--dash-tint, #deebf7);
+  color: var(--dash-primary, #185abd);
+}
+
+.admin-card-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-card-text strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-card-text small {
+  color: var(--dash-text-muted, #71849b);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.admin-card-arrow {
+  flex: 0 0 auto;
+  color: var(--dash-primary, #185abd);
+}
+
+.admin-card-tag {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: var(--dash-tint, #deebf7);
+  color: var(--dash-primary-strong, #0f3f85);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* Add Member form */
+
+.admin-back-button,
+.admin-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--dash-border, #c9dbee);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--dash-primary-strong, #0f3f85);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-back-button:hover,
+.admin-secondary-button:hover {
+  background: var(--dash-tint, #deebf7);
+  transform: translateY(-1px);
+}
+
+.admin-back-button {
+  margin-bottom: 12px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.admin-form-group {
+  padding: 16px;
+  border: 1px solid var(--dash-border, #c9dbee);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 20px var(--dash-shadow, #185abd1a);
+}
+
+.admin-form-group h3 {
+  margin: 0 0 14px;
+  color: var(--dash-primary-strong, #0f3f85);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.admin-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.admin-field:last-child {
+  margin-bottom: 0;
+}
+
+.admin-field > span {
+  color: var(--dash-text-soft, #4f6279);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-field input,
+.admin-field select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--dash-border, #c9dbee);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--dash-text, #1f2f45);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-field input:focus,
+.admin-field select:focus {
+  border-color: var(--dash-primary, #185abd);
+  box-shadow: 0 0 0 3px var(--dash-focus, #185abd1a);
+}
+
+.admin-field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.admin-field-row .admin-field {
+  flex: 1;
+}
+
+.admin-field-error {
+  color: #b3261e;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.admin-expand-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--dash-primary-strong, #0f3f85);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-expand-button > svg:last-child {
+  margin-left: auto;
+}
+
+.admin-sub-expand {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.admin-sub-expand .admin-expand-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.admin-expand-icon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--dash-tint, #deebf7);
+  color: var(--dash-primary, #185abd);
+}
+
+.rotated {
+  transform: rotate(180deg);
+  transition: transform 0.22s ease;
+}
+
+.admin-expand-icon .rotated {
+  transform: rotate(45deg);
+}
+
+.admin-parent-panel {
+  overflow: hidden;
+}
+
+.admin-parent-panel > .admin-field:first-child {
+  margin-top: 14px;
+}
+
+.admin-block-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-block-card {
+  min-height: 50px;
+  border: 1px solid var(--dash-border, #c9dbee);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--dash-text-soft, #4f6279);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-block-card.selected {
+  border-color: var(--dash-primary, #185abd);
+  background: var(--dash-tint, #deebf7);
+  color: var(--dash-primary-strong, #0f3f85);
+  box-shadow: 0 0 0 2px var(--dash-focus, #185abd1a);
+}
+
+.admin-room-field {
+  overflow: hidden;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.admin-form-api-error {
+  padding: 12px 14px;
+  border: 1px solid #f2c9c5;
+  border-radius: 12px;
+  background: #fff5f4;
+  color: #9d2a22;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.admin-primary-button {
+  flex: 1;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--dash-primary, #185abd);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-primary-button:hover:not(:disabled) {
+  background: var(--dash-primary-strong, #0f3f85);
+  transform: translateY(-1px);
+}
+
+.admin-primary-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.admin-success-card {
+  margin: 30px 6%;
+  padding: 28px 20px;
+  border: 1px solid var(--dash-border, #c9dbee);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 28px var(--dash-shadow, #185abd1a);
+  text-align: center;
+}
+
+.admin-success-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--dash-tint, #deebf7);
+  color: var(--dash-primary, #185abd);
+}
+
+.admin-success-summary {
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.admin-success-summary span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--dash-bg, #eef4fb);
+  color: var(--dash-text, #1f2f45);
+  font-size: 12px;
+}
+
+.admin-success-summary strong {
+  color: var(--dash-primary-strong, #0f3f85);
+}
+
+@media (max-width: 560px) {
+  .admin-field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .admin-form-actions {
+    flex-direction: column;
+  }
+
+  .admin-secondary-button {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .admin-section-heading,
+  .admin-card-list,
+  .admin-form-heading,
+  .admin-form,
+  .admin-success-card {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

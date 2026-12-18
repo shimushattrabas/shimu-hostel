@@ -8,13 +8,15 @@ import {
   Home,
   Info,
   Settings,
-  BriefcaseBusiness
+  BriefcaseBusiness,
+  ShieldCheck
 } from "lucide-react";
 
 import Meals from "./Meals";
 import Information from "./Information";
 import Balance from "./Balance";
 import SettingsPage from "./Settings";
+import Profile from "./Profile";
 import TodayMealInformation from "./meals/TodayMealInformation";
 import TurnMealOff from "./meals/TurnMealOff";
 import TurnMealOn from "./meals/TurnMealOn";
@@ -27,13 +29,15 @@ import ConsumptionChart from "../components/dashboard/ConsumptionChart";
 import PastMonthsButton from "../components/dashboard/PastMonthsButton";
 import UnderDevelopment from "../components/common/UnderDevelopment";
 import ManagerManagement from "./manager/ManagerManagement";
+import AdminSection from "./admin/AdminSection";
+import AddMember from "./admin/AddMember";
 
 import "../css/Member_Dashboard.css";
 import profileImage from "../assets/profile.png";
 import { apiRequest, clearToken, getToken } from "../api/client";
 
-// Navigation configuration. Manager replaces Settings in the main navigation;
-// its Settings entry lives in the expanded profile instead.
+// Member navigation is unchanged. Manager takes the old Meals slot and Settings
+// returns to its original position.
 const MEMBER_NAVIGATION = [
   { id: "meals", icon: Utensils, label: "Meals" },
   { id: "balance", icon: Wallet, label: "Balance" },
@@ -43,15 +47,23 @@ const MEMBER_NAVIGATION = [
 ];
 
 const MANAGER_NAVIGATION = [
-  { id: "meals", icon: Utensils, label: "Meals" },
+  { id: "manager", icon: BriefcaseBusiness, label: "Manager" },
   { id: "balance", icon: Wallet, label: "Balance" },
   { id: "home", icon: Home, label: "Home" },
   { id: "information", icon: Info, label: "Information" },
-  { id: "manager", icon: BriefcaseBusiness, label: "Manager" }
+  { id: "settings", icon: Settings, label: "Settings" }
 ];
 
-const MANAGER_PROFILE_ACTIONS = [
-  { id: "settings", icon: Settings, label: "Settings" }
+// Admin has five items. Settings lives inside the Admin section, and the
+// Profile route stays available directly without a separate bottom-nav item.
+const getAdminNavigation = (hasManagerResponsibilities) => [
+  hasManagerResponsibilities
+    ? { id: "manager", icon: BriefcaseBusiness, label: "Manager" }
+    : { id: "meals", icon: Utensils, label: "Meals" },
+  { id: "balance", icon: Wallet, label: "Balance" },
+  { id: "home", icon: Home, label: "Home" },
+  { id: "information", icon: Info, label: "Information" },
+  { id: "admin", icon: ShieldCheck, label: "Admin" }
 ];
 
 const MEAL_ACTIONS = {
@@ -70,10 +82,38 @@ function monthNameFromKey(monthKey) {
   return d.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
 }
 
-function Dashboard({ mode = "member", basePath = "/dashboard" }) {
+// Admin accounts do not have a member/manager dashboard endpoint. Build the
+// shared dashboard shell from the authenticated session already verified by
+// AdminDashboard.
+function buildAdminDashboard(account) {
+  const user = account?.user || {};
+  return {
+    profile: {
+      ...user,
+      role: account?.role,
+    },
+    currentMonth: {},
+    history: [],
+    meta: { currentMonth: null },
+  };
+}
+
+function Dashboard({
+  mode = "member",
+  basePath = "/dashboard",
+  authAccount = null,
+  hasManagerResponsibilities = false
+}) {
   const isManager = mode === "manager";
-  const navigation = isManager ? MANAGER_NAVIGATION : MEMBER_NAVIGATION;
-  const apiBase = isManager ? "/api/manager" : "/api/member";
+  const isAdmin = mode === "admin";
+  const navigation = isAdmin
+    ? getAdminNavigation(hasManagerResponsibilities)
+    : isManager
+      ? MANAGER_NAVIGATION
+      : MEMBER_NAVIGATION;
+  const apiBase = isManager || (isAdmin && hasManagerResponsibilities)
+    ? "/api/manager"
+    : "/api/member";
   const [isScrolled, setIsScrolled] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -84,20 +124,26 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
   const { section, action } = useParams();
 
   const requestedSection = section || "home";
-  const isKnownSection = navigation.some((item) => item.id === requestedSection);
+  // Profile and legacy settings URLs remain valid for Admin even though they
+  // are no longer bottom-navigation items.
+  const isAdminUtilitySection = isAdmin && ["profile", "settings"].includes(requestedSection);
+  const isKnownSection = navigation.some((item) => item.id === requestedSection) || isAdminUtilitySection;
   const activeTab = isKnownSection ? requestedSection : "home";
   const mealAction = activeTab === "meals" ? action : undefined;
   const isKnownMealAction = mealAction === undefined || Object.prototype.hasOwnProperty.call(MEAL_ACTIONS, mealAction);
   const MealActionComponent = mealAction && isKnownMealAction ? MEAL_ACTIONS[mealAction] : null;
 
   const params = new URLSearchParams(location.search);
-  const isDemoPreview = !isManager && import.meta.env.DEV && params.get("preview") === "demo";
+  const isDemoPreview = !isManager && !isAdmin && import.meta.env.DEV && params.get("preview") === "demo";
   const hasAccess = isDemoPreview || Boolean(dashboard);
   const currentToken = getToken();
   const sessionKey = isDemoPreview
     ? "demo-preview"
-    : (currentToken ? `${isManager ? "manager" : "member"}:${currentToken}` : "anon");
+    : currentToken
+      ? `${isAdmin ? "admin" : isManager ? "manager" : "member"}:${currentToken}`
+      : "anon";
   const loadedSessionKeyRef = useRef(null);
+  const loadedAdminAccountRef = useRef(null);
   const inFlightSessionKeyRef = useRef(null);
   // Prevents a scroll event from reverting the compact profile while a
   // Home -> section navigation is being committed.
@@ -119,6 +165,25 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
   const getCompactThreshold = useCallback(() => (window.innerWidth <= 600 ? 190 : 300), []);
 
   const loadDashboard = useCallback(async ({ force = false } = {}) => {
+    // Admin session data was already verified by AdminDashboard; no member or
+    // manager dashboard endpoint accepts the admin role.
+    if (isAdmin) {
+      if (!authAccount) {
+        setDashboard(null);
+        setUnauthorized(true);
+        setLoading(false);
+        return;
+      }
+      if (loadedSessionKeyRef.current === sessionKey && loadedAdminAccountRef.current === authAccount) return;
+      loadedAdminAccountRef.current = authAccount;
+      setDashboard(buildAdminDashboard(authAccount));
+      setError("");
+      setUnauthorized(false);
+      setLoading(false);
+      loadedSessionKeyRef.current = sessionKey;
+      return;
+    }
+
     // Avoid duplicate fetches when Dashboard stays mounted across /dashboard/* navigations.
     if (!force && dashboard && loadedSessionKeyRef.current === sessionKey) return;
     if (!force && inFlightSessionKeyRef.current === sessionKey) return;
@@ -161,7 +226,7 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
       }
       setLoading(false);
     }
-  }, [apiBase, isDemoPreview, sessionKey, dashboard]);
+  }, [apiBase, authAccount, isAdmin, isDemoPreview, sessionKey, dashboard]);
 
   useEffect(() => {
     // If auth identity/preview mode changes while Dashboard remains mounted, clear stale data.
@@ -201,10 +266,6 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
       return scrollPosition >= compactThreshold;
     });
   };
-
-  const handleProfileAction = useCallback((id) => {
-    if (id === "settings") navigateTo(`${basePath}/settings`);
-  }, [basePath, navigateTo]);
 
   // Handle navigation
   const handleNavigation = (id) => {
@@ -252,16 +313,25 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
 
   const profile = dashboard?.profile || null;
   const currentMonthLabel = monthNameFromKey(dashboard?.meta?.currentMonth);
-  // The manager menu lives at /manager/manager, so an action there is the menu section.
+  // The manager menu lives at <basePath>/manager, so an action there is the menu section.
   const managerAction = activeTab === "manager"
     ? (requestedSection === "manager" ? (action || "menu") : "menu")
+    : undefined;
+  const adminAction = activeTab === "admin"
+    ? (requestedSection === "admin" ? (action || "menu") : "menu")
     : undefined;
   const pageKey = mealAction
     ? `meals-${mealAction}`
     : activeTab === "manager"
       ? `manager-${managerAction}`
-      : activeTab;
+      : activeTab === "admin"
+        ? `admin-${adminAction}`
+        : activeTab;
 
+  // Keep the old Admin settings URL working after moving Settings into Admin.
+  if (isAdmin && section === "settings") {
+    return <Navigate to={{ pathname: `${basePath}/admin/settings`, search: location.search }} replace />;
+  }
   // Normalize unknown dashboard URLs (preserves query, including dev demo preview).
   if (section && !isKnownSection) {
     return <Navigate to={{ pathname: `${basePath}/home`, search: location.search }} replace />;
@@ -279,8 +349,6 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
       profile={profile}
       onScroll={handleScroll}
       isScrolled={isScrolled}
-      profileActions={isManager ? MANAGER_PROFILE_ACTIONS : []}
-      onProfileAction={handleProfileAction}
     >
 
       <AnimatePresence mode="sync">
@@ -311,7 +379,7 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
               <p style={{ color: "#6b5b5b", marginBottom: 12 }}>
                 {isDemoPreview
                   ? "Demo preview is unavailable. Run the demo seed script and use the dev preview."
-                  : `Please log in to view your ${isManager ? "manager" : "member"} dashboard.`}
+                  : `Please log in to view your ${isAdmin ? "admin" : isManager ? "manager" : "member"} dashboard.`}
               </p>
               <button onClick={() => navigateTo("/login")} style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "var(--dash-primary, #217c45)", color: "#fff", cursor: "pointer" }}>
                 Go to Login
@@ -347,7 +415,7 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
             <div style={{ padding: 24, margin: "20px 6%", background: "#fff", borderRadius: 16, border: "1px solid #f0d6d6" }}>
               <h3 style={{ marginBottom: 8, color: "#8a2a2a" }}>Sign in required</h3>
               <p style={{ color: "#6b5b5b", marginBottom: 12 }}>
-                Please log in to view your {isManager ? "manager" : "member"} dashboard.
+                Please log in to view your {isAdmin ? "admin" : isManager ? "manager" : "member"} dashboard.
               </p>
               <button onClick={() => navigateTo("/login")} style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "var(--dash-primary, #217c45)", color: "#fff", cursor: "pointer" }}>
                 Go to Login
@@ -418,10 +486,40 @@ function Dashboard({ mode = "member", basePath = "/dashboard" }) {
             key={pageKey}
             action={managerAction}
             apiBase={apiBase}
+            basePath={basePath}
             onNavigate={navigateTo}
             profile={profile}
             dashboardMeta={dashboard?.meta}
           />
+        ) : activeTab === "admin" ? (
+          adminAction === "add-member" ? (
+            <AddMember
+              key={pageKey}
+              onBack={() => navigateTo(`${basePath}/admin`)}
+            />
+          ) : adminAction === "settings" ? (
+            <motion.div
+              key="admin-settings"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+            >
+              <SettingsPage
+                onBack={() => navigateTo(`${basePath}/admin`)}
+              />
+            </motion.div>
+          ) : (
+            <AdminSection
+              key={pageKey}
+              hasManagerResponsibilities={hasManagerResponsibilities}
+              onOpenAddMember={() => navigateTo(`${basePath}/admin/add-member`)}
+              onOpenManager={() => handleNavigation("manager")}
+              onOpenSettings={() => navigateTo(`${basePath}/admin/settings`)}
+            />
+          )
+        ) : activeTab === "profile" ? (
+          <Profile key="profile" profile={profile} />
         ) : activeTab === "settings" ? (
           <SettingsPage key="settings" />
         ) : (

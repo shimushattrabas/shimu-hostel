@@ -1046,13 +1046,18 @@ function DistributeBill({ currentMonthKey, onNavigate, onShowPopup }) {
   );
 }
 
-function ManagerManagement({ action, apiBase, onNavigate, profile, dashboardMeta }) {
+function ManagerManagement({ action, apiBase, basePath = "/manager", onNavigate, profile, dashboardMeta }) {
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupKey, setPopupKey] = useState(0);
 
+  // Existing manager links are written relative to /manager; remap them when
+  // the same tools are opened from the Admin dashboard.
   const goTo = useCallback((path) => {
-    onNavigate(path);
-  }, [onNavigate]);
+    const target = path.startsWith("/manager")
+      ? `${basePath}${path.slice("/manager".length)}`
+      : path;
+    onNavigate(target);
+  }, [basePath, onNavigate]);
 
   const showPopup = useCallback(() => {
     setPopupKey((key) => key + 1);

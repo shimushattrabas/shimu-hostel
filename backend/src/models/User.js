@@ -22,9 +22,46 @@ const userSchema = new mongoose.Schema(
       default: ""
     },
 
+    // Legacy general parent phone; kept for older records.
     parentPhone: {
       type: String,
       trim: true,
+      default: ""
+    },
+
+    fatherName: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    fatherPhone: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    motherName: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    motherPhone: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    additionalParentPhone: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    bloodGroup: {
+      type: String,
+      enum: ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
       default: ""
     },
 

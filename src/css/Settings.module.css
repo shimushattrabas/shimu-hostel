@@ -52,6 +52,33 @@
   border-radius: 15px;
 }
 
+.headingActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.headerBackButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--dash-border, #dfefe2);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--dash-primary-strong, #256e3e);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.headerBackButton:hover {
+  background: var(--dash-tint, #eaf5ed);
+  transform: translateY(-1px);
+}
+
 /* Account Card */
 
 .accountCard {
@@ -341,6 +368,15 @@
 
   .pageHeading h2 {
     font-size: 22px;
+  }
+
+  .headingActions {
+    gap: 7px;
+  }
+
+  .headerBackButton {
+    padding: 8px 10px;
+    font-size: 11px;
   }
 
   .accountCard {

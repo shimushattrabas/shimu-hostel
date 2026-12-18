@@ -32,7 +32,8 @@ function Login() {
       });
       setToken(data.token);
       // Role comes from the backend login response; member behavior is unchanged.
-      navigate(data.account?.role === "manager" ? "/manager" : "/dashboard");
+      const role = data.account?.role;
+      navigate(role === "manager" ? "/manager" : role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
       clearToken();
       setError(err.message || "Login failed");

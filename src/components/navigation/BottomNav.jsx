@@ -12,6 +12,7 @@ function BottomNav({ navigation, activeTab, onNavigate }) {
           <button
             key={item.id}
             className={`nav-item ${selected ? "selected" : ""}`}
+            style={{ width: `${100 / navigation.length}%` }}
             onClick={() => onNavigate(item.id)}
             aria-label={item.label}
             aria-current={selected ? "page" : undefined}

@@ -100,7 +100,7 @@ const settingGroups = [
   },
 ];
 
-function Settings() {
+function Settings({ embedded = false, onBack = null }) {
   const [selectedSetting, setSelectedSetting] = useState(null);
 
   const openSetting = (item) => {
@@ -123,17 +123,36 @@ function Settings() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            <div className={styles.pageHeading}>
-              <div>
-                <span className={styles.eyebrow}>PREFERENCES</span>
-                <h2>Settings</h2>
-                <p>Customize your Shimu Hostel experience</p>
-              </div>
+            {!embedded && (
+              <div className={styles.pageHeading}>
+                <div>
+                  <span className={styles.eyebrow}>PREFERENCES</span>
+                  <h2>Settings</h2>
+                  <p>Customize your Shimu Hostel experience</p>
+                </div>
 
-              <div className={styles.headingIcon}>
-                <SettingsIcon size={24} />
+                {onBack ? (
+                  <div className={styles.headingActions}>
+                    <button
+                      type="button"
+                      className={styles.headerBackButton}
+                      onClick={onBack}
+                    >
+                      <ArrowLeft size={15} />
+                      Back
+                    </button>
+
+                    <div className={styles.headingIcon}>
+                      <SettingsIcon size={24} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className={styles.headingIcon}>
+                    <SettingsIcon size={24} />
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             <div className={styles.accountCard}>
               <div className={styles.accountAvatar}>

@@ -5,6 +5,7 @@ import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Member_Dashboard";
 import ManagerDashboard from "./pages/Manager_Dashboard";
+import AdminDashboard from "./pages/Admin_Dashboard";
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -14,7 +15,9 @@ function AnimatedRoutes() {
     ? "dashboard"
     : location.pathname.startsWith("/manager")
       ? "manager"
-      : location.pathname;
+      : location.pathname.startsWith("/admin")
+        ? "admin"
+        : location.pathname;
 
   return (
     <AnimatePresence mode="wait">
@@ -27,6 +30,9 @@ function AnimatedRoutes() {
         <Route path="/manager" element={<Navigate to="/manager/home" replace />} />
         <Route path="/manager/:section" element={<ManagerDashboard />} />
         <Route path="/manager/:section/:action" element={<ManagerDashboard />} />
+        <Route path="/admin" element={<Navigate to="/admin/home" replace />} />
+        <Route path="/admin/:section" element={<AdminDashboard />} />
+        <Route path="/admin/:section/:action" element={<AdminDashboard />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>

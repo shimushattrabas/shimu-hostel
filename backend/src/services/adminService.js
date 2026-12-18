@@ -6,6 +6,9 @@ import AdminAction from "../models/AdminAction.js";
 import { hashPassword } from "../utils/password.js";
 
 const RECOVERY_DAYS = 7;
+const BLOOD_GROUPS = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const MEMBER_ID_PATTERN = /^SH-(\d+)$/;
+const MAX_MEMBER_ID_ATTEMPTS = 5;
 
 const createRecoveryDeadline = () => {
   return new Date(
@@ -327,6 +330,31 @@ export const recoverAdminAction = async ({
   }
 };
 
+// Allocate the next SH-#### Member ID from ALL existing Users, including demo
+// and inactive members. The unique index on User.memberId is the final guard;
+// callers retry a fresh transaction if a concurrent request wins the same ID.
+const generateNextMemberId = async (session) => {
+  const users = await User.find({
+    memberId: { $regex: /^SH-\d+$/ }
+  })
+    .select("memberId")
+    .session(session)
+    .lean();
+
+  const highest = users.reduce((maximum, user) => {
+    const match = MEMBER_ID_PATTERN.exec(user.memberId);
+    const value = match ? Number(match[1]) : 0;
+    return Number.isFinite(value) ? Math.max(maximum, value) : maximum;
+  }, 1000);
+
+  return `SH-${String(highest + 1).padStart(4, "0")}`;
+};
+
+const isMemberIdCollision = (error) =>
+  error?.code === "MEMBER_ID_COLLISION" ||
+  (error?.code === 11000 &&
+    Boolean(error.keyPattern?.memberId || error.keyValue?.memberId));
+
 // Create a new real Member and Account
 export const createMember = async ({
   actorId,
@@ -338,6 +366,12 @@ export const createMember = async ({
     name,
     phone = "",
     parentPhone = "",
+    fatherName = "",
+    fatherPhone = "",
+    motherName = "",
+    motherPhone = "",
+    additionalParentPhone = "",
+    bloodGroup = "",
     block,
     room,
     monthlyRent,
@@ -346,9 +380,16 @@ export const createMember = async ({
 
   const { loginId, password } = accountData || {};
 
+  // An explicit memberId is still accepted for compatibility. The Admin Add
+  // Member form omits it, so the backend generates the next SH-#### value.
+  const hasRequestedMemberId =
+    memberId !== undefined && memberId !== null && String(memberId).trim() !== "";
+  const normalizedRequestedMemberId =
+    hasRequestedMemberId && typeof memberId === "string" ? memberId.trim() : "";
+
   // Validate required fields
   if (
-    typeof memberId !== "string" || !memberId.trim() ||
+    (hasRequestedMemberId && !normalizedRequestedMemberId) ||
     typeof name !== "string" || !name.trim() ||
     typeof block !== "string" || !["A", "B"].includes(block) ||
     typeof room !== "string" || !room.trim() ||
@@ -364,9 +405,18 @@ export const createMember = async ({
 
   if (
     typeof phone !== "string" ||
-    typeof parentPhone !== "string"
+    typeof parentPhone !== "string" ||
+    typeof fatherName !== "string" ||
+    typeof fatherPhone !== "string" ||
+    typeof motherName !== "string" ||
+    typeof motherPhone !== "string" ||
+    typeof additionalParentPhone !== "string"
   ) {
-    throw new Error("Phone information must be text");
+    throw new Error("Phone and parent information must be text");
+  }
+
+  if (!BLOOD_GROUPS.includes(bloodGroup)) {
+    throw new Error("Invalid blood group");
   }
 
   const parsedJoinDate = new Date(joinedAt);
@@ -375,101 +425,137 @@ export const createMember = async ({
     throw new Error("Invalid Member joining date");
   }
 
-  // Prepare normalized values
-  const normalizedMemberId = memberId.trim();
   const normalizedLoginId = loginId.trim().toLowerCase();
 
   // Hash password before starting the transaction
   const passwordHash = await hashPassword(password);
 
-  const session = await mongoose.startSession();
+  for (let attempt = 0; attempt < MAX_MEMBER_ID_ATTEMPTS; attempt += 1) {
+    const session = await mongoose.startSession();
+    let result;
 
-  let result;
+    try {
+      await session.withTransaction(async () => {
 
-  try {
-    await session.withTransaction(async () => {
+        // Verify the requesting Admin
+        const actor = await Account.findById(actorId).session(session);
 
-      // Verify the requesting Admin
-      const actor = await Account.findById(actorId).session(session);
+        if (!actor || !actor.isActive || actor.role !== "admin") {
+          throw new Error("Only an active Admin can create a Member");
+        }
 
-      if (!actor || !actor.isActive || actor.role !== "admin") {
-        throw new Error("Only an active Admin can create a Member");
+        const memberIdToUse =
+          normalizedRequestedMemberId || await generateNextMemberId(session);
+
+        // Check Member ID uniqueness across real, demo, active and inactive Users.
+        const existingMember = await User.findOne({
+          memberId: memberIdToUse
+        }).session(session);
+
+        if (existingMember) {
+          if (normalizedRequestedMemberId) {
+            throw new Error("This Member ID is already in use");
+          }
+
+          const collision = new Error("Generated Member ID collision");
+          collision.code = "MEMBER_ID_COLLISION";
+          throw collision;
+        }
+
+        // Check Login ID uniqueness
+        const existingAccount = await Account.findOne({
+          loginId: normalizedLoginId
+        }).session(session);
+
+        if (existingAccount) {
+          throw new Error("This Login ID is already in use");
+        }
+
+        // Create Member Profile
+        const [user] = await User.create(
+          [
+            {
+              memberId: memberIdToUse,
+              name: name.trim(),
+              phone: phone.trim(),
+              parentPhone: parentPhone.trim(),
+              fatherName: fatherName.trim(),
+              fatherPhone: fatherPhone.trim(),
+              motherName: motherName.trim(),
+              motherPhone: motherPhone.trim(),
+              additionalParentPhone: additionalParentPhone.trim(),
+              bloodGroup,
+              block,
+              room: room.trim(),
+              monthlyRent,
+              joinedAt: parsedJoinDate,
+              status: "active",
+              isDemo: false
+            }
+          ],
+          { session }
+        );
+
+        // Create linked Member Account
+        const [account] = await Account.create(
+          [
+            {
+              loginId: normalizedLoginId,
+              passwordHash,
+              user: user._id,
+              role: "member",
+              managedBlocks: [],
+              mustChangePassword: true,
+              isActive: true,
+              isDemo: false
+            }
+          ],
+          { session }
+        );
+
+        result = {
+          success: true,
+          message: "Member created successfully",
+          member: {
+            accountId: account._id,
+            userId: user._id,
+            memberId: user.memberId,
+            loginId: account.loginId,
+            name: user.name,
+            fatherName: user.fatherName,
+            fatherPhone: user.fatherPhone,
+            motherName: user.motherName,
+            motherPhone: user.motherPhone,
+            additionalParentPhone: user.additionalParentPhone,
+            bloodGroup: user.bloodGroup,
+            block: user.block,
+            room: user.room,
+            role: account.role,
+            isDemo: user.isDemo
+          }
+        };
+      });
+
+      return result;
+
+    } catch (error) {
+      if (
+        !normalizedRequestedMemberId &&
+        isMemberIdCollision(error) &&
+        attempt < MAX_MEMBER_ID_ATTEMPTS - 1
+      ) {
+        continue;
       }
 
-      // Check Member ID uniqueness
-      const existingMember = await User.findOne({
-        memberId: normalizedMemberId
-      }).session(session);
-
-      if (existingMember) {
+      if (normalizedRequestedMemberId && isMemberIdCollision(error)) {
         throw new Error("This Member ID is already in use");
       }
 
-      // Check Login ID uniqueness
-      const existingAccount = await Account.findOne({
-        loginId: normalizedLoginId
-      }).session(session);
-
-      if (existingAccount) {
-        throw new Error("This Login ID is already in use");
-      }
-
-      // Create Member Profile
-      const [user] = await User.create(
-        [
-          {
-            memberId: normalizedMemberId,
-            name: name.trim(),
-            phone: phone.trim(),
-            parentPhone: parentPhone.trim(),
-            block,
-            room: room.trim(),
-            monthlyRent,
-            joinedAt: parsedJoinDate,
-            status: "active",
-            isDemo: false
-          }
-        ],
-        { session }
-      );
-
-      // Create linked Member Account
-      const [account] = await Account.create(
-        [
-          {
-            loginId: normalizedLoginId,
-            passwordHash,
-            user: user._id,
-            role: "member",
-            managedBlocks: [],
-            mustChangePassword: true,
-            isActive: true,
-            isDemo: false
-          }
-        ],
-        { session }
-      );
-
-      result = {
-        success: true,
-        message: "Member created successfully",
-        member: {
-          accountId: account._id,
-          userId: user._id,
-          memberId: user.memberId,
-          loginId: account.loginId,
-          name: user.name,
-          block: user.block,
-          room: user.room,
-          role: account.role,
-          isDemo: user.isDemo
-        }
-      };
-    });
-
-    return result;
-
-  } finally {
-    await session.endSession();
+      throw error;
+    } finally {
+      await session.endSession();
+    }
   }
+
+  throw new Error("Unable to allocate a unique Member ID. Please retry.");
 };

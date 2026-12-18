@@ -12,11 +12,13 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
   const isCompact = mode === "compact" || mode === "scrollCompact";
   const isExpanded = mode === "expanded";
   const isManager = profile?.role === "manager";
+  const isAdmin = profile?.role === "admin";
   const name = profile?.name || "Member";
   const block = profile?.block ? `Block ${profile.block}` : "Block";
   const room = profile?.room ? `Room ${profile.room}` : "Room";
   const joined = formatJoined(profile?.joinedAt);
-  const coverImage = profile?.coverImage || "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400";
+  const coverImage = profile?.coverImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7XCTXr2KfbfdezKU-WmdSTWuyz1I95HXwNuOo-cw6RxEBchSr6joRr84f&s=10";
+  // https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400
   const avatar = profile?.profileImage || profileImage;
 
   return (
@@ -58,7 +60,7 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
           <h1>{name}</h1>
 
           <p className={styles.profileDescription}>
-            {isManager ? "Hostel Manager" : "Hostel Member"}
+            {isAdmin ? "Admin" : isManager ? "Hostel Manager" : "Hostel Member"}
           </p>
 
           <div className={styles.profileMeta}>
@@ -82,8 +84,8 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
         <div className={styles.memberStatus}>
           <span></span>
           {profile?.status === "active"
-            ? (isManager ? "Active Manager" : "Active Member")
-            : (isManager ? "Manager" : "Member")}
+            ? (isAdmin ? "Active Admin" : isManager ? "Active Manager" : "Active Member")
+            : (isAdmin ? "Admin" : isManager ? "Manager" : "Member")}
         </div>
 
         {isExpanded && profileActions.length > 0 && (
