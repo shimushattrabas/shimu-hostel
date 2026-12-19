@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Home, CalendarDays } from "lucide-react";
 import styles from "./ProfileHeader.module.css";
 
@@ -6,6 +7,16 @@ function formatJoined(dateValue) {
   const d = new Date(dateValue);
   if (Number.isNaN(d.getTime())) return "Joined";
   return `Joined ${d.toLocaleString("en-US", { month: "short", year: "numeric" })}`;
+}
+
+function resolveImageUrl(url) {
+  if (!url || typeof url !== "string") return "";
+  const value = url.trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value) || value.startsWith("data:") || value.startsWith("blob:")) return value;
+  const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")).replace(/\/+$/, "");
+  if (!apiBase) return value;
+  return `${apiBase}${value.startsWith("/") ? "" : "/"}${value}`;
 }
 
 function ProfileHeader({ profileImage, mode, profile, profileActions = [], onProfileAction }) {
@@ -17,9 +28,28 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
   const block = profile?.block ? `Block ${profile.block}` : "Block";
   const room = profile?.room ? `Room ${profile.room}` : "Room";
   const joined = formatJoined(profile?.joinedAt);
-  const coverImage = profile?.coverImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7XCTXr2KfbfdezKU-WmdSTWuyz1I95HXwNuOo-cw6RxEBchSr6joRr84f&s=10";
-  // https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400
-  const avatar = profile?.profileImage || profileImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRt-bzdXBYuGrX4KiOJJnnahNnHL3paYKMVoTOwy8MkV_8XxgEWtbpTig&s=10";
+
+  const defaultAvatar = profileImage || "";
+  const resolvedAvatar = resolveImageUrl(profile?.profileImage) || defaultAvatar;
+  const resolvedCover = resolveImageUrl(profile?.coverImage);
+
+  const [avatarSrc, setAvatarSrc] = useState(resolvedAvatar);
+  const [coverSrc, setCoverSrc] = useState(resolvedCover);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarSrc(resolvedAvatar);
+    setAvatarFailed(false);
+  }, [resolvedAvatar]);
+
+  useEffect(() => {
+    setCoverSrc(resolvedCover);
+    setCoverFailed(false);
+  }, [resolvedCover]);
+
+  const showAvatar = avatarSrc && !avatarFailed;
+  const showCover = coverSrc && !coverFailed;
 
   return (
     <div className={`${styles.profileHeader} ${styles[mode]}`}>
@@ -30,10 +60,19 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
         data-profile-cover
       >
         <div className={styles.profileCover}>
-          <img
-            src={coverImage}
-            alt="Hostel cover"
-          />
+          {showCover ? (
+            <img
+              src={coverSrc}
+              alt="Hostel cover"
+              onError={() => {
+                // Fallback to clean default cover (no broken icon / no loop).
+                setCoverFailed(true);
+                setCoverSrc("");
+              }}
+            />
+          ) : (
+            <div className={styles.coverFallback} aria-hidden="true" />
+          )}
         </div>
       </div>
 
@@ -46,10 +85,26 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
       >
 
         <div className={styles.profileAvatar}>
-          <img
-            src={avatar}
-            alt="Member profile"
-          />
+          {showAvatar ? (
+            <img
+              src={avatarSrc}
+              alt="Member profile"
+              onError={() => {
+                // Try local default avatar once; then stop to avoid infinite loop.
+                if (defaultAvatar && avatarSrc !== defaultAvatar) {
+                  setAvatarSrc(defaultAvatar);
+                  setAvatarFailed(false);
+                } else {
+                  setAvatarFailed(true);
+                  setAvatarSrc("");
+                }
+              }}
+            />
+          ) : (
+            <div className={styles.avatarFallback} aria-label="Member profile">
+              <span>{(name || "M").charAt(0).toUpperCase()}</span>
+            </div>
+          )}
         </div>
 
         <div className={styles.profileDetails}>

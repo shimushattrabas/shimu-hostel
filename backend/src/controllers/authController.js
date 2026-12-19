@@ -2,28 +2,36 @@ import Account from "../models/Account.js";
 
 import { comparePassword } from "../utils/password.js";
 import { generateAccessToken } from "../utils/token.js";
+import { resolveStoredImagePath } from "../utils/profileImage.js";
 
 const isProduction = () => process.env.NODE_ENV === "production";
 
-const toSafeAccount = (account) => ({
-  loginId: account.loginId,
-  role: account.role,
-  managedBlocks: account.managedBlocks,
-  mustChangePassword: account.mustChangePassword,
-  isDemo: Boolean(account.isDemo),
-  user: account.user
-    ? {
-        memberId: account.user.memberId,
-        name: account.user.name,
-        status: account.user.status,
-        block: account.user.block,
-        room: account.user.room,
-        joinedAt: account.user.joinedAt,
-        profileImage: account.user.profileImage || "",
-        coverImage: account.user.coverImage || "",
-      }
-    : null,
-});
+const toSafeAccount = (account) => {
+  const user = account.user;
+  const imageVersion = user?.updatedAt ? String(new Date(user.updatedAt).getTime()) : "";
+  return {
+    loginId: account.loginId,
+    role: account.role,
+    managedBlocks: account.managedBlocks,
+    mustChangePassword: account.mustChangePassword,
+    isDemo: Boolean(account.isDemo),
+    user: user
+      ? {
+          memberId: user.memberId,
+          name: user.name,
+          status: user.status,
+          block: user.block,
+          room: user.room,
+          joinedAt: user.joinedAt,
+          // Resolve stored repo-relative paths for dashboard/header consumers.
+          profileImage: resolveStoredImagePath(user.profileImage || "", imageVersion),
+          coverImage: resolveStoredImagePath(user.coverImage || "", imageVersion),
+          profileImagePath: user.profileImage || "",
+          coverImagePath: user.coverImage || "",
+        }
+      : null,
+  };
+};
 
 export const login = async (req, res) => {
   try {
