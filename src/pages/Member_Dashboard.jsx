@@ -31,6 +31,7 @@ import UnderDevelopment from "../components/common/UnderDevelopment";
 import ManagerManagement from "./manager/ManagerManagement";
 import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
+import ViewMembers from "./admin/ViewMembers";
 
 import "../css/Member_Dashboard.css";
 import profileImage from "../assets/profile.png";
@@ -525,6 +526,11 @@ function Dashboard({
               key={pageKey}
               onBack={() => navigateTo(`${basePath}/admin`)}
             />
+          ) : adminAction === "view-members" ? (
+            <ViewMembers
+              key={pageKey}
+              onBack={() => navigateTo(`${basePath}/admin`)}
+            />
           ) : adminAction === "settings" ? (
             <motion.div
               key="admin-settings"
@@ -545,6 +551,7 @@ function Dashboard({
               key={pageKey}
               hasManagerResponsibilities={hasManagerResponsibilities}
               onOpenAddMember={() => navigateTo(`${basePath}/admin/add-member`)}
+              onOpenViewMembers={() => navigateTo(`${basePath}/admin/view-members`)}
               onOpenManager={() => handleNavigation("manager")}
               onOpenSettings={() => navigateTo(`${basePath}/admin/settings`)}
             />

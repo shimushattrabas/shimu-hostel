@@ -86,6 +86,15 @@ export const getMyProfile = async (req, res) => {
   }
 };
 
+const normalizeLoginId = (value) =>
+  typeof value === "string" ? value.trim().toLowerCase() : "";
+
+const isValidLoginId = (value) =>
+  typeof value === "string" &&
+  value.length >= 3 &&
+  value.length <= 40 &&
+  /^[a-z0-9._-]+$/.test(value);
+
 export const changeMyPassword = async (req, res) => {
   try {
     const { currentPassword, newPassword, confirmPassword } = req.body || {};
@@ -145,6 +154,85 @@ export const changeMyPassword = async (req, res) => {
   } catch (error) {
     console.error("Change Password Error:", error.message);
     return res.status(500).json({ success: false, message: "Unable to change password" });
+  }
+};
+
+export const changeMyLoginId = async (req, res) => {
+  try {
+    const { currentPassword, newLoginId, confirmLoginId } = req.body || {};
+
+    if (
+      typeof currentPassword !== "string" || !currentPassword ||
+      typeof newLoginId !== "string" || !newLoginId ||
+      typeof confirmLoginId !== "string" || !confirmLoginId
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Current password, new Login User ID, and confirmation are required",
+      });
+    }
+
+    const normalizedNew = normalizeLoginId(newLoginId);
+    const normalizedConfirm = normalizeLoginId(confirmLoginId);
+
+    if (!isValidLoginId(normalizedNew)) {
+      return res.status(400).json({
+        success: false,
+        message: "Login User ID must be 3-40 characters and use only letters, numbers, dot, underscore, or hyphen.",
+      });
+    }
+
+    if (normalizedNew !== normalizedConfirm) {
+      return res.status(400).json({
+        success: false,
+        message: "New Login User ID and confirmation do not match",
+      });
+    }
+
+    const account = await Account.findById(req.account._id).select("+passwordHash");
+    if (!account || !account.isActive) {
+      return res.status(401).json({ success: false, message: "Invalid or inactive account" });
+    }
+
+    if (account.loginId === normalizedNew) {
+      return res.status(400).json({
+        success: false,
+        message: "New Login User ID must be different from your current Login User ID",
+      });
+    }
+
+    const passwordIsCorrect = await comparePassword(currentPassword, account.passwordHash);
+    if (!passwordIsCorrect) {
+      return res.status(401).json({ success: false, message: "Current password is incorrect" });
+    }
+
+    const existing = await Account.findOne({ loginId: normalizedNew, _id: { $ne: account._id } }).select("_id");
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: "This Login User ID is already in use",
+      });
+    }
+
+    account.loginId = normalizedNew;
+    await account.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Login User ID changed successfully. Please use your new Login User ID next time you sign in.",
+      account: {
+        loginId: account.loginId,
+      },
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "This Login User ID is already in use",
+      });
+    }
+    console.error("Change Login ID Error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to change Login User ID" });
   }
 };
 

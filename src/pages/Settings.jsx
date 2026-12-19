@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Camera,
   Utensils,
@@ -25,7 +25,7 @@ import {
   Wallet,
   ImagePlus,
   X,
-  RefreshCw,
+  UserCog,
 } from "lucide-react";
 
 import styles from "../css/Settings.module.css";
@@ -134,83 +134,6 @@ function resolveImageUrl(url) {
   return `${apiBase}${value.startsWith("/") ? "" : "/"}${value}`;
 }
 
-function addCacheParam(url, key, value) {
-  if (!url || typeof url !== "string") return url;
-  const encoded = encodeURIComponent(value);
-  const pattern = new RegExp(`([?&])${key}=[^&#]*`);
-  if (pattern.test(url)) return url.replace(pattern, `$1${key}=${encoded}`);
-  const sep = url.includes("?") ? "&" : "?";
-  return `${url}${sep}${key}=${encoded}`;
-}
-
-function waitForImage(url, timeoutMs = 5000) {
-  return new Promise((resolve) => {
-    if (!url || typeof url !== "string") {
-      resolve(false);
-      return;
-    }
-    const img = new Image();
-    let done = false;
-    const finish = (ok) => {
-      if (done) return;
-      done = true;
-      window.clearTimeout(timer);
-      img.onload = null;
-      img.onerror = null;
-      resolve(ok);
-    };
-    const timer = window.setTimeout(() => finish(false), timeoutMs);
-    img.onload = () => finish(true);
-    img.onerror = () => finish(false);
-    img.src = url;
-  });
-}
-
-// Targeted image-only refresh. Bypasses browser cache for profile/cover images
-// without touching auth cookies/tokens/localStorage/session state.
-async function loadFreshImageUrl(url, { timeoutMs = 8000 } = {}) {
-  if (!url || typeof url !== "string") return { ok: false, displayUrl: "" };
-  const stamp = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const freshUrl = addCacheParam(url, "sync", stamp);
-
-  // Prefer a blob URL: fetch bytes with no-store so the browser does not reuse a
-  // stale cached image. This only affects this image request, not auth/session.
-  try {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-    const res = await fetch(freshUrl, {
-      method: "GET",
-      cache: "no-store",
-      mode: "cors",
-      credentials: "omit",
-      signal: controller.signal,
-    });
-    window.clearTimeout(timer);
-    if (res.ok) {
-      const blob = await res.blob();
-      if (blob && blob.size > 0 && String(blob.type || "").startsWith("image/")) {
-        const objectUrl = URL.createObjectURL(blob);
-        const loaded = await waitForImage(objectUrl, 4000);
-        if (loaded) {
-          return { ok: true, displayUrl: objectUrl, sourceUrl: freshUrl, objectUrl };
-        }
-        URL.revokeObjectURL(objectUrl);
-      }
-    }
-  } catch {
-    // Fall back to a cache-busted direct URL below.
-  }
-
-  const loadedDirect = await waitForImage(freshUrl, timeoutMs);
-  if (loadedDirect) return { ok: true, displayUrl: freshUrl, sourceUrl: freshUrl, objectUrl: "" };
-  return { ok: false, displayUrl: "", sourceUrl: freshUrl, objectUrl: "" };
-}
-
-function revokeObjectUrl(url) {
-  if (typeof url === "string" && url.startsWith("blob:")) {
-    try { URL.revokeObjectURL(url); } catch { /* ignore */ }
-  }
-}
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -416,7 +339,7 @@ function InfoRow({ label, value, icon: Icon }) {
   );
 }
 
-function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpenImage, uploadNotice, onDismissNotice, syncing = false }) {
+function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpenImage }) {
   const rentPaymentType = getRentPaymentType(profile);
   const nameRef = useRef(null);
   const [nameFontSize, setNameFontSize] = useState(20);
@@ -508,18 +431,6 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
           </div>
         </div>
 
-        <div className={styles.profileActionsRow}>
-          <button
-            type="button"
-            className={styles.syncButton}
-            onClick={onRefresh}
-            disabled={syncing}
-          >
-            <RefreshCw size={15} className={syncing ? styles.spin : ""} />
-            {syncing ? "Syncing..." : "Sync Photos"}
-          </button>
-          <span className={styles.syncHint}>Fetch the latest profile and cover photo from server/GitHub.</span>
-        </div>
 
         {loading && <div className={styles.stateCard}>Loading profile details...</div>}
         {!loading && error && (
@@ -529,27 +440,6 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
           </div>
         )}
 
-        {uploadNotice && (
-          <div className={styles.infoNotice} role="status">
-            <div className={styles.infoNoticeText}>
-              <strong>{uploadNotice.title}</strong>
-              <p>{uploadNotice.message}</p>
-              {uploadNotice.messageBn ? <p className={styles.infoNoticeBn}>{uploadNotice.messageBn}</p> : null}
-            </div>
-            <div className={styles.infoNoticeActions}>
-              {onRefresh && (
-                <button type="button" className={styles.secondaryButton} onClick={onRefresh}>
-                  Retry Sync
-                </button>
-              )}
-              {onDismissNotice && (
-                <button type="button" className={styles.noticeDismiss} onClick={onDismissNotice} aria-label="Dismiss">
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
 
         {!loading && !error && (
           <>
@@ -597,27 +487,43 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
   );
 }
 
-function PasswordChangePage({ onBack }) {
-  const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+function PasswordSecurityPage({ onBack }) {
+  const [mode, setMode] = useState("menu"); // menu | password | loginId
+  const prefersReducedMotion = useReducedMotion();
+  const [form, setForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
   const [show, setShow] = useState({ current: false, next: false, confirm: false });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const onChange = (field) => (event) => {
-    setForm((prev) => ({ ...prev, [field]: event.target.value }));
+  const [loginForm, setLoginForm] = useState({ currentPassword: "", newLoginId: "", confirmLoginId: "" });
+  const [loginShow, setLoginShow] = useState({ current: false });
+  const [loginSaving, setLoginSaving] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [loginSuccess, setLoginSuccess] = useState("");
+
+  const onChange = (key) => (e) => {
+    setForm((prev) => ({ ...prev, [key]: e.target.value }));
     setError("");
     setSuccess("");
   };
 
-  const submit = async (event) => {
-    event.preventDefault();
-    if (saving) return;
+  const onLoginChange = (key) => (e) => {
+    setLoginForm((prev) => ({ ...prev, [key]: e.target.value }));
+    setLoginError("");
+    setLoginSuccess("");
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
     setError("");
     setSuccess("");
-
     if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
-      setError("Please fill in all password fields.");
+      setError("All fields are required.");
       return;
     }
     if (form.newPassword.length < 8) {
@@ -632,7 +538,6 @@ function PasswordChangePage({ onBack }) {
       setError("New password must be different from the current password.");
       return;
     }
-
     setSaving(true);
     try {
       const data = await apiRequest("/api/auth/change-password", {
@@ -652,89 +557,169 @@ function PasswordChangePage({ onBack }) {
     }
   };
 
+  const submitLoginId = async (e) => {
+    e.preventDefault();
+    setLoginError("");
+    setLoginSuccess("");
+    const currentPassword = loginForm.currentPassword;
+    const newLoginId = loginForm.newLoginId.trim().toLowerCase();
+    const confirmLoginId = loginForm.confirmLoginId.trim().toLowerCase();
+    if (!currentPassword || !newLoginId || !confirmLoginId) {
+      setLoginError("All fields are required.");
+      return;
+    }
+    if (newLoginId.length < 3 || newLoginId.length > 40 || !/^[a-z0-9._-]+$/.test(newLoginId)) {
+      setLoginError("Login User ID must be 3-40 characters and use only letters, numbers, dot, underscore, or hyphen.");
+      return;
+    }
+    if (newLoginId !== confirmLoginId) {
+      setLoginError("New Login User ID and confirmation do not match.");
+      return;
+    }
+    setLoginSaving(true);
+    try {
+      const data = await apiRequest("/api/auth/change-login-id", {
+        method: "POST",
+        body: { currentPassword, newLoginId, confirmLoginId },
+      });
+      setLoginSuccess(data?.message || "Login User ID changed successfully. Please use your new Login User ID next time you sign in.");
+      setLoginForm({ currentPassword: "", newLoginId: "", confirmLoginId: "" });
+    } catch (err) {
+      setLoginError(err?.data?.message || err.message || "Unable to change Login User ID.");
+    } finally {
+      setLoginSaving(false);
+    }
+  };
+
+  const title = mode === "password" ? "Change Password" : mode === "loginId" ? "Change Login User ID" : "Password & Security";
+  const subtitle = mode === "password"
+    ? "Update your account password securely."
+    : mode === "loginId"
+      ? "Change your own Login User ID. Your current password is required."
+      : "Protect your account and keep your sign-in details up to date.";
+  const HeadingIcon = mode === "password" ? LockKeyhole : mode === "loginId" ? UserCog : ShieldCheck;
+  const contentMotion = prefersReducedMotion ? {} : {
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -6 },
+    transition: { duration: 0.2, ease: "easeOut" },
+  };
+  const cardMotion = prefersReducedMotion ? {} : {
+    whileHover: { y: -2 },
+    whileTap: { scale: 0.985 },
+    transition: { type: "spring", stiffness: 420, damping: 28 },
+  };
+
   return (
     <motion.div
-      key="password-change"
-      className={styles.developmentPage}
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 20 }}
-      transition={{ duration: 0.22 }}
+      className={`${styles.settingsPage} ${styles.securityPage}`}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
+      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28 }}
     >
-      <div className={styles.detailHeading}>
-        <span className={styles.detailIcon}><LockKeyhole size={23} /></span>
-        <div>
-          <span className={styles.eyebrow}>ACCOUNT & SECURITY</span>
-          <h2>Change Password</h2>
-        </div>
-      </div>
-
-      <div className={styles.formCard}>
-        <p className={styles.formIntro}>
-          Enter your current password, then choose a new password for your account.
-        </p>
-
-        <form className={styles.passwordForm} onSubmit={submit}>
-          <label className={styles.field}>
-            <span>Current Password</span>
-            <div className={styles.inputWrap}>
-              <input
-                type={show.current ? "text" : "password"}
-                value={form.currentPassword}
-                onChange={onChange("currentPassword")}
-                autoComplete="current-password"
-                placeholder="Enter current password"
-              />
-              <button type="button" className={styles.eyeButton} onClick={() => setShow((p) => ({ ...p, current: !p.current }))} aria-label={show.current ? "Hide current password" : "Show current password"}>
-                {show.current ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </label>
-
-          <label className={styles.field}>
-            <span>New Password</span>
-            <div className={styles.inputWrap}>
-              <input
-                type={show.next ? "text" : "password"}
-                value={form.newPassword}
-                onChange={onChange("newPassword")}
-                autoComplete="new-password"
-                placeholder="Enter new password"
-              />
-              <button type="button" className={styles.eyeButton} onClick={() => setShow((p) => ({ ...p, next: !p.next }))} aria-label={show.next ? "Hide new password" : "Show new password"}>
-                {show.next ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </label>
-
-          <label className={styles.field}>
-            <span>Confirm New Password</span>
-            <div className={styles.inputWrap}>
-              <input
-                type={show.confirm ? "text" : "password"}
-                value={form.confirmPassword}
-                onChange={onChange("confirmPassword")}
-                autoComplete="new-password"
-                placeholder="Confirm new password"
-              />
-              <button type="button" className={styles.eyeButton} onClick={() => setShow((p) => ({ ...p, confirm: !p.confirm }))} aria-label={show.confirm ? "Hide confirmation password" : "Show confirmation password"}>
-                {show.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </label>
-
-          {error && <div className={styles.inlineError} role="alert">{error}</div>}
-          {success && <div className={styles.inlineSuccess} role="status">{success}</div>}
-
-          <button type="submit" className={styles.primaryButton} disabled={saving}>
-            {saving ? "Changing Password..." : "Change Password"}
-          </button>
-        </form>
-
-        <button type="button" className={styles.goBackButton} onClick={onBack}>
+      <div className={styles.inner}>
+        <button type="button" className={styles.backButton} onClick={mode === "menu" ? onBack : () => { setMode("menu"); setError(""); setSuccess(""); setLoginError(""); setLoginSuccess(""); }}>
           <ArrowLeft size={18} />
-          Go Back
+          {mode === "menu" ? "Settings" : "Password & Security"}
         </button>
+
+        <div className={styles.securityHeading}>
+          <div className={styles.securityHeadingIcon}><HeadingIcon size={22} /></div>
+          <div className={styles.securityHeadingText}>
+            <span className={styles.eyebrow}>ACCOUNT &amp; SECURITY</span>
+            <h2>{title}</h2>
+            <p>{subtitle}</p>
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {mode === "menu" && (
+            <motion.div key="security-menu" className={styles.securityMenu} {...contentMotion}>
+              <motion.button type="button" className={styles.settingItem} onClick={() => setMode("password")} {...cardMotion}>
+                <div className={styles.iconWrapper}><LockKeyhole size={20} /></div>
+                <div className={styles.settingText}>
+                  <span className={styles.settingTitle}>Change Password</span>
+                  <span className={styles.settingSubtitle}>Update your account password</span>
+                </div>
+                <ChevronRight size={18} className={styles.arrow} />
+              </motion.button>
+              <motion.button type="button" className={styles.settingItem} onClick={() => setMode("loginId")} {...cardMotion}>
+                <div className={styles.iconWrapper}><UserCog size={20} /></div>
+                <div className={styles.settingText}>
+                  <span className={styles.settingTitle}>Change Login User ID</span>
+                  <span className={styles.settingSubtitle}>Update the ID you use to sign in</span>
+                </div>
+                <ChevronRight size={18} className={styles.arrow} />
+              </motion.button>
+            </motion.div>
+          )}
+
+          {mode === "password" && (
+            <motion.form key="change-password" className={styles.securityForm} onSubmit={submit} {...contentMotion}>
+              <label className={styles.field}>
+                <span>Current Password</span>
+                <div className={`${styles.inputWrap} ${styles.inputWrapPassword}`}>
+                  <input type={show.current ? "text" : "password"} value={form.currentPassword} onChange={onChange("currentPassword")} autoComplete="current-password" placeholder="Enter current password" />
+                  <button type="button" className={styles.eyeButton} onClick={() => setShow((p) => ({ ...p, current: !p.current }))} aria-label={show.current ? "Hide current password" : "Show current password"}>
+                    {show.current ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </label>
+              <label className={styles.field}>
+                <span>New Password</span>
+                <div className={`${styles.inputWrap} ${styles.inputWrapPassword}`}>
+                  <input type={show.next ? "text" : "password"} value={form.newPassword} onChange={onChange("newPassword")} autoComplete="new-password" placeholder="Enter new password" />
+                  <button type="button" className={styles.eyeButton} onClick={() => setShow((p) => ({ ...p, next: !p.next }))} aria-label={show.next ? "Hide new password" : "Show new password"}>
+                    {show.next ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </label>
+              <label className={styles.field}>
+                <span>Confirm New Password</span>
+                <div className={`${styles.inputWrap} ${styles.inputWrapPassword}`}>
+                  <input type={show.confirm ? "text" : "password"} value={form.confirmPassword} onChange={onChange("confirmPassword")} autoComplete="new-password" placeholder="Confirm new password" />
+                  <button type="button" className={styles.eyeButton} onClick={() => setShow((p) => ({ ...p, confirm: !p.confirm }))} aria-label={show.confirm ? "Hide confirmation password" : "Show confirmation password"}>
+                    {show.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </label>
+              {error && <p className={styles.formError} role="alert">{error}</p>}
+              {success && <p className={styles.formSuccess} role="status">{success}</p>}
+              <button type="submit" className={styles.primaryButton} disabled={saving}>{saving ? "Changing Password..." : "Change Password"}</button>
+            </motion.form>
+          )}
+
+          {mode === "loginId" && (
+            <motion.form key="change-login-id" className={styles.securityForm} onSubmit={submitLoginId} {...contentMotion}>
+              <label className={styles.field}>
+                <span>Current Password</span>
+                <div className={`${styles.inputWrap} ${styles.inputWrapPassword}`}>
+                  <input type={loginShow.current ? "text" : "password"} value={loginForm.currentPassword} onChange={onLoginChange("currentPassword")} autoComplete="current-password" placeholder="Enter current password" />
+                  <button type="button" className={styles.eyeButton} onClick={() => setLoginShow((p) => ({ ...p, current: !p.current }))} aria-label={loginShow.current ? "Hide current password" : "Show current password"}>
+                    {loginShow.current ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </label>
+              <label className={styles.field}>
+                <span>New Login User ID</span>
+                <div className={styles.inputWrap}>
+                  <input type="text" value={loginForm.newLoginId} onChange={onLoginChange("newLoginId")} autoComplete="username" placeholder="e.g. member.name" autoCapitalize="none" spellCheck={false} />
+                </div>
+                <span className={styles.fieldHint}>Use 3-40 characters: letters, numbers, dot, underscore, or hyphen.</span>
+              </label>
+              <label className={styles.field}>
+                <span>Confirm New Login User ID</span>
+                <div className={styles.inputWrap}>
+                  <input type="text" value={loginForm.confirmLoginId} onChange={onLoginChange("confirmLoginId")} autoComplete="username" placeholder="Confirm new Login User ID" autoCapitalize="none" spellCheck={false} />
+                </div>
+              </label>
+              {loginError && <p className={styles.formError} role="alert">{loginError}</p>}
+              {loginSuccess && <p className={styles.formSuccess} role="status">{loginSuccess}</p>}
+              <button type="submit" className={styles.primaryButton} disabled={loginSaving}>{loginSaving ? "Changing Login User ID..." : "Change Login User ID"}</button>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   );
@@ -754,7 +739,6 @@ function Settings({
   const [imageModal, setImageModal] = useState(null); // { kind, src, title, aspect, output }
   const [imageBusy, setImageBusy] = useState(false);
   const [imageError, setImageError] = useState("");
-  const [uploadNotice, setUploadNotice] = useState(null);
   const fileInputRef = useRef(null);
   const pendingKindRef = useRef(null);
 
@@ -771,99 +755,32 @@ function Settings({
   const displayBlock = profile?.block ? ` · Block ${profile.block}` : "";
   const avatar = resolveImageUrl(profile?.profileImage) || defaultProfileImage;
 
-  const loadProfile = async ({ sync = false } = {}) => {
+  const loadProfile = async () => {
     if (isDemoPreview) {
       setProfileError("Profile details are available after signing in to a real or demo account.");
       return;
     }
     setProfileLoading(true);
     setProfileError("");
-    if (sync) setUploadNotice(null);
     try {
-      // no-store is applied by apiRequest; this fetches latest DB image paths.
       const data = await apiRequest("/api/auth/profile");
       const next = data?.account?.profile || null;
-
-      if (!next) {
-        setProfileError("Unable to load profile details.");
-        return;
-      }
-
-      const previousProfileImage = profile?.profileImage || "";
-      const previousCoverImage = profile?.coverImage || "";
-
-      if (sync) {
-        // Targeted image-only refresh: force fresh image bytes (no auth/session changes).
-        const [profileResult, coverResult] = await Promise.all([
-          next.profileImage
-            ? loadFreshImageUrl(next.profileImage)
-            : Promise.resolve({ ok: true, displayUrl: "", objectUrl: "" }),
-          next.coverImage
-            ? loadFreshImageUrl(next.coverImage)
-            : Promise.resolve({ ok: true, displayUrl: "", objectUrl: "" }),
-        ]);
-
-        const syncedProfile = {
-          ...next,
-          profileImage: next.profileImage ? (profileResult.displayUrl || previousProfileImage || next.profileImage) : "",
-          coverImage: next.coverImage ? (coverResult.displayUrl || previousCoverImage || next.coverImage) : "",
-        };
-
-        // Keep local details in sync (and preserve any existing fields).
-        setProfile((prev) => ({
-          ...prev,
-          ...syncedProfile,
-          role: data?.account?.role || prev?.role,
-          loginId: data?.account?.loginId || prev?.loginId,
-        }));
-
-        const allLoaded = profileResult.ok && coverResult.ok;
-        if (allLoaded) {
-          // Propagate only after images actually loaded.
-          if (typeof onProfileUpdated === "function") {
-            onProfileUpdated({
-              profileImage: syncedProfile.profileImage || "",
-              coverImage: syncedProfile.coverImage || "",
-            });
+      const nextProfile = next
+        ? {
+            ...next,
+            role: data?.account?.role || profile?.role,
+            loginId: data?.account?.loginId || profile?.loginId,
           }
-          // Revoke old blob URLs after state has moved to the new ones.
-          revokeObjectUrl(previousProfileImage);
-          revokeObjectUrl(previousCoverImage);
-          setUploadNotice({
-            title: "Sync completed",
-            message: "Profile photo and cover photo were refreshed from the latest saved image paths.",
-            messageBn: "প্রোফাইল ছবি ও কভার ফটো সফলভাবে Sync হয়েছে।",
-          });
-        } else {
-          // Do not claim success; keep existing displayed images where possible.
-          // Still update non-image profile fields.
-          if (typeof onProfileUpdated === "function") {
-            const patch = {};
-            if (!next.profileImage) patch.profileImage = "";
-            if (!next.coverImage) patch.coverImage = "";
-            if (Object.keys(patch).length > 0) onProfileUpdated(patch);
-          }
-          // Revoke any newly created blob URLs we did not adopt.
-          if (!profileResult.ok) revokeObjectUrl(profileResult.objectUrl);
-          if (!coverResult.ok) revokeObjectUrl(coverResult.objectUrl);
-          setUploadNotice({
-            title: "Sync could not refresh images",
-            message: "The latest saved image path was fetched, but the image could not be loaded right now. Please press Retry Sync.",
-            messageBn: "সর্বশেষ ছবি পাওয়া গেছে, কিন্তু এখন লোড করা যায়নি। অনুগ্রহ করে আবার Sync চাপুন।",
-          });
-        }
-        return;
-      }
+        : null;
 
-      // Normal (non-sync) profile load: update details and image refs.
-      const nextProfile = { ...next };
       setProfile((prev) => ({
         ...prev,
         ...nextProfile,
         role: data?.account?.role || prev?.role,
         loginId: data?.account?.loginId || prev?.loginId,
       }));
-      if (typeof onProfileUpdated === "function") {
+
+      if (typeof onProfileUpdated === "function" && nextProfile) {
         onProfileUpdated({
           profileImage: nextProfile.profileImage || "",
           coverImage: nextProfile.coverImage || "",
@@ -947,7 +864,6 @@ function Settings({
     if (!imageModal) return;
     setImageBusy(true);
     setImageError("");
-    setUploadNotice(null);
     try {
       const data = await apiRequest("/api/auth/profile-image", {
         method: "POST",
@@ -970,24 +886,6 @@ function Settings({
         });
       }
       setImageModal(null);
-
-      // Confirm the returned URL can be loaded now. If GitHub/CDN propagation is slow,
-      // keep the saved URL in state and show an informational (non-error) message.
-      const kindLabel = imageModal.kind === "cover" ? "Cover photo" : "Profile photo";
-      const cleanup = data?.image?.previousCleanup || data?.cleanup || null;
-      const cleanupFailed = Boolean(cleanup?.error);
-      const loaded = await waitForImage(nextUrl);
-      if (!loaded || cleanupFailed) {
-        setUploadNotice({
-          title: `${kindLabel} uploaded successfully`,
-          message: cleanupFailed
-            ? "The new image is saved, but removing the older file needs attention. The displayed image is already the new one."
-            : "It may take a little time for the updated image to appear on your main profile. Please wait a moment, then refresh if needed.",
-          messageBn: cleanupFailed
-            ? "নতুন ছবি সংরক্ষিত হয়েছে, তবে পুরনো ফাইল অপসারণে সমস্যা হয়েছে। প্রদর্শিত ছবি নতুনই।"
-            : "আপনার ছবি সফলভাবে আপলোড হয়েছে। মূল প্রোফাইলে প্রদর্শিত হতে কিছুটা সময় লাগতে পারে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন, তারপর দরকার হলে রিফ্রেশ করুন।",
-        });
-      }
     } catch (err) {
       setImageError(err?.data?.message || err.message || "Unable to upload image.");
     } finally {
@@ -1102,14 +1000,11 @@ function Settings({
             loading={profileLoading}
             error={profileError}
             onBack={goBack}
-            onRefresh={() => loadProfile({ sync: true })}
-            syncing={profileLoading}
+            onRefresh={loadProfile}
             onOpenImage={openImagePicker}
-            uploadNotice={uploadNotice}
-            onDismissNotice={() => setUploadNotice(null)}
           />
         ) : selectedSetting.type === "password" ? (
-          <PasswordChangePage onBack={goBack} />
+          <PasswordSecurityPage onBack={goBack} />
         ) : (
           <motion.div
             key="setting-detail"

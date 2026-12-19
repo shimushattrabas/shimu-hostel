@@ -4,11 +4,13 @@ import Account from "../models/Account.js";
 import User from "../models/User.js";
 import AdminAction from "../models/AdminAction.js";
 import { hashPassword } from "../utils/password.js";
+import { resolveStoredImagePath } from "../utils/profileImage.js";
 
 const RECOVERY_DAYS = 7;
 const BLOOD_GROUPS = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const MEMBER_ID_PATTERN = /^SH-(\d+)$/;
 const MAX_MEMBER_ID_ATTEMPTS = 5;
+const ALLOWED_MEMBER_STATUSES = ["active", "ex_member"];
 
 const createRecoveryDeadline = () => {
   return new Date(
@@ -558,4 +560,180 @@ export const createMember = async ({
   }
 
   throw new Error("Unable to allocate a unique Member ID. Please retry.");
+};
+
+
+const toSafeAccount = (account) => {
+  if (!account) return null;
+  return {
+    loginId: account.loginId || "",
+    role: account.role || "member",
+    managedBlocks: Array.isArray(account.managedBlocks) ? account.managedBlocks : [],
+    mustChangePassword: Boolean(account.mustChangePassword),
+    isActive: Boolean(account.isActive),
+    isDemo: Boolean(account.isDemo),
+  };
+};
+
+const toSafeMember = (user, account) => ({
+  accountId: account?._id ? String(account._id) : "",
+  memberId: user.memberId || "",
+  name: user.name || "",
+  phone: user.phone || "",
+  parentPhone: user.parentPhone || "",
+  fatherName: user.fatherName || "",
+  fatherPhone: user.fatherPhone || "",
+  motherName: user.motherName || "",
+  motherPhone: user.motherPhone || "",
+  additionalParentPhone: user.additionalParentPhone || "",
+  bloodGroup: user.bloodGroup || "",
+  block: user.block || "",
+  room: user.room || "",
+  monthlyRent: typeof user.monthlyRent === "number" ? user.monthlyRent : null,
+  joinedAt: user.joinedAt || null,
+  leftAt: user.leftAt || null,
+  status: user.status || "",
+  isDemo: Boolean(user.isDemo),
+  // Resolve stored repo-relative paths (and keep legacy/full URLs) for display.
+  profileImage: resolveStoredImagePath(user.profileImage || "", user.updatedAt?.toISOString?.() || ""),
+  coverImage: resolveStoredImagePath(user.coverImage || "", user.updatedAt?.toISOString?.() || ""),
+  account: toSafeAccount(account),
+});
+
+const classifyMember = ({ user, account }) => {
+  const status = user?.status || "";
+  const role = account?.role || "member";
+  const isActiveAccount = Boolean(account?.isActive);
+  if (status === "ex_member") return "ex-members";
+  if (isActiveAccount && role === "admin") return "administrators";
+  if (isActiveAccount && role === "manager") return "managers";
+  if (user?.block === "A") return "block-a";
+  if (user?.block === "B") return "block-b";
+  return "block-a";
+};
+
+export const getMemberDirectory = async () => {
+  const users = await User.find({ isDemo: { $ne: true } })
+    .select("memberId name phone parentPhone fatherName fatherPhone motherName motherPhone additionalParentPhone bloodGroup block room monthlyRent joinedAt leftAt status profileImage coverImage isDemo createdAt")
+    .sort({ status: 1, block: 1, room: 1, name: 1, createdAt: -1 })
+    .lean();
+
+  const userIds = users.map((u) => u._id);
+  const accounts = await Account.find({ user: { $in: userIds }, isDemo: { $ne: true } })
+    .select("loginId role managedBlocks mustChangePassword isActive isDemo user")
+    .lean();
+  const accountMap = new Map(accounts.map((a) => [String(a.user), a]));
+
+  const groups = {
+    administrators: [],
+    managers: [],
+    "block-a": [],
+    "block-b": [],
+    "ex-members": [],
+  };
+
+  for (const user of users) {
+    const account = accountMap.get(String(user._id));
+    const item = toSafeMember(user, account);
+    groups[classifyMember({ user, account })].push(item);
+  }
+
+  const total = Object.values(groups).reduce((sum, arr) => sum + arr.length, 0);
+  return { success: true, total, groups };
+};
+
+export const getMemberByAccountId = async (accountId) => {
+  if (!mongoose.isValidObjectId(accountId)) {
+    throw new Error("Invalid member account");
+  }
+  const account = await Account.findOne({ _id: accountId, isDemo: { $ne: true } })
+    .select("loginId role managedBlocks mustChangePassword isActive isDemo user")
+    .lean();
+  if (!account || !account.user) {
+    throw new Error("Member not found");
+  }
+  const user = await User.findOne({ _id: account.user, isDemo: { $ne: true } })
+    .select("memberId name phone parentPhone fatherName fatherPhone motherName motherPhone additionalParentPhone bloodGroup block room monthlyRent joinedAt leftAt status profileImage coverImage isDemo updatedAt")
+    .lean();
+  if (!user) {
+    throw new Error("Member not found");
+  }
+  return { success: true, member: toSafeMember(user, account) };
+};
+
+export const updateMemberProfileByAccountId = async ({ accountId, updates = {} }) => {
+  if (!mongoose.isValidObjectId(accountId)) {
+    throw new Error("Invalid member account");
+  }
+
+  // Explicitly reject immutable/unsafe fields.
+  if ("memberId" in updates || "loginId" in updates || "passwordHash" in updates || "password" in updates || "role" in updates || "managedBlocks" in updates) {
+    throw new Error("This field cannot be changed from this form");
+  }
+
+  const account = await Account.findOne({ _id: accountId, isDemo: { $ne: true } }).populate("user");
+  if (!account || !account.user) {
+    throw new Error("Member not found");
+  }
+  const user = account.user;
+
+  const setString = (key, max = 120) => {
+    if (!(key in updates)) return;
+    const value = updates[key];
+    if (typeof value !== "string") throw new Error(`Invalid ${key}`);
+    user[key] = value.trim().slice(0, max);
+  };
+
+  setString("name", 120);
+  setString("phone", 40);
+  setString("parentPhone", 40);
+  setString("fatherName", 120);
+  setString("fatherPhone", 40);
+  setString("motherName", 120);
+  setString("motherPhone", 40);
+  setString("additionalParentPhone", 40);
+  setString("room", 40);
+
+  if ("bloodGroup" in updates) {
+    if (!BLOOD_GROUPS.includes(updates.bloodGroup)) throw new Error("Invalid blood group");
+    user.bloodGroup = updates.bloodGroup;
+  }
+  if ("block" in updates) {
+    if (!["A", "B"].includes(updates.block)) throw new Error("Invalid block");
+    user.block = updates.block;
+  }
+  if ("monthlyRent" in updates) {
+    const rent = Number(updates.monthlyRent);
+    if (!Number.isFinite(rent) || rent < 0) throw new Error("Invalid monthly rent");
+    user.monthlyRent = rent;
+  }
+  if ("joinedAt" in updates) {
+    if (!updates.joinedAt) {
+      // keep existing required value
+    } else {
+      const d = new Date(updates.joinedAt);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid joining date");
+      user.joinedAt = d;
+    }
+  }
+  if ("status" in updates) {
+    if (!ALLOWED_MEMBER_STATUSES.includes(updates.status)) throw new Error("Invalid member status");
+    user.status = updates.status;
+    if (updates.status === "ex_member" && !user.leftAt) user.leftAt = new Date();
+    if (updates.status === "active") user.leftAt = null;
+  }
+
+  if (!user.name || !user.block || !user.room || !user.joinedAt) {
+    throw new Error("Name, block, room, and joining date are required");
+  }
+
+  await user.save();
+  const freshAccount = await Account.findById(account._id)
+    .select("loginId role managedBlocks mustChangePassword isActive isDemo user")
+    .lean();
+  const freshUser = await User.findById(user._id)
+    .select("memberId name phone parentPhone fatherName fatherPhone motherName motherPhone additionalParentPhone bloodGroup block room monthlyRent joinedAt leftAt status profileImage coverImage isDemo updatedAt")
+    .lean();
+
+  return { success: true, message: "Member profile updated successfully", member: toSafeMember(freshUser, freshAccount) };
 };

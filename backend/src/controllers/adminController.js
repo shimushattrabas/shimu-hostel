@@ -5,7 +5,10 @@ import { comparePassword } from "../utils/password.js";
 
 import {
   grantAdminRole,
-  createMember
+  createMember,
+  getMemberDirectory,
+  getMemberByAccountId,
+  updateMemberProfileByAccountId,
 } from "../services/adminService.js";
 
 // Promote an existing Member to Admin
@@ -352,5 +355,41 @@ export const searchMembers = async (req, res) => {
       success: false,
       message: "Unable to search Members"
     });
+  }
+};
+
+
+export const getMemberDirectoryController = async (req, res) => {
+  try {
+    const result = await getMemberDirectory();
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Get Member Directory Error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to retrieve member directory" });
+  }
+};
+
+export const getMemberDetails = async (req, res) => {
+  try {
+    const result = await getMemberByAccountId(req.params.accountId);
+    return res.status(200).json(result);
+  } catch (error) {
+    const status = /not found|Invalid member account/i.test(error.message) ? 404 : 400;
+    return res.status(status).json({ success: false, message: error.message || "Unable to retrieve member" });
+  }
+};
+
+export const updateMemberDetails = async (req, res) => {
+  try {
+    // Never trust accountId/loginId/memberId from body for target identity.
+    const updates = req.body?.memberData && typeof req.body.memberData === "object" ? req.body.memberData : (req.body || {});
+    const result = await updateMemberProfileByAccountId({
+      accountId: req.params.accountId,
+      updates,
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    const status = /not found|Invalid member account/i.test(error.message) ? 404 : 400;
+    return res.status(status).json({ success: false, message: error.message || "Unable to update member" });
   }
 };

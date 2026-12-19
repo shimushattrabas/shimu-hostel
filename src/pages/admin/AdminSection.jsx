@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import {
   UserPlus,
-  PencilLine,
+  Users,
   BriefcaseBusiness,
   Settings,
   ChevronRight
@@ -12,6 +12,7 @@ import "../../css/AdminSection.css";
 function AdminSection({
   hasManagerResponsibilities,
   onOpenAddMember,
+  onOpenViewMembers,
   onOpenManager,
   onOpenSettings
 }) {
@@ -24,12 +25,11 @@ function AdminSection({
       onClick: onOpenAddMember
     },
     {
-      id: "edit-member",
-      label: "Edit Member Information",
-      description: "Update existing member profiles",
-      icon: PencilLine,
-      tag: "Soon",
-      disabled: true
+      id: "view-members",
+      label: "View Members",
+      description: "Browse and edit member profiles",
+      icon: Users,
+      onClick: onOpenViewMembers
     },
     ...(hasManagerResponsibilities
       ? [{

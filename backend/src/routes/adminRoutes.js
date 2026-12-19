@@ -7,7 +7,10 @@ import {
   promoteMemberToAdmin,
   createNewMember,
   getMemberList,
-  searchMembers
+  searchMembers,
+  getMemberDirectoryController,
+  getMemberDetails,
+  updateMemberDetails,
 } from "../controllers/adminController.js";
 
 const router = express.Router();
@@ -26,6 +29,30 @@ router.get(
   authMiddleware,
   adminMiddleware,
   getMemberList
+);
+
+// Grouped member directory for Admin UI
+router.get(
+  "/members/directory",
+  authMiddleware,
+  adminMiddleware,
+  getMemberDirectoryController
+);
+
+// Member details (admin-only)
+router.get(
+  "/members/:accountId",
+  authMiddleware,
+  adminMiddleware,
+  getMemberDetails
+);
+
+// Update member profile (admin-only; cannot change memberId/loginId/password)
+router.patch(
+  "/members/:accountId",
+  authMiddleware,
+  adminMiddleware,
+  updateMemberDetails
 );
 
 // Promote an existing Member to Admin
