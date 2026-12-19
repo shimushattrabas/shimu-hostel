@@ -166,6 +166,52 @@ function waitForImage(url, timeoutMs = 5000) {
   });
 }
 
+// Targeted image-only refresh. Bypasses browser cache for profile/cover images
+// without touching auth cookies/tokens/localStorage/session state.
+async function loadFreshImageUrl(url, { timeoutMs = 8000 } = {}) {
+  if (!url || typeof url !== "string") return { ok: false, displayUrl: "" };
+  const stamp = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const freshUrl = addCacheParam(url, "sync", stamp);
+
+  // Prefer a blob URL: fetch bytes with no-store so the browser does not reuse a
+  // stale cached image. This only affects this image request, not auth/session.
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    const res = await fetch(freshUrl, {
+      method: "GET",
+      cache: "no-store",
+      mode: "cors",
+      credentials: "omit",
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob && blob.size > 0 && String(blob.type || "").startsWith("image/")) {
+        const objectUrl = URL.createObjectURL(blob);
+        const loaded = await waitForImage(objectUrl, 4000);
+        if (loaded) {
+          return { ok: true, displayUrl: objectUrl, sourceUrl: freshUrl, objectUrl };
+        }
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+  } catch {
+    // Fall back to a cache-busted direct URL below.
+  }
+
+  const loadedDirect = await waitForImage(freshUrl, timeoutMs);
+  if (loadedDirect) return { ok: true, displayUrl: freshUrl, sourceUrl: freshUrl, objectUrl: "" };
+  return { ok: false, displayUrl: "", sourceUrl: freshUrl, objectUrl: "" };
+}
+
+function revokeObjectUrl(url) {
+  if (typeof url === "string" && url.startsWith("blob:")) {
+    try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+  }
+}
+
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -732,53 +778,96 @@ function Settings({
     }
     setProfileLoading(true);
     setProfileError("");
+    if (sync) setUploadNotice(null);
     try {
+      // no-store is applied by apiRequest; this fetches latest DB image paths.
       const data = await apiRequest("/api/auth/profile");
       const next = data?.account?.profile || null;
-      const syncStamp = Date.now().toString(36);
-      const nextProfile = next
-        ? {
-            ...next,
-            profileImage: sync ? addCacheParam(next.profileImage, "sync", syncStamp) : next.profileImage,
-            coverImage: sync ? addCacheParam(next.coverImage, "sync", syncStamp) : next.coverImage,
-          }
-        : null;
 
-      const safeNext = nextProfile || {};
-      setProfile((prev) => ({
-        ...prev,
-        ...safeNext,
-        role: data?.account?.role || prev?.role,
-        loginId: data?.account?.loginId || prev?.loginId,
-      }));
-
-      if (typeof onProfileUpdated === "function" && nextProfile) {
-        onProfileUpdated({
-          profileImage: nextProfile.profileImage || "",
-          coverImage: nextProfile.coverImage || "",
-        });
+      if (!next) {
+        setProfileError("Unable to load profile details.");
+        return;
       }
 
+      const previousProfileImage = profile?.profileImage || "";
+      const previousCoverImage = profile?.coverImage || "";
+
       if (sync) {
-        // Verify the refreshed references can actually load before claiming the
-        // images are visible. Missing images (no custom upload) count as ready.
-        const [profileReady, coverReady] = await Promise.all([
-          nextProfile?.profileImage ? waitForImage(nextProfile.profileImage) : true,
-          nextProfile?.coverImage ? waitForImage(nextProfile.coverImage) : true,
+        // Targeted image-only refresh: force fresh image bytes (no auth/session changes).
+        const [profileResult, coverResult] = await Promise.all([
+          next.profileImage
+            ? loadFreshImageUrl(next.profileImage)
+            : Promise.resolve({ ok: true, displayUrl: "", objectUrl: "" }),
+          next.coverImage
+            ? loadFreshImageUrl(next.coverImage)
+            : Promise.resolve({ ok: true, displayUrl: "", objectUrl: "" }),
         ]);
-        if (profileReady && coverReady) {
+
+        const syncedProfile = {
+          ...next,
+          profileImage: next.profileImage ? (profileResult.displayUrl || previousProfileImage || next.profileImage) : "",
+          coverImage: next.coverImage ? (coverResult.displayUrl || previousCoverImage || next.coverImage) : "",
+        };
+
+        // Keep local details in sync (and preserve any existing fields).
+        setProfile((prev) => ({
+          ...prev,
+          ...syncedProfile,
+          role: data?.account?.role || prev?.role,
+          loginId: data?.account?.loginId || prev?.loginId,
+        }));
+
+        const allLoaded = profileResult.ok && coverResult.ok;
+        if (allLoaded) {
+          // Propagate only after images actually loaded.
+          if (typeof onProfileUpdated === "function") {
+            onProfileUpdated({
+              profileImage: syncedProfile.profileImage || "",
+              coverImage: syncedProfile.coverImage || "",
+            });
+          }
+          // Revoke old blob URLs after state has moved to the new ones.
+          revokeObjectUrl(previousProfileImage);
+          revokeObjectUrl(previousCoverImage);
           setUploadNotice({
             title: "Sync completed",
             message: "Profile photo and cover photo were refreshed from the latest saved image paths.",
             messageBn: "প্রোফাইল ছবি ও কভার ফটো সফলভাবে Sync হয়েছে।",
           });
         } else {
+          // Do not claim success; keep existing displayed images where possible.
+          // Still update non-image profile fields.
+          if (typeof onProfileUpdated === "function") {
+            const patch = {};
+            if (!next.profileImage) patch.profileImage = "";
+            if (!next.coverImage) patch.coverImage = "";
+            if (Object.keys(patch).length > 0) onProfileUpdated(patch);
+          }
+          // Revoke any newly created blob URLs we did not adopt.
+          if (!profileResult.ok) revokeObjectUrl(profileResult.objectUrl);
+          if (!coverResult.ok) revokeObjectUrl(coverResult.objectUrl);
           setUploadNotice({
-            title: "Saved image paths refreshed",
-            message: "One or more images are still loading from image storage. Press Sync again to retry; the saved images are unchanged.",
-            messageBn: "সংরক্ষিত ছবি আপডেট হয়েছে, তবে একটি ছবি এখনো লোড হচ্ছে না। আবার Sync চাপুন।",
+            title: "Sync could not refresh images",
+            message: "The latest saved image path was fetched, but the image could not be loaded right now. Please press Retry Sync.",
+            messageBn: "সর্বশেষ ছবি পাওয়া গেছে, কিন্তু এখন লোড করা যায়নি। অনুগ্রহ করে আবার Sync চাপুন।",
           });
         }
+        return;
+      }
+
+      // Normal (non-sync) profile load: update details and image refs.
+      const nextProfile = { ...next };
+      setProfile((prev) => ({
+        ...prev,
+        ...nextProfile,
+        role: data?.account?.role || prev?.role,
+        loginId: data?.account?.loginId || prev?.loginId,
+      }));
+      if (typeof onProfileUpdated === "function") {
+        onProfileUpdated({
+          profileImage: nextProfile.profileImage || "",
+          coverImage: nextProfile.coverImage || "",
+        });
       }
     } catch (err) {
       setProfileError(err?.data?.message || err.message || "Unable to load profile details.");
