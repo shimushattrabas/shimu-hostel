@@ -92,10 +92,9 @@ function AdminDashboard() {
     });
   }, []);
 
-  // Existing Account.managedBlocks is the project's manager-responsibility
-  // permission field. An admin with assigned blocks keeps both admin and
-  // manager navigation.
-  const hasManagerResponsibilities = Boolean(account?.managedBlocks?.length);
+  const hasManagerResponsibilities = Boolean(
+    account?.hasManagerResponsibilities || account?.managedBlocks?.length
+  );
 
   if (status === "allowed") {
     return (

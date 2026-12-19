@@ -10,6 +10,10 @@ import {
   getMemberByAccountId,
   updateMemberProfileByAccountId,
 } from "../services/adminService.js";
+import {
+  createManagerAssignment,
+  getManagerManagementData,
+} from "../services/managerAssignmentService.js";
 
 // Promote an existing Member to Admin
 export const promoteMemberToAdmin = async (req, res) => {
@@ -391,5 +395,36 @@ export const updateMemberDetails = async (req, res) => {
   } catch (error) {
     const status = /not found|Invalid member account/i.test(error.message) ? 404 : 400;
     return res.status(status).json({ success: false, message: error.message || "Unable to update member" });
+  }
+};
+
+export const getManagerManagement = async (req, res) => {
+  try {
+    const result = await getManagerManagementData();
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Get Manager Management Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve manager assignments",
+    });
+  }
+};
+
+export const addManagerAssignment = async (req, res) => {
+  try {
+    const result = await createManagerAssignment({
+      accountId: req.body?.accountId,
+      startMonth: req.body?.startMonth,
+      createdBy: req.account._id,
+    });
+    return res.status(201).json(result);
+  } catch (error) {
+    const status = error.statusCode || 500;
+    if (status === 500) console.error("Create Manager Assignment Error:", error.message);
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to create manager assignment" : error.message,
+    });
   }
 };

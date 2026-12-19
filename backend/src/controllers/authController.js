@@ -3,6 +3,7 @@ import Account from "../models/Account.js";
 import { comparePassword } from "../utils/password.js";
 import { generateAccessToken } from "../utils/token.js";
 import { resolveStoredImagePath } from "../utils/profileImage.js";
+import { resolveManagerAssignmentContext } from "../services/managerAssignmentService.js";
 
 const isProduction = () => process.env.NODE_ENV === "production";
 
@@ -13,6 +14,8 @@ const toSafeAccount = (account) => {
     loginId: account.loginId,
     role: account.role,
     managedBlocks: account.managedBlocks,
+    hasManagerResponsibilities: Boolean(account.hasManagerResponsibilities || account.managedBlocks?.length),
+    managerAssignmentStatus: account.managerAssignmentStatus || null,
     mustChangePassword: account.mustChangePassword,
     isDemo: Boolean(account.isDemo),
     user: user
@@ -92,6 +95,8 @@ export const login = async (req, res) => {
         message: "Demo access is not available in production"
       });
     }
+
+    await resolveManagerAssignmentContext(account);
 
     // Generate JWT
     const token = generateAccessToken(account._id);

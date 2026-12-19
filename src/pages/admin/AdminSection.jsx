@@ -13,6 +13,7 @@ function AdminSection({
   hasManagerResponsibilities,
   onOpenAddMember,
   onOpenViewMembers,
+  onOpenManagerManagement,
   onOpenManager,
   onOpenSettings
 }) {
@@ -24,6 +25,15 @@ function AdminSection({
       icon: UserPlus,
       onClick: onOpenAddMember
     },
+    ...(hasManagerResponsibilities
+      ? [{
+          id: "manager",
+          label: "Manager Tools",
+          description: "Open your manager dashboard",
+          icon: BriefcaseBusiness,
+          onClick: onOpenManager
+        }]
+      : []),
     {
       id: "view-members",
       label: "View Members",
@@ -31,15 +41,13 @@ function AdminSection({
       icon: Users,
       onClick: onOpenViewMembers
     },
-    ...(hasManagerResponsibilities
-      ? [{
-          id: "manager",
-          label: "Manager",
-          description: "Open your manager tools",
-          icon: BriefcaseBusiness,
-          onClick: onOpenManager
-        }]
-      : []),
+    {
+      id: "manager-management",
+      label: "Manager Management",
+      description: "Assign and review manager responsibility",
+      icon: BriefcaseBusiness,
+      onClick: onOpenManagerManagement
+    },
     {
       id: "settings",
       label: "Settings",

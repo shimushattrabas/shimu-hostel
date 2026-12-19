@@ -1,9 +1,13 @@
 import { getMemberMealHistoryData, getMemberTodayMealData } from "../services/mealService.js";
+import { hasManagerAccess } from "../utils/managerAccess.js";
 
 const loadMealDataForRole = async ({ req, res, role, errorMessage, load }) => {
   try {
     // Only active accounts with the requested role and a linked profile can access meal data.
-    if (!req.account || req.account.role !== role) {
+    const hasRole = role === "manager"
+      ? hasManagerAccess(req.account)
+      : req.account?.role === role;
+    if (!req.account || !hasRole) {
       return res.status(403).json({
         success: false,
         message: `${role[0].toUpperCase()}${role.slice(1)} account required`,

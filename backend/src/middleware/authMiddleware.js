@@ -1,5 +1,6 @@
 import Account from "../models/Account.js";
 import { verifyAccessToken } from "../utils/token.js";
+import { resolveManagerAssignmentContext } from "../services/managerAssignmentService.js";
 
 const isProduction = () => process.env.NODE_ENV === "production";
 
@@ -16,7 +17,15 @@ const authMiddleware = async (req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = verifyAccessToken(token);
+    let decoded;
+    try {
+      decoded = verifyAccessToken(token);
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token"
+      });
+    }
 
     const account = await Account.findById(decoded.sub)
       .select("-passwordHash")
@@ -37,14 +46,16 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
+    await resolveManagerAssignmentContext(account);
     req.account = account;
 
     next();
 
   } catch (error) {
-    return res.status(401).json({
+    console.error("Authentication Error:", error.message);
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired token"
+      message: "Unable to verify authenticated account"
     });
   }
 };
