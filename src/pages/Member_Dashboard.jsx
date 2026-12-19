@@ -119,7 +119,8 @@ function Dashboard({
   mode = "member",
   basePath = "/dashboard",
   authAccount = null,
-  hasManagerResponsibilities = false
+  hasManagerResponsibilities = false,
+  onProfileUpdated = null
 }) {
   const isManager = mode === "manager";
   const isAdmin = mode === "admin";
@@ -261,6 +262,13 @@ function Dashboard({
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  const handleProfileUpdated = useCallback((patch = {}) => {
+    setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev);
+    if (typeof onProfileUpdated === "function") {
+      onProfileUpdated(patch);
+    }
+  }, [onProfileUpdated]);
 
   // Selected navigation item
   const selectedTab = navigation.find(
@@ -529,7 +537,7 @@ function Dashboard({
                 onBack={() => navigateTo(`${basePath}/admin`)}
                 profile={profile}
                 isDemoPreview={isDemoPreview}
-                onProfileUpdated={(patch) => setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev)}
+                onProfileUpdated={handleProfileUpdated}
               />
             </motion.div>
           ) : (
@@ -546,14 +554,14 @@ function Dashboard({
             key="profile"
             profile={profile}
             isDemoPreview={isDemoPreview}
-            onProfileUpdated={(patch) => setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev)}
+            onProfileUpdated={handleProfileUpdated}
           />
         ) : activeTab === "settings" ? (
           <SettingsPage
             key="settings"
             profile={profile}
             isDemoPreview={isDemoPreview}
-            onProfileUpdated={(patch) => setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev)}
+            onProfileUpdated={handleProfileUpdated}
           />
         ) : (
         <UnderDevelopment

@@ -57,6 +57,20 @@ function AdminDashboard() {
     navigate("/login");
   }, [navigate]);
 
+  const handleProfileUpdated = useCallback((patch = {}) => {
+    setAccount((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        user: {
+          ...prev.user,
+          ...(patch.profileImage !== undefined ? { profileImage: patch.profileImage } : {}),
+          ...(patch.coverImage !== undefined ? { coverImage: patch.coverImage } : {}),
+        },
+      };
+    });
+  }, []);
+
   // Existing Account.managedBlocks is the project's manager-responsibility
   // permission field. An admin with assigned blocks keeps both admin and
   // manager navigation.
@@ -70,6 +84,7 @@ function AdminDashboard() {
           basePath="/admin"
           authAccount={account}
           hasManagerResponsibilities={hasManagerResponsibilities}
+          onProfileUpdated={handleProfileUpdated}
         />
       </div>
     );

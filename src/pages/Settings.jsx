@@ -335,7 +335,7 @@ function InfoRow({ label, value, icon: Icon }) {
   );
 }
 
-function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpenImage }) {
+function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpenImage, uploadNotice, onDismissNotice }) {
   const rentPaymentType = getRentPaymentType(profile);
   const nameRef = useRef(null);
   const [nameFontSize, setNameFontSize] = useState(20);
@@ -432,6 +432,28 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
           <div className={styles.stateCardError}>
             <p>{error}</p>
             <button type="button" className={styles.secondaryButton} onClick={onRefresh}>Try Again</button>
+          </div>
+        )}
+
+        {uploadNotice && (
+          <div className={styles.infoNotice} role="status">
+            <div className={styles.infoNoticeText}>
+              <strong>{uploadNotice.title}</strong>
+              <p>{uploadNotice.message}</p>
+              {uploadNotice.messageBn ? <p className={styles.infoNoticeBn}>{uploadNotice.messageBn}</p> : null}
+            </div>
+            <div className={styles.infoNoticeActions}>
+              {onRefresh && (
+                <button type="button" className={styles.secondaryButton} onClick={onRefresh}>
+                  Refresh
+                </button>
+              )}
+              {onDismissNotice && (
+                <button type="button" className={styles.noticeDismiss} onClick={onDismissNotice} aria-label="Dismiss">
+                  <X size={16} />
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -638,6 +660,7 @@ function Settings({
   const [imageModal, setImageModal] = useState(null); // { kind, src, title, aspect, output }
   const [imageBusy, setImageBusy] = useState(false);
   const [imageError, setImageError] = useState("");
+  const [uploadNotice, setUploadNotice] = useState(null);
   const fileInputRef = useRef(null);
   const pendingKindRef = useRef(null);
 
@@ -745,20 +768,46 @@ function Settings({
     }
   };
 
+  const waitForImage = (url, timeoutMs = 7000) => new Promise((resolve) => {
+    if (!url) {
+      resolve(false);
+      return;
+    }
+    const img = new Image();
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(ok);
+    };
+    const timer = window.setTimeout(() => finish(false), timeoutMs);
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = url;
+  });
+
   const submitImage = async (croppedDataUrl) => {
     if (!imageModal) return;
     setImageBusy(true);
     setImageError("");
+    setUploadNotice(null);
     try {
       const data = await apiRequest("/api/auth/profile-image", {
         method: "POST",
         body: { kind: imageModal.kind, imageData: croppedDataUrl },
       });
       const nextUrl = data?.image?.url;
+      if (!nextUrl) {
+        throw new Error("Upload completed but no image URL was returned.");
+      }
+
       setProfile((prev) => ({
         ...prev,
-        profileImage: imageModal.kind === "profile" ? (nextUrl || prev?.profileImage) : prev?.profileImage,
-        coverImage: imageModal.kind === "cover" ? (nextUrl || prev?.coverImage) : prev?.coverImage,
+        profileImage: imageModal.kind === "profile" ? nextUrl : prev?.profileImage,
+        coverImage: imageModal.kind === "cover" ? nextUrl : prev?.coverImage,
       }));
       if (typeof onProfileUpdated === "function") {
         onProfileUpdated({
@@ -767,6 +816,18 @@ function Settings({
         });
       }
       setImageModal(null);
+
+      // Confirm the returned URL can be loaded now. If GitHub/CDN propagation is slow,
+      // keep the saved URL in state and show an informational (non-error) message.
+      const loaded = await waitForImage(nextUrl);
+      if (!loaded) {
+        const kindLabel = imageModal.kind === "cover" ? "Cover photo" : "Profile photo";
+        setUploadNotice({
+          title: `${kindLabel} uploaded successfully`,
+          message: "It may take a little time for the updated image to appear on your main profile. Please wait a moment, then refresh if needed.",
+          messageBn: "আপনার ছবি সফলভাবে আপলোড হয়েছে। মূল প্রোফাইলে প্রদর্শিত হতে কিছুটা সময় লাগতে পারে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন, তারপর দরকার হলে রিফ্রেশ করুন।",
+        });
+      }
     } catch (err) {
       setImageError(err?.data?.message || err.message || "Unable to upload image.");
     } finally {
@@ -883,6 +944,8 @@ function Settings({
             onBack={goBack}
             onRefresh={loadProfile}
             onOpenImage={openImagePicker}
+            uploadNotice={uploadNotice}
+            onDismissNotice={() => setUploadNotice(null)}
           />
         ) : selectedSetting.type === "password" ? (
           <PasswordChangePage onBack={goBack} />
