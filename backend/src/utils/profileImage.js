@@ -42,11 +42,28 @@ export const getMemberImageIdentifier = (account) => {
   return sanitizeIdentifier(account?._id);
 };
 
-export const buildMemberImagePath = ({ account, kind, ext = "jpg" }) => {
+export const buildMemberImagePath = ({ account, kind, ext = "jpg", version = "" }) => {
   const id = getMemberImageIdentifier(account);
   const folder = getImageFolder(kind);
   const safeExt = String(ext || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-  return `${folder}/${id}.${safeExt}`;
+  const safeVersion = String(version || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  const fileName = safeVersion ? `${id}-${safeVersion}.${safeExt}` : `${id}.${safeExt}`;
+  return `${folder}/${fileName}`;
+};
+
+export const isManagedMemberImagePath = (filePath, { kind, account } = {}) => {
+  if (!filePath || typeof filePath !== "string") return false;
+  const value = filePath.trim();
+  const folder = getImageFolder(kind);
+  if (!value.startsWith(`${folder}/`)) return false;
+  if (!account) return true;
+  const id = getMemberImageIdentifier(account);
+  const base = `${folder}/${id}`;
+  return (
+    value === base ||
+    value.startsWith(`${base}.`) ||
+    value.startsWith(`${base}-`)
+  );
 };
 
 export const encodeGitHubPath = (filePath) =>
@@ -98,6 +115,11 @@ export const resolveStoredImagePath = (storedValue, version = "") => {
 export const withCacheBust = (url, version) => {
   if (!url || typeof url !== "string") return url;
   if (!version) return url;
+  const encoded = encodeURIComponent(version);
+  const existing = /([?&])v=[^&#]*/.exec(url);
+  if (existing) {
+    return url.replace(/([?&])v=[^&#]*/, `${existing[1]}v=${encoded}`);
+  }
   const sep = url.includes("?") ? "&" : "?";
-  return `${url}${sep}v=${encodeURIComponent(version)}`;
+  return `${url}${sep}v=${encoded}`;
 };

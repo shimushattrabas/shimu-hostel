@@ -55,7 +55,7 @@ export const login = async (req, res) => {
       loginId: loginId.trim().toLowerCase()
     })
       .select("+passwordHash")
-      .populate("user", "memberId name status block room joinedAt profileImage coverImage isDemo");
+      .populate("user", "memberId name status block room joinedAt profileImage coverImage isDemo updatedAt");
 
     // Check credentials
     if (!account) {

@@ -20,6 +20,8 @@ export const clearToken = () => localStorage.removeItem("shimu_token");
 export async function apiRequest(path, { method = "GET", body, token = getToken(), headers = {} } = {}) {
   const res = await fetch(`${requireApiBase()}${path}`, {
     method,
+    // Session/profile reads must reflect the latest saved image references.
+    cache: "no-store",
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

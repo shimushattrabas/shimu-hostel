@@ -34,7 +34,28 @@ function AdminDashboard() {
           return;
         }
 
-        setAccount(data.account);
+        // Use the same authenticated profile endpoint as Settings for image
+        // references. This keeps the Admin header/sidebar in sync after login
+        // and after a replacement, instead of relying only on session state.
+        let nextAccount = data.account;
+        try {
+          const profileData = await apiRequest("/api/auth/profile");
+          const profile = profileData?.account?.profile;
+          if (profile && nextAccount?.user) {
+            nextAccount = {
+              ...nextAccount,
+              user: {
+                ...nextAccount.user,
+                ...profile,
+              },
+            };
+          }
+        } catch {
+          // /api/auth/me already resolved image paths; keep the session account.
+        }
+
+        if (!active) return;
+        setAccount(nextAccount);
         setStatus("allowed");
       } catch (err) {
         if (!active) return;

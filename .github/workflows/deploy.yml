@@ -5,6 +5,12 @@ on:
   push:
     branches:
       - main
+    # Profile/cover image commits are made by the authenticated backend via the
+    # GitHub Contents API. They must not rebuild or redeploy the frontend.
+    paths-ignore:
+      - 'uploads/profiles/profile-photos/**'
+      - 'uploads/profiles/cover-photos/**'
+  workflow_dispatch:
 
 permissions:
   contents: read

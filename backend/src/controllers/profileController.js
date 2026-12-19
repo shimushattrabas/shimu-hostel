@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import Account from "../models/Account.js";
@@ -10,8 +11,8 @@ import {
   getGitHubUploadConfig,
   getGitHubRepoConfig,
   getMemberImageIdentifier,
+  isManagedMemberImagePath,
   resolveStoredImagePath,
-  withCacheBust,
 } from "../utils/profileImage.js";
 
 const RENT_PAYMENT_TYPE = {
@@ -221,6 +222,16 @@ const putGitHubFile = async ({ config, filePath, buffer, message, sha }) => {
   return githubRequest({ token: config.token, method: "PUT", url: apiUrl, body });
 };
 
+const deleteGitHubFile = async ({ config, filePath, message, sha }) => {
+  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${encodeGitHubPath(filePath)}`;
+  return githubRequest({
+    token: config.token,
+    method: "DELETE",
+    url: apiUrl,
+    body: { message, sha, branch: config.branch },
+  });
+};
+
 const getMissingGitHubConfigMessage = () => {
   const repoConfig = getGitHubRepoConfig();
   const token = process.env.GITHUB_IMAGE_TOKEN;
@@ -232,7 +243,7 @@ const getMissingGitHubConfigMessage = () => {
   return `Image storage is not configured on the server. Missing/invalid: ${missing.join(", ")}.`;
 };
 
-const uploadImageToGitHub = async ({ account, kind, parsed }) => {
+const uploadImageToGitHub = async ({ account, kind, parsed, previousPath = "" }) => {
   const config = getGitHubUploadConfig();
   if (!config) {
     const error = new Error(getMissingGitHubConfigMessage());
@@ -240,27 +251,23 @@ const uploadImageToGitHub = async ({ account, kind, parsed }) => {
     throw error;
   }
 
-  // Deterministic per-member path. Re-upload replaces same path (same file).
-  const filePath = buildMemberImagePath({ account, kind, ext: parsed.ext });
+  // Versioned deterministic filename per member+kind. New upload gets a fresh path so
+  // GitHub raw/CDN/browser cannot serve stale bytes for the old URL.
   const identifier = getMemberImageIdentifier(account);
+  const contentHash = crypto.createHash("sha256").update(parsed.buffer).digest("hex").slice(0, 8);
+  const version = `${Date.now().toString(36)}-${contentHash}`;
+  const filePath = buildMemberImagePath({ account, kind, ext: parsed.ext, version });
   const message = `Update ${kind} photo for ${identifier}`;
 
-  // 1) Check if file exists and get SHA.
-  let { sha } = await getGitHubContentSha({ config, filePath });
-
-  // 2) Upload/replace. If SHA conflict (409), refetch SHA once and retry.
-  let putResult = await putGitHubFile({ config, filePath, buffer: parsed.buffer, message, sha });
-  if (putResult.response.status === 409) {
-    const latest = await getGitHubContentSha({ config, filePath });
-    putResult = await putGitHubFile({
-      config,
-      filePath,
-      buffer: parsed.buffer,
-      message,
-      sha: latest.sha,
-    });
+  // Safety: do not overwrite an unrelated existing file path.
+  const existingTarget = await getGitHubContentSha({ config, filePath });
+  if (existingTarget.exists) {
+    const error = new Error("A conflicting image file already exists. Please try again.");
+    error.statusCode = 409;
+    throw error;
   }
 
+  const putResult = await putGitHubFile({ config, filePath, buffer: parsed.buffer, message, sha: null });
   if (!putResult.response.ok) {
     const ghMessage = putResult.data?.message || `HTTP ${putResult.response.status}`;
     const details = [];
@@ -289,45 +296,71 @@ const uploadImageToGitHub = async ({ account, kind, parsed }) => {
     // Store repo-relative path in DB (not full URL).
     storedPath: contentPath,
     // Return a usable URL for immediate display.
-    displayUrl: withCacheBust(
-      buildRawGitHubUrl({
-        owner: config.owner,
-        repoName: config.repoName,
-        branch: config.branch,
-        filePath: contentPath,
-      }),
-      commitSha || Date.now()
-    ),
+    displayUrl: buildRawGitHubUrl({
+      owner: config.owner,
+      repoName: config.repoName,
+      branch: config.branch,
+      filePath: contentPath,
+    }),
     storage: "github",
     commitSha,
+    previousPath,
   };
 };
 
-const saveImageLocally = async ({ account, kind, parsed }) => {
+const cleanupOldGitHubImage = async ({ account, kind, previousPath, nextPath }) => {
+  const config = getGitHubUploadConfig();
+  if (!config || !previousPath || previousPath === nextPath) return { cleaned: false };
+  if (!isManagedMemberImagePath(previousPath, { kind, account })) return { cleaned: false, skipped: true };
+
+  try {
+    const existing = await getGitHubContentSha({ config, filePath: previousPath });
+    if (!existing.exists || !existing.sha) return { cleaned: false, missing: true };
+    const identifier = getMemberImageIdentifier(account);
+    const result = await deleteGitHubFile({
+      config,
+      filePath: previousPath,
+      message: `Remove previous ${kind} photo for ${identifier}`,
+      sha: existing.sha,
+    });
+    if (!result.response.ok && result.response.status !== 404) {
+      return { cleaned: false, error: result.data?.message || `HTTP ${result.response.status}` };
+    }
+    return { cleaned: result.response.ok };
+  } catch (error) {
+    return { cleaned: false, error: error.message };
+  }
+};
+
+const saveImageLocally = async ({ account, kind, parsed, previousPath = "" }) => {
   // Local/dev fallback (no GitHub token). Stores under backend/uploads and serves via /uploads.
   // We still persist a repo-relative-style path so DB shape is consistent.
   const identifier = getMemberImageIdentifier(account);
   const folder = path.resolve(process.cwd(), "uploads", "profiles", kind === "cover" ? "cover-photos" : "profile-photos");
   await fs.promises.mkdir(folder, { recursive: true });
-  const fileName = `${identifier}.${parsed.ext}`;
+  const contentHash = crypto.createHash("sha256").update(parsed.buffer).digest("hex").slice(0, 8);
+  const version = `${Date.now().toString(36)}-${contentHash}`;
+  const fileName = `${identifier}-${version}.${parsed.ext}`;
   const filePath = path.join(folder, fileName);
-
-  // Remove other extensions for same member+slot to avoid stale local files.
-  for (const ext of ["jpg", "png", "webp"]) {
-    const candidate = path.join(folder, `${identifier}.${ext}`);
-    if (candidate !== filePath) {
-      try { await fs.promises.unlink(candidate); } catch { /* ignore */ }
-    }
-  }
-
   await fs.promises.writeFile(filePath, parsed.buffer);
 
   const storedPath = `uploads/profiles/${kind === "cover" ? "cover-photos" : "profile-photos"}/${fileName}`;
+
+  // Best-effort cleanup of previous local file only for this same member+kind.
+  if (previousPath && previousPath !== storedPath && isManagedMemberImagePath(previousPath, { kind, account })) {
+    const prevAbs = path.resolve(process.cwd(), previousPath.replace(/^\/+/, ""));
+    const uploadsRoot = path.resolve(process.cwd(), "uploads", "profiles");
+    if (prevAbs.startsWith(uploadsRoot)) {
+      try { await fs.promises.unlink(prevAbs); } catch { /* ignore */ }
+    }
+  }
+
   return {
     storedPath,
-    displayUrl: withCacheBust(`/${storedPath}`, Date.now()),
+    displayUrl: `/${storedPath}`,
     storage: "local",
     commitSha: "",
+    previousPath,
   };
 };
 
@@ -366,10 +399,12 @@ export const uploadMyProfileImage = async (req, res) => {
     // Attach user memberId for deterministic naming (prefer memberId over account id).
     const accountForPath = { ...account.toObject?.() ? account.toObject() : account, user };
 
+    const previousPath = kind === "profile" ? (user.profileImage || "") : (user.coverImage || "");
+
     const githubConfig = getGitHubUploadConfig();
     let stored;
     if (githubConfig) {
-      stored = await uploadImageToGitHub({ account: accountForPath, kind, parsed });
+      stored = await uploadImageToGitHub({ account: accountForPath, kind, parsed, previousPath });
     } else {
       const allowLocalFallback = process.env.NODE_ENV !== "production" && process.env.ALLOW_LOCAL_IMAGE_FALLBACK === "true";
       if (!allowLocalFallback) {
@@ -378,7 +413,7 @@ export const uploadMyProfileImage = async (req, res) => {
           message: getMissingGitHubConfigMessage() + " GitHub storage is required for profile image uploads.",
         });
       }
-      stored = await saveImageLocally({ account: accountForPath, kind, parsed });
+      stored = await saveImageLocally({ account: accountForPath, kind, parsed, previousPath });
     }
 
     // Update only the authenticated user's own linked profile, and only after storage success.
@@ -389,6 +424,16 @@ export const uploadMyProfileImage = async (req, res) => {
     }
     await user.save();
 
+    let cleanup = { cleaned: false };
+    if (githubConfig && previousPath && previousPath !== stored.storedPath) {
+      cleanup = await cleanupOldGitHubImage({
+        account: accountForPath,
+        kind,
+        previousPath,
+        nextPath: stored.storedPath,
+      });
+    }
+
     const version = user?.updatedAt ? String(new Date(user.updatedAt).getTime()) : String(Date.now());
     return res.status(200).json({
       success: true,
@@ -397,10 +442,15 @@ export const uploadMyProfileImage = async (req, res) => {
         kind,
         // Stored repo-relative path (DB value).
         path: stored.storedPath,
-        // Usable URL for immediate frontend display (cache-busted).
+        // Usable URL for immediate frontend display.
         url: stored.displayUrl,
         storage: stored.storage,
+        previousPath: previousPath || "",
+        previousCleanup: cleanup,
       },
+      // Reported separately from the successful upload so a cleanup failure
+      // never turns a confirmed image save into a failed request.
+      cleanup,
       profile: {
         profileImage: resolveImage(user.profileImage || "", version),
         coverImage: resolveImage(user.coverImage || "", version),

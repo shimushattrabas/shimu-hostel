@@ -125,11 +125,45 @@ function getRentPaymentType(profile) {
 }
 
 function resolveImageUrl(url) {
-  if (!url) return "";
-  if (/^https?:\/\//i.test(url) || url.startsWith("data:")) return url;
+  if (!url || typeof url !== "string") return "";
+  const value = url.trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value) || value.startsWith("data:") || value.startsWith("blob:")) return value;
   const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")).replace(/\/+$/, "");
-  if (!apiBase) return url;
-  return `${apiBase}${url.startsWith("/") ? "" : "/"}${url}`;
+  if (!apiBase) return value;
+  return `${apiBase}${value.startsWith("/") ? "" : "/"}${value}`;
+}
+
+function addCacheParam(url, key, value) {
+  if (!url || typeof url !== "string") return url;
+  const encoded = encodeURIComponent(value);
+  const pattern = new RegExp(`([?&])${key}=[^&#]*`);
+  if (pattern.test(url)) return url.replace(pattern, `$1${key}=${encoded}`);
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}${key}=${encoded}`;
+}
+
+function waitForImage(url, timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    if (!url || typeof url !== "string") {
+      resolve(false);
+      return;
+    }
+    const img = new Image();
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(ok);
+    };
+    const timer = window.setTimeout(() => finish(false), timeoutMs);
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = url;
+  });
 }
 
 function readFileAsDataUrl(file) {
@@ -459,7 +493,7 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
             <div className={styles.infoNoticeActions}>
               {onRefresh && (
                 <button type="button" className={styles.secondaryButton} onClick={onRefresh}>
-                  Refresh
+                  Retry Sync
                 </button>
               )}
               {onDismissNotice && (
@@ -691,12 +725,6 @@ function Settings({
   const displayBlock = profile?.block ? ` · Block ${profile.block}` : "";
   const avatar = resolveImageUrl(profile?.profileImage) || defaultProfileImage;
 
-  const withVersion = (url) => {
-    if (!url || typeof url !== "string") return url;
-    const sep = url.includes("?") ? "&" : "?";
-    return `${url}${sep}sync=${Date.now()}`;
-  };
-
   const loadProfile = async ({ sync = false } = {}) => {
     if (isDemoPreview) {
       setProfileError("Profile details are available after signing in to a real or demo account.");
@@ -707,11 +735,12 @@ function Settings({
     try {
       const data = await apiRequest("/api/auth/profile");
       const next = data?.account?.profile || null;
+      const syncStamp = Date.now().toString(36);
       const nextProfile = next
         ? {
             ...next,
-            profileImage: sync ? withVersion(next.profileImage) : next.profileImage,
-            coverImage: sync ? withVersion(next.coverImage) : next.coverImage,
+            profileImage: sync ? addCacheParam(next.profileImage, "sync", syncStamp) : next.profileImage,
+            coverImage: sync ? addCacheParam(next.coverImage, "sync", syncStamp) : next.coverImage,
           }
         : null;
 
@@ -731,11 +760,25 @@ function Settings({
       }
 
       if (sync) {
-        setUploadNotice({
-          title: "Sync completed",
-          message: "Profile photo and cover photo were refreshed from the latest saved profile data.",
-          messageBn: "প্রোফাইল ছবি ও কভার ফটো সফলভাবে Sync হয়েছে।",
-        });
+        // Verify the refreshed references can actually load before claiming the
+        // images are visible. Missing images (no custom upload) count as ready.
+        const [profileReady, coverReady] = await Promise.all([
+          nextProfile?.profileImage ? waitForImage(nextProfile.profileImage) : true,
+          nextProfile?.coverImage ? waitForImage(nextProfile.coverImage) : true,
+        ]);
+        if (profileReady && coverReady) {
+          setUploadNotice({
+            title: "Sync completed",
+            message: "Profile photo and cover photo were refreshed from the latest saved image paths.",
+            messageBn: "প্রোফাইল ছবি ও কভার ফটো সফলভাবে Sync হয়েছে।",
+          });
+        } else {
+          setUploadNotice({
+            title: "Saved image paths refreshed",
+            message: "One or more images are still loading from image storage. Press Sync again to retry; the saved images are unchanged.",
+            messageBn: "সংরক্ষিত ছবি আপডেট হয়েছে, তবে একটি ছবি এখনো লোড হচ্ছে না। আবার Sync চাপুন।",
+          });
+        }
       }
     } catch (err) {
       setProfileError(err?.data?.message || err.message || "Unable to load profile details.");
@@ -811,27 +854,6 @@ function Settings({
     }
   };
 
-  const waitForImage = (url, timeoutMs = 7000) => new Promise((resolve) => {
-    if (!url) {
-      resolve(false);
-      return;
-    }
-    const img = new Image();
-    let done = false;
-    const finish = (ok) => {
-      if (done) return;
-      done = true;
-      window.clearTimeout(timer);
-      img.onload = null;
-      img.onerror = null;
-      resolve(ok);
-    };
-    const timer = window.setTimeout(() => finish(false), timeoutMs);
-    img.onload = () => finish(true);
-    img.onerror = () => finish(false);
-    img.src = url;
-  });
-
   const submitImage = async (croppedDataUrl) => {
     if (!imageModal) return;
     setImageBusy(true);
@@ -862,13 +884,19 @@ function Settings({
 
       // Confirm the returned URL can be loaded now. If GitHub/CDN propagation is slow,
       // keep the saved URL in state and show an informational (non-error) message.
+      const kindLabel = imageModal.kind === "cover" ? "Cover photo" : "Profile photo";
+      const cleanup = data?.image?.previousCleanup || data?.cleanup || null;
+      const cleanupFailed = Boolean(cleanup?.error);
       const loaded = await waitForImage(nextUrl);
-      if (!loaded) {
-        const kindLabel = imageModal.kind === "cover" ? "Cover photo" : "Profile photo";
+      if (!loaded || cleanupFailed) {
         setUploadNotice({
           title: `${kindLabel} uploaded successfully`,
-          message: "It may take a little time for the updated image to appear on your main profile. Please wait a moment, then refresh if needed.",
-          messageBn: "আপনার ছবি সফলভাবে আপলোড হয়েছে। মূল প্রোফাইলে প্রদর্শিত হতে কিছুটা সময় লাগতে পারে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন, তারপর দরকার হলে রিফ্রেশ করুন।",
+          message: cleanupFailed
+            ? "The new image is saved, but removing the older file needs attention. The displayed image is already the new one."
+            : "It may take a little time for the updated image to appear on your main profile. Please wait a moment, then refresh if needed.",
+          messageBn: cleanupFailed
+            ? "নতুন ছবি সংরক্ষিত হয়েছে, তবে পুরনো ফাইল অপসারণে সমস্যা হয়েছে। প্রদর্শিত ছবি নতুনই।"
+            : "আপনার ছবি সফলভাবে আপলোড হয়েছে। মূল প্রোফাইলে প্রদর্শিত হতে কিছুটা সময় লাগতে পারে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন, তারপর দরকার হলে রিফ্রেশ করুন।",
         });
       }
     } catch (err) {
