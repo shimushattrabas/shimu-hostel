@@ -2,7 +2,13 @@ import express from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
 import { getManagerDashboard } from "../controllers/dashboardController.js";
-import { getManagerMealHistory, getManagerTodayMeal } from "../controllers/mealController.js";
+import {
+  getManagerMealHistory,
+  getManagerMealRecords,
+  getManagerDailyMealRecords,
+  getManagerTodayMeal,
+  saveManagerDailyMealRecord,
+} from "../controllers/mealController.js";
 
 const router = express.Router();
 
@@ -11,5 +17,9 @@ const router = express.Router();
 router.get("/dashboard", authMiddleware, getManagerDashboard);
 router.get("/meals/today", authMiddleware, getManagerTodayMeal);
 router.get("/meals/history", authMiddleware, getManagerMealHistory);
+router.get("/meals/records", authMiddleware, getManagerMealRecords);
+router.route("/meals/daily")
+  .get(authMiddleware, getManagerDailyMealRecords)
+  .put(authMiddleware, saveManagerDailyMealRecord);
 
 export default router;

@@ -4,13 +4,15 @@ import {
   Users,
   BriefcaseBusiness,
   Settings,
-  ChevronRight
+  ChevronRight,
+  Utensils
 } from "lucide-react";
 
 import "../../css/AdminSection.css";
 
 function AdminSection({
   hasManagerResponsibilities,
+  onOpenMealManagement,
   onOpenAddMember,
   onOpenViewMembers,
   onOpenManagerManagement,
@@ -18,6 +20,15 @@ function AdminSection({
   onOpenSettings
 }) {
   const cards = [
+    ...(hasManagerResponsibilities
+      ? [{
+          id: "meal-management",
+          label: "Meal Management",
+          description: "Manage your personal meals and review monthly member records",
+          icon: Utensils,
+          onClick: onOpenMealManagement
+        }]
+      : []),
     {
       id: "add-member",
       label: "Add Member",

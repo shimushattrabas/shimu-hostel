@@ -196,7 +196,7 @@
   color: var(--dash-primary, #217c45);
 }
 
-.nav-item:nth-child(3) .nav-icon {
+.nav-item.nav-home .nav-icon {
   width: 53px;
   height: 53px;
   border-radius: 18px;
@@ -204,7 +204,7 @@
   color: var(--dash-primary, #217c45);
 }
 
-.nav-item:nth-child(3).selected .nav-icon {
+.nav-item.nav-home.selected .nav-icon {
   background: var(--dash-primary, #217c45);
   color: white;
   box-shadow: 0 8px 20px var(--dash-shadow-strong, #217c4540);

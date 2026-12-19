@@ -28,7 +28,9 @@ import RecordCards from "../components/dashboard/RecordCards";
 import ConsumptionChart from "../components/dashboard/ConsumptionChart";
 import PastMonthsButton from "../components/dashboard/PastMonthsButton";
 import UnderDevelopment from "../components/common/UnderDevelopment";
+import ManagerHome from "./manager/ManagerHome";
 import ManagerManagement from "./manager/ManagerManagement";
+import ManagerMealManagement from "./manager/ManagerMealManagement";
 import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
 import ViewMembers from "./admin/ViewMembers";
@@ -146,10 +148,14 @@ function Dashboard({
   const requestedSection = section || "home";
   // Profile and legacy settings URLs remain valid for Admin even though they
   // are no longer bottom-navigation items.
-  const isAdminUtilitySection = isAdmin && ["profile", "settings"].includes(requestedSection);
+  const isAdminUtilitySection = isAdmin && (
+    ["profile", "settings"].includes(requestedSection) ||
+    (hasManagerResponsibilities && requestedSection === "meal-management")
+  );
   const isKnownSection = navigation.some((item) => item.id === requestedSection) || isAdminUtilitySection;
   const activeTab = isKnownSection ? requestedSection : "home";
   const mealAction = activeTab === "meals" ? action : undefined;
+  const mealManagementAction = requestedSection === "meal-management" ? action : undefined;
   const isKnownMealAction = mealAction === undefined || Object.prototype.hasOwnProperty.call(MEAL_ACTIONS, mealAction);
   const MealActionComponent = mealAction && isKnownMealAction ? MEAL_ACTIONS[mealAction] : null;
 
@@ -354,6 +360,8 @@ function Dashboard({
     ? `meals-${mealAction}`
     : activeTab === "manager"
       ? `manager-${managerAction}`
+      : activeTab === "meal-management"
+        ? `meal-management-${mealManagementAction || "menu"}`
       : activeTab === "admin"
         ? `admin-${adminAction}`
         : activeTab;
@@ -512,14 +520,43 @@ function Dashboard({
             <Information />
           </motion.div>
         ) : activeTab === "manager" ? (
-          <ManagerManagement
+          isAdmin ? (
+            <ManagerManagement
+              key={pageKey}
+              action={managerAction}
+              apiBase={apiBase}
+              basePath={basePath}
+              onNavigate={navigateTo}
+              profile={profile}
+              dashboardMeta={dashboard?.meta}
+            />
+          ) : (
+            managerAction === "menu" ? (
+              <ManagerHome
+                key={pageKey}
+                onOpenMealManagement={() => navigateTo(`${basePath}/manager/meal-management`)}
+              />
+            ) : (
+              <ManagerMealManagement
+                key={pageKey}
+                action={managerAction}
+                mealActions={MEAL_ACTIONS}
+                apiBase={apiBase}
+                sectionPath={`${basePath}/manager`}
+                landingPath={`${basePath}/manager/meal-management`}
+                onBack={() => navigateTo(`${basePath}/manager`)}
+                onNavigate={navigateTo}
+              />
+            )
+          )
+        ) : activeTab === "meal-management" ? (
+          <ManagerMealManagement
             key={pageKey}
-            action={managerAction}
+            action={mealManagementAction}
+            mealActions={MEAL_ACTIONS}
             apiBase={apiBase}
-            basePath={basePath}
+            sectionPath={`${basePath}/meal-management`}
             onNavigate={navigateTo}
-            profile={profile}
-            dashboardMeta={dashboard?.meta}
           />
         ) : activeTab === "admin" ? (
           adminAction === "add-member" ? (
@@ -556,6 +593,7 @@ function Dashboard({
             <AdminSection
               key={pageKey}
               hasManagerResponsibilities={hasManagerResponsibilities}
+              onOpenMealManagement={() => navigateTo(`${basePath}/meal-management`)}
               onOpenAddMember={() => navigateTo(`${basePath}/admin/add-member`)}
               onOpenViewMembers={() => navigateTo(`${basePath}/admin/view-members`)}
               onOpenManagerManagement={() => navigateTo(`${basePath}/admin/manager-management`)}

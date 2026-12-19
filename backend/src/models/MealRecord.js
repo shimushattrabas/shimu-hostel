@@ -62,6 +62,17 @@ const mealRecordSchema = new mongoose.Schema(
       default: () => ({ status: "not_recorded", mealCount: 0, riceCount: 0 }),
     },
 
+    guestMealCount: {
+      type: Number,
+      min: 0,
+      max: 5,
+    },
+
+    guestRiceCount: {
+      type: Number,
+      min: 0,
+    },
+
     // Overall record status for quick filtering/auditing
     status: {
       type: String,

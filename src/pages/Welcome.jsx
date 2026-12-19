@@ -1,11 +1,37 @@
 
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Heart, Home, Users } from "lucide-react";
 import "../css/Welcome.css";
 import { motion } from "framer-motion";
+import { apiRequest, clearToken, getToken } from "../api/client";
+import { getDashboardPathForAccount } from "../utils/sessionRouting";
 
 function Welcome() {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    const token = getToken();
+    if (!token) return undefined;
+
+    apiRequest("/api/auth/me", { token })
+      .then((session) => {
+        if (!active) return;
+        const path = getDashboardPathForAccount(session?.account);
+        if (!path) {
+          clearToken();
+          return;
+        }
+        navigate(path, { replace: true });
+      })
+      .catch((error) => {
+        if (!active) return;
+        if (error.status === 401 || error.status === 403) clearToken();
+      });
+
+    return () => { active = false; };
+  }, [navigate]);
 
   return (
     <motion.main

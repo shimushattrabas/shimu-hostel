@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Camera,
@@ -26,11 +27,12 @@ import {
   ImagePlus,
   X,
   UserCog,
+  LogOut,
 } from "lucide-react";
 
 import styles from "../css/Settings.module.css";
 import defaultProfileImage from "../assets/profile.png";
-import { apiRequest } from "../api/client";
+import { apiRequest, clearToken } from "../api/client";
 
 const RENT_PAYMENT_TYPE = { A: "Postpaid", B: "Prepaid" };
 
@@ -732,6 +734,7 @@ function Settings({
   onProfileUpdated = null,
   isDemoPreview = false,
 }) {
+  const navigate = useNavigate();
   const [selectedSetting, setSelectedSetting] = useState(null);
   const [profile, setProfile] = useState(profileProp);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -820,6 +823,11 @@ function Settings({
   const goBack = () => {
     setSelectedSetting(null);
     setImageError("");
+  };
+
+  const handleLogout = () => {
+    clearToken();
+    navigate("/", { replace: true });
   };
 
   const openImagePicker = (kind) => {
@@ -993,6 +1001,12 @@ function Settings({
               <span>SHIMU HOSTEL</span>
               <small>Version 1.0 · Under Development</small>
             </div>
+            {!isDemoPreview && (
+              <button type="button" className={styles.logoutButton} onClick={handleLogout}>
+                <LogOut size={17} />
+                Logout
+              </button>
+            )}
           </motion.div>
         ) : selectedSetting.type === "profile" ? (
           <ProfileDetailsPage

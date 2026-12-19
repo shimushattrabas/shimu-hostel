@@ -2,21 +2,21 @@
    These variables are only defined on the manager dashboard wrapper, so the
    member dashboard keeps its original green fallbacks everywhere else. */
 .manager-dashboard {
-  --dash-bg: #fff6f2;
-  --dash-tint: #fdece5;
-  --dash-border: #f1d6ca;
-  --dash-border-strong: #e7ad97;
-  --dash-text: #3b241b;
-  --dash-text-soft: #6f5045;
-  --dash-text-muted: #9a7a70;
-  --dash-primary: #c43e1c;
-  --dash-primary-strong: #98290f;
-  --dash-primary-mid: #dc5126;
-  --dash-shadow: #98290f1a;
-  --dash-shadow-strong: #98290f40;
-  --dash-overlay: #5a1e0f75;
+  --dash-bg: #f5f8f6;
+  --dash-tint: #e7f3ed;
+  --dash-border: #d7e6dd;
+  --dash-border-strong: #a9cbb7;
+  --dash-text: #253b31;
+  --dash-text-soft: #4f685b;
+  --dash-text-muted: #788a80;
+  --dash-primary: #27815e;
+  --dash-primary-strong: #176447;
+  --dash-primary-mid: #5ba787;
+  --dash-shadow: #24533a14;
+  --dash-shadow-strong: #24533a30;
+  --dash-overlay: #18392c75;
   --dash-nav-bg: #ffffffed;
-  --dash-focus: #c43e1c1a;
+  --dash-focus: #27815e2b;
 }
 
 .manager-access-screen {
