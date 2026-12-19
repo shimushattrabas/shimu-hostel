@@ -397,7 +397,7 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
             {profile?.coverImage ? (
               <img src={resolveImageUrl(profile.coverImage)} alt="Cover" />
             ) : (
-              <div className={styles.profileHeroCoverFallback}><span>SHIMU HOSTEL</span></div>
+              <div className={styles.profileHeroCoverFallback} aria-hidden="true" />
             )}
             <button type="button" className={styles.coverEditButton} onClick={() => onOpenImage("cover")}>
               <ImagePlus size={14} /> Change Cover

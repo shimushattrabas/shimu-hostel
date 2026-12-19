@@ -19,7 +19,7 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
   const joined = formatJoined(profile?.joinedAt);
   const coverImage = profile?.coverImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7XCTXr2KfbfdezKU-WmdSTWuyz1I95HXwNuOo-cw6RxEBchSr6joRr84f&s=10";
   // https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400
-  const avatar = profile?.profileImage || profileImage;
+  const avatar = profile?.profileImage || profileImage || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRt-bzdXBYuGrX4KiOJJnnahNnHL3paYKMVoTOwy8MkV_8XxgEWtbpTig&s=10";
 
   return (
     <div className={`${styles.profileHeader} ${styles[mode]}`}>
@@ -34,10 +34,6 @@ function ProfileHeader({ profileImage, mode, profile, profileActions = [], onPro
             src={coverImage}
             alt="Hostel cover"
           />
-
-          <div className={styles.coverOverlay}>
-            <span>SHIMU HOSTEL</span>
-          </div>
         </div>
       </div>
 

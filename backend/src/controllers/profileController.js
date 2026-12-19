@@ -7,7 +7,8 @@ import {
   buildMemberImagePath,
   buildRawGitHubUrl,
   encodeGitHubPath,
-  getGitHubImageConfig,
+  getGitHubUploadConfig,
+  getGitHubRepoConfig,
   getMemberImageIdentifier,
   resolveStoredImagePath,
   withCacheBust,
@@ -20,10 +21,16 @@ const RENT_PAYMENT_TYPE = {
 
 const getRentPaymentType = (block) => RENT_PAYMENT_TYPE[block] || "";
 
-const resolveImage = (storedValue) => resolveStoredImagePath(storedValue);
+const getImageVersion = (user) => {
+  const ts = user?.updatedAt ? new Date(user.updatedAt).getTime() : NaN;
+  return Number.isFinite(ts) ? String(ts) : "";
+};
+
+const resolveImage = (storedValue, version = "") => resolveStoredImagePath(storedValue, version);
 
 const toPublicProfile = (account) => {
   const user = account.user || null;
+  const version = getImageVersion(user);
   const profile = user
     ? {
         memberId: user.memberId || "",
@@ -42,9 +49,9 @@ const toPublicProfile = (account) => {
         rentPaymentType: getRentPaymentType(user.block),
         joinedAt: user.joinedAt || null,
         status: user.status || "",
-        // Return resolved URL for display, plus stored path for debugging/compat.
-        profileImage: resolveImage(user.profileImage || ""),
-        coverImage: resolveImage(user.coverImage || ""),
+        // Return resolved URL for display (cache-busted), plus stored path for debugging/compat.
+        profileImage: resolveImage(user.profileImage || "", version),
+        coverImage: resolveImage(user.coverImage || "", version),
         profileImagePath: user.profileImage || "",
         coverImagePath: user.coverImage || "",
         isDemo: Boolean(user.isDemo),
@@ -214,10 +221,21 @@ const putGitHubFile = async ({ config, filePath, buffer, message, sha }) => {
   return githubRequest({ token: config.token, method: "PUT", url: apiUrl, body });
 };
 
+const getMissingGitHubConfigMessage = () => {
+  const repoConfig = getGitHubRepoConfig();
+  const token = process.env.GITHUB_IMAGE_TOKEN;
+  const missing = [];
+  if (!process.env.GITHUB_IMAGE_REPO) missing.push("GITHUB_IMAGE_REPO (owner/repo)");
+  if (!token) missing.push("GITHUB_IMAGE_TOKEN");
+  if (process.env.GITHUB_IMAGE_REPO && !repoConfig) missing.push("GITHUB_IMAGE_REPO must be in 'owner/repo' format");
+  if (missing.length === 0) return "Image storage is not configured on the server.";
+  return `Image storage is not configured on the server. Missing/invalid: ${missing.join(", ")}.`;
+};
+
 const uploadImageToGitHub = async ({ account, kind, parsed }) => {
-  const config = getGitHubImageConfig();
+  const config = getGitHubUploadConfig();
   if (!config) {
-    const error = new Error("Image storage is not configured on the server.");
+    const error = new Error(getMissingGitHubConfigMessage());
     error.statusCode = 503;
     throw error;
   }
@@ -244,8 +262,16 @@ const uploadImageToGitHub = async ({ account, kind, parsed }) => {
   }
 
   if (!putResult.response.ok) {
-    const ghMessage = putResult.data?.message || "Unable to upload image.";
-    const error = new Error(`GitHub upload failed: ${ghMessage}`);
+    const ghMessage = putResult.data?.message || `HTTP ${putResult.response.status}`;
+    const details = [];
+    if (putResult.response.status === 401 || putResult.response.status === 403) {
+      details.push("Check GITHUB_IMAGE_TOKEN permissions and repository access.");
+    }
+    if (putResult.response.status === 404) {
+      details.push("Check GITHUB_IMAGE_REPO (owner/repo) and GITHUB_IMAGE_BRANCH.");
+    }
+    const suffix = details.length ? ` ${details.join(" ")}` : "";
+    const error = new Error(`GitHub upload failed: ${ghMessage}.${suffix}`.trim());
     error.statusCode = 502;
     throw error;
   }
@@ -254,7 +280,6 @@ const uploadImageToGitHub = async ({ account, kind, parsed }) => {
   const contentPath = putResult.data?.content?.path || filePath;
   const commitSha = putResult.data?.commit?.sha || putResult.data?.content?.sha || "";
   if (!putResult.data?.content && !putResult.data?.commit) {
-    // Unexpected response shape; do not claim success.
     const error = new Error("GitHub upload did not return a confirmation.");
     error.statusCode = 502;
     throw error;
@@ -341,11 +366,18 @@ export const uploadMyProfileImage = async (req, res) => {
     // Attach user memberId for deterministic naming (prefer memberId over account id).
     const accountForPath = { ...account.toObject?.() ? account.toObject() : account, user };
 
-    const githubConfig = getGitHubImageConfig();
+    const githubConfig = getGitHubUploadConfig();
     let stored;
     if (githubConfig) {
       stored = await uploadImageToGitHub({ account: accountForPath, kind, parsed });
     } else {
+      const allowLocalFallback = process.env.NODE_ENV !== "production" && process.env.ALLOW_LOCAL_IMAGE_FALLBACK === "true";
+      if (!allowLocalFallback) {
+        return res.status(503).json({
+          success: false,
+          message: getMissingGitHubConfigMessage() + " GitHub storage is required for profile image uploads.",
+        });
+      }
       stored = await saveImageLocally({ account: accountForPath, kind, parsed });
     }
 
@@ -357,6 +389,7 @@ export const uploadMyProfileImage = async (req, res) => {
     }
     await user.save();
 
+    const version = user?.updatedAt ? String(new Date(user.updatedAt).getTime()) : String(Date.now());
     return res.status(200).json({
       success: true,
       message: `${kind === "profile" ? "Profile photo" : "Cover photo"} updated successfully.`,
@@ -369,8 +402,8 @@ export const uploadMyProfileImage = async (req, res) => {
         storage: stored.storage,
       },
       profile: {
-        profileImage: resolveImage(user.profileImage || ""),
-        coverImage: resolveImage(user.coverImage || ""),
+        profileImage: resolveImage(user.profileImage || "", version),
+        coverImage: resolveImage(user.coverImage || "", version),
         profileImagePath: user.profileImage || "",
         coverImagePath: user.coverImage || "",
       },

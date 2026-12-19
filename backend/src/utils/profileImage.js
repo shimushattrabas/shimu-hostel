@@ -5,15 +5,25 @@ export const PROFILE_IMAGE_KIND = {
   cover: "cover",
 };
 
-export const getGitHubImageConfig = () => {
-  const token = process.env.GITHUB_IMAGE_TOKEN;
+export const getGitHubRepoConfig = () => {
+  // Resolve/display can work without a token for public repos.
   const repo = process.env.GITHUB_IMAGE_REPO; // owner/repo
   const branch = process.env.GITHUB_IMAGE_BRANCH || "main";
-  if (!token || !repo) return null;
+  if (!repo) return null;
   const [owner, repoName] = repo.split("/");
   if (!owner || !repoName) return null;
-  return { token, owner, repoName, branch, repo };
+  return { owner, repoName, branch, repo };
 };
+
+export const getGitHubUploadConfig = () => {
+  const repoConfig = getGitHubRepoConfig();
+  const token = process.env.GITHUB_IMAGE_TOKEN;
+  if (!repoConfig || !token) return null;
+  return { ...repoConfig, token };
+};
+
+// Backward-compatible name used by existing code.
+export const getGitHubImageConfig = () => getGitHubUploadConfig();
 
 export const getImageFolder = (kind) =>
   kind === "cover"
@@ -64,20 +74,20 @@ export const resolveStoredImagePath = (storedValue, version = "") => {
   }
 
   // New format: repository-relative path (e.g. uploads/profiles/profile-photos/SH-1003.jpg)
-  const config = getGitHubImageConfig();
-  if (config) {
+  const repoConfig = getGitHubRepoConfig();
+  if (repoConfig) {
     return withCacheBust(
       buildRawGitHubUrl({
-        owner: config.owner,
-        repoName: config.repoName,
-        branch: config.branch,
+        owner: repoConfig.owner,
+        repoName: repoConfig.repoName,
+        branch: repoConfig.branch,
         filePath: value,
       }),
       version
     );
   }
 
-  // If GitHub config is unavailable but a local file exists for this relative path, serve it.
+  // If repo config is unavailable but a local file exists for this relative path, serve it.
   // (Useful for local/dev fallback; harmless otherwise.)
   if (value.startsWith("uploads/")) {
     return withCacheBust(`/${value}`, version);
