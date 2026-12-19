@@ -32,3 +32,6 @@ Thumbs.db
 # Local uploads (profile image fallback)
 backend/uploads/
 uploads/
+
+# Root-level local upload fallback (do not commit user uploads; GitHub storage is handled via API)
+/uploads/

@@ -1004,3 +1004,49 @@
     justify-content: space-between;
   }
 }
+
+.profileActionsRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.syncButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid #cfe3d3;
+  border-radius: 10px;
+  background: #f4faf6;
+  color: #2f6e48;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.syncButton:hover:not(:disabled) {
+  background: #edf7ef;
+}
+
+.syncButton:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.syncHint {
+  color: #7f9588;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.spin {
+  animation: settingsSpin 0.9s linear infinite;
+}
+
+@keyframes settingsSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

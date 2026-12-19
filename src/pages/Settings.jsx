@@ -25,6 +25,7 @@ import {
   Wallet,
   ImagePlus,
   X,
+  RefreshCw,
 } from "lucide-react";
 
 import styles from "../css/Settings.module.css";
@@ -335,7 +336,7 @@ function InfoRow({ label, value, icon: Icon }) {
   );
 }
 
-function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpenImage, uploadNotice, onDismissNotice }) {
+function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpenImage, uploadNotice, onDismissNotice, syncing = false }) {
   const rentPaymentType = getRentPaymentType(profile);
   const nameRef = useRef(null);
   const [nameFontSize, setNameFontSize] = useState(20);
@@ -425,6 +426,19 @@ function ProfileDetailsPage({ profile, loading, error, onBack, onRefresh, onOpen
               </span>
             </div>
           </div>
+        </div>
+
+        <div className={styles.profileActionsRow}>
+          <button
+            type="button"
+            className={styles.syncButton}
+            onClick={onRefresh}
+            disabled={syncing}
+          >
+            <RefreshCw size={15} className={syncing ? styles.spin : ""} />
+            {syncing ? "Syncing..." : "Sync Photos"}
+          </button>
+          <span className={styles.syncHint}>Fetch the latest profile and cover photo from server/GitHub.</span>
         </div>
 
         {loading && <div className={styles.stateCard}>Loading profile details...</div>}
@@ -677,7 +691,13 @@ function Settings({
   const displayBlock = profile?.block ? ` · Block ${profile.block}` : "";
   const avatar = resolveImageUrl(profile?.profileImage) || defaultProfileImage;
 
-  const loadProfile = async () => {
+  const withVersion = (url) => {
+    if (!url || typeof url !== "string") return url;
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}sync=${Date.now()}`;
+  };
+
+  const loadProfile = async ({ sync = false } = {}) => {
     if (isDemoPreview) {
       setProfileError("Profile details are available after signing in to a real or demo account.");
       return;
@@ -687,13 +707,36 @@ function Settings({
     try {
       const data = await apiRequest("/api/auth/profile");
       const next = data?.account?.profile || null;
-      const nextProfile = next || {};
+      const nextProfile = next
+        ? {
+            ...next,
+            profileImage: sync ? withVersion(next.profileImage) : next.profileImage,
+            coverImage: sync ? withVersion(next.coverImage) : next.coverImage,
+          }
+        : null;
+
+      const safeNext = nextProfile || {};
       setProfile((prev) => ({
         ...prev,
-        ...nextProfile,
+        ...safeNext,
         role: data?.account?.role || prev?.role,
         loginId: data?.account?.loginId || prev?.loginId,
       }));
+
+      if (typeof onProfileUpdated === "function" && nextProfile) {
+        onProfileUpdated({
+          profileImage: nextProfile.profileImage || "",
+          coverImage: nextProfile.coverImage || "",
+        });
+      }
+
+      if (sync) {
+        setUploadNotice({
+          title: "Sync completed",
+          message: "Profile photo and cover photo were refreshed from the latest saved profile data.",
+          messageBn: "প্রোফাইল ছবি ও কভার ফটো সফলভাবে Sync হয়েছে।",
+        });
+      }
     } catch (err) {
       setProfileError(err?.data?.message || err.message || "Unable to load profile details.");
     } finally {
@@ -942,7 +985,8 @@ function Settings({
             loading={profileLoading}
             error={profileError}
             onBack={goBack}
-            onRefresh={loadProfile}
+            onRefresh={() => loadProfile({ sync: true })}
+            syncing={profileLoading}
             onOpenImage={openImagePicker}
             uploadNotice={uploadNotice}
             onDismissNotice={() => setUploadNotice(null)}
