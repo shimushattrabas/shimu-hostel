@@ -8,6 +8,8 @@ import adminRoutes from "./routes/adminRoutes.js";
 import memberRoutes from "./routes/memberRoutes.js";
 import managerRoutes from "./routes/managerRoutes.js";
 import devRoutes from "./routes/devRoutes.js";
+import path from "path";
+import fs from "fs";
 
 const app = express();
 
@@ -37,7 +39,8 @@ app.use(cors({
   }
 }));
 
-app.use(express.json());
+// JSON body limit: allow small base64 image payloads (cropped images are capped server-side too).
+app.use(express.json({ limit: "4mb" }));
 
 // Health Check API
 app.get("/api/health", (req, res) => {
@@ -62,6 +65,11 @@ app.use("/api/member", memberRoutes);
 
 // Manager Routes
 app.use("/api/manager", managerRoutes);
+
+// Serve locally uploaded profile images (fallback when GitHub image storage is not configured).
+const uploadsDir = path.resolve(process.cwd(), "uploads");
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use("/uploads", express.static(uploadsDir));
 
 // Dev-only routes (demo preview). Disabled in production inside handlers too.
 if (process.env.NODE_ENV !== "production") {

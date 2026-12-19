@@ -1,0 +1,386 @@
+import fs from "fs";
+import path from "path";
+import Account from "../models/Account.js";
+import User from "../models/User.js";
+import { comparePassword, hashPassword } from "../utils/password.js";
+import {
+  buildMemberImagePath,
+  buildRawGitHubUrl,
+  encodeGitHubPath,
+  getGitHubImageConfig,
+  getMemberImageIdentifier,
+  resolveStoredImagePath,
+  withCacheBust,
+} from "../utils/profileImage.js";
+
+const RENT_PAYMENT_TYPE = {
+  A: "Postpaid",
+  B: "Prepaid",
+};
+
+const getRentPaymentType = (block) => RENT_PAYMENT_TYPE[block] || "";
+
+const resolveImage = (storedValue) => resolveStoredImagePath(storedValue);
+
+const toPublicProfile = (account) => {
+  const user = account.user || null;
+  const profile = user
+    ? {
+        memberId: user.memberId || "",
+        name: user.name || "",
+        phone: user.phone || "",
+        parentPhone: user.parentPhone || "",
+        fatherName: user.fatherName || "",
+        fatherPhone: user.fatherPhone || "",
+        motherName: user.motherName || "",
+        motherPhone: user.motherPhone || "",
+        additionalParentPhone: user.additionalParentPhone || "",
+        bloodGroup: user.bloodGroup || "",
+        block: user.block || "",
+        room: user.room || "",
+        monthlyRent: typeof user.monthlyRent === "number" ? user.monthlyRent : null,
+        rentPaymentType: getRentPaymentType(user.block),
+        joinedAt: user.joinedAt || null,
+        status: user.status || "",
+        // Return resolved URL for display, plus stored path for debugging/compat.
+        profileImage: resolveImage(user.profileImage || ""),
+        coverImage: resolveImage(user.coverImage || ""),
+        profileImagePath: user.profileImage || "",
+        coverImagePath: user.coverImage || "",
+        isDemo: Boolean(user.isDemo),
+      }
+    : null;
+
+  return {
+    loginId: account.loginId,
+    role: account.role,
+    managedBlocks: account.managedBlocks || [],
+    mustChangePassword: account.mustChangePassword,
+    isDemo: Boolean(account.isDemo),
+    profile,
+  };
+};
+
+export const getMyProfile = async (req, res) => {
+  try {
+    const account = req.account;
+    if (!account) {
+      return res.status(401).json({ success: false, message: "Authentication required" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      account: toPublicProfile(account),
+    });
+  } catch (error) {
+    console.error("Get Profile Error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to load profile" });
+  }
+};
+
+export const changeMyPassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body || {};
+
+    if (
+      typeof currentPassword !== "string" || !currentPassword ||
+      typeof newPassword !== "string" || !newPassword ||
+      typeof confirmPassword !== "string" || !confirmPassword
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Current password, new password, and confirmation are required",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be at least 8 characters long",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password and confirmation do not match",
+      });
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from the current password",
+      });
+    }
+
+    const account = await Account.findById(req.account._id).select("+passwordHash");
+    if (!account || !account.isActive) {
+      return res.status(401).json({ success: false, message: "Invalid or inactive account" });
+    }
+
+    const passwordIsCorrect = await comparePassword(currentPassword, account.passwordHash);
+    if (!passwordIsCorrect) {
+      return res.status(401).json({ success: false, message: "Current password is incorrect" });
+    }
+
+    account.passwordHash = await hashPassword(newPassword);
+    if (account.mustChangePassword) {
+      account.mustChangePassword = false;
+    }
+    await account.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    console.error("Change Password Error:", error.message);
+    return res.status(500).json({ success: false, message: "Unable to change password" });
+  }
+};
+
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2MB
+const ALLOWED_IMAGE_TYPES = {
+  "image/jpeg": { ext: "jpg", mime: "image/jpeg" },
+  "image/png": { ext: "png", mime: "image/png" },
+  "image/webp": { ext: "webp", mime: "image/webp" },
+};
+
+const parseDataImage = (dataUrl) => {
+  if (typeof dataUrl !== "string") return null;
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!match) return null;
+  const mime = match[1].toLowerCase();
+  const typeInfo = ALLOWED_IMAGE_TYPES[mime];
+  if (!typeInfo) return null;
+  const base64 = match[2].replace(/\s/g, "");
+  let buffer;
+  try {
+    buffer = Buffer.from(base64, "base64");
+  } catch {
+    return null;
+  }
+  if (!buffer || buffer.length === 0) return null;
+  return { mime: typeInfo.mime, ext: typeInfo.ext, buffer };
+};
+
+const githubRequest = async ({ token, method, url, body }) => {
+  const response = await fetch(url, {
+    method,
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "shimu-hostel-profile-upload",
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const text = await response.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+  return { response, data, text };
+};
+
+const getGitHubContentSha = async ({ config, filePath }) => {
+  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${encodeGitHubPath(filePath)}?ref=${encodeURIComponent(config.branch)}`;
+  const result = await githubRequest({ token: config.token, method: "GET", url: apiUrl });
+  if (result.response.status === 200 && result.data?.sha) {
+    return { sha: result.data.sha, exists: true };
+  }
+  if (result.response.status === 404) {
+    return { sha: null, exists: false };
+  }
+  const message = result.data?.message || "Unable to access image storage.";
+  const error = new Error(`GitHub lookup failed: ${message}`);
+  error.statusCode = 502;
+  throw error;
+};
+
+const putGitHubFile = async ({ config, filePath, buffer, message, sha }) => {
+  const apiUrl = `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${encodeGitHubPath(filePath)}`;
+  const body = {
+    message,
+    content: buffer.toString("base64"),
+    branch: config.branch,
+    ...(sha ? { sha } : {}),
+  };
+  return githubRequest({ token: config.token, method: "PUT", url: apiUrl, body });
+};
+
+const uploadImageToGitHub = async ({ account, kind, parsed }) => {
+  const config = getGitHubImageConfig();
+  if (!config) {
+    const error = new Error("Image storage is not configured on the server.");
+    error.statusCode = 503;
+    throw error;
+  }
+
+  // Deterministic per-member path. Re-upload replaces same path (same file).
+  const filePath = buildMemberImagePath({ account, kind, ext: parsed.ext });
+  const identifier = getMemberImageIdentifier(account);
+  const message = `Update ${kind} photo for ${identifier}`;
+
+  // 1) Check if file exists and get SHA.
+  let { sha } = await getGitHubContentSha({ config, filePath });
+
+  // 2) Upload/replace. If SHA conflict (409), refetch SHA once and retry.
+  let putResult = await putGitHubFile({ config, filePath, buffer: parsed.buffer, message, sha });
+  if (putResult.response.status === 409) {
+    const latest = await getGitHubContentSha({ config, filePath });
+    putResult = await putGitHubFile({
+      config,
+      filePath,
+      buffer: parsed.buffer,
+      message,
+      sha: latest.sha,
+    });
+  }
+
+  if (!putResult.response.ok) {
+    const ghMessage = putResult.data?.message || "Unable to upload image.";
+    const error = new Error(`GitHub upload failed: ${ghMessage}`);
+    error.statusCode = 502;
+    throw error;
+  }
+
+  // Confirm GitHub accepted and returned content path.
+  const contentPath = putResult.data?.content?.path || filePath;
+  const commitSha = putResult.data?.commit?.sha || putResult.data?.content?.sha || "";
+  if (!putResult.data?.content && !putResult.data?.commit) {
+    // Unexpected response shape; do not claim success.
+    const error = new Error("GitHub upload did not return a confirmation.");
+    error.statusCode = 502;
+    throw error;
+  }
+
+  return {
+    // Store repo-relative path in DB (not full URL).
+    storedPath: contentPath,
+    // Return a usable URL for immediate display.
+    displayUrl: withCacheBust(
+      buildRawGitHubUrl({
+        owner: config.owner,
+        repoName: config.repoName,
+        branch: config.branch,
+        filePath: contentPath,
+      }),
+      commitSha || Date.now()
+    ),
+    storage: "github",
+    commitSha,
+  };
+};
+
+const saveImageLocally = async ({ account, kind, parsed }) => {
+  // Local/dev fallback (no GitHub token). Stores under backend/uploads and serves via /uploads.
+  // We still persist a repo-relative-style path so DB shape is consistent.
+  const identifier = getMemberImageIdentifier(account);
+  const folder = path.resolve(process.cwd(), "uploads", "profiles", kind === "cover" ? "cover-photos" : "profile-photos");
+  await fs.promises.mkdir(folder, { recursive: true });
+  const fileName = `${identifier}.${parsed.ext}`;
+  const filePath = path.join(folder, fileName);
+
+  // Remove other extensions for same member+slot to avoid stale local files.
+  for (const ext of ["jpg", "png", "webp"]) {
+    const candidate = path.join(folder, `${identifier}.${ext}`);
+    if (candidate !== filePath) {
+      try { await fs.promises.unlink(candidate); } catch { /* ignore */ }
+    }
+  }
+
+  await fs.promises.writeFile(filePath, parsed.buffer);
+
+  const storedPath = `uploads/profiles/${kind === "cover" ? "cover-photos" : "profile-photos"}/${fileName}`;
+  return {
+    storedPath,
+    displayUrl: withCacheBust(`/${storedPath}`, Date.now()),
+    storage: "local",
+    commitSha: "",
+  };
+};
+
+export const uploadMyProfileImage = async (req, res) => {
+  try {
+    const account = req.account;
+    if (!account || !account.user) {
+      return res.status(400).json({ success: false, message: "A linked member profile is required." });
+    }
+
+    const { kind, imageData } = req.body || {};
+    if (kind !== "profile" && kind !== "cover") {
+      return res.status(400).json({ success: false, message: "Image kind must be 'profile' or 'cover'." });
+    }
+
+    const parsed = parseDataImage(imageData);
+    if (!parsed) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid PNG, JPG, or WEBP image is required.",
+      });
+    }
+
+    if (parsed.buffer.length > MAX_IMAGE_BYTES) {
+      return res.status(400).json({
+        success: false,
+        message: "Image is too large. Please use an image up to 2 MB.",
+      });
+    }
+
+    // Ensure we use the authenticated account's linked member identity only.
+    const user = await User.findById(account.user._id || account.user);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "Member profile not found." });
+    }
+    // Attach user memberId for deterministic naming (prefer memberId over account id).
+    const accountForPath = { ...account.toObject?.() ? account.toObject() : account, user };
+
+    const githubConfig = getGitHubImageConfig();
+    let stored;
+    if (githubConfig) {
+      stored = await uploadImageToGitHub({ account: accountForPath, kind, parsed });
+    } else {
+      stored = await saveImageLocally({ account: accountForPath, kind, parsed });
+    }
+
+    // Update only the authenticated user's own linked profile, and only after storage success.
+    if (kind === "profile") {
+      user.profileImage = stored.storedPath;
+    } else {
+      user.coverImage = stored.storedPath;
+    }
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `${kind === "profile" ? "Profile photo" : "Cover photo"} updated successfully.`,
+      image: {
+        kind,
+        // Stored repo-relative path (DB value).
+        path: stored.storedPath,
+        // Usable URL for immediate frontend display (cache-busted).
+        url: stored.displayUrl,
+        storage: stored.storage,
+      },
+      profile: {
+        profileImage: resolveImage(user.profileImage || ""),
+        coverImage: resolveImage(user.coverImage || ""),
+        profileImagePath: user.profileImage || "",
+        coverImagePath: user.coverImage || "",
+      },
+    });
+  } catch (error) {
+    console.error("Upload Profile Image Error:", error.message);
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to upload image." : error.message,
+    });
+  }
+};

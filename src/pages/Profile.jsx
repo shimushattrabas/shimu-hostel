@@ -4,7 +4,7 @@ import { UserRound } from "lucide-react";
 import SettingsPage from "./Settings";
 import styles from "../css/Settings.module.css";
 
-function Profile() {
+function Profile({ profile = null, onProfileUpdated = null, isDemoPreview = false }) {
   return (
     <motion.div
       className={styles.settingsPage}
@@ -25,7 +25,12 @@ function Profile() {
         </div>
       </div>
 
-      <SettingsPage embedded />
+      <SettingsPage
+        embedded
+        profile={profile}
+        onProfileUpdated={onProfileUpdated}
+        isDemoPreview={isDemoPreview}
+      />
     </motion.div>
   );
 }

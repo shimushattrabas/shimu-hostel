@@ -7,6 +7,7 @@ import {
   getAppTimeZone,
   getDaysInCalendarMonth,
 } from "../utils/date.js";
+import { resolveStoredImagePath } from "../utils/profileImage.js";
 
 export const MEAL_SLOTS = ["breakfast", "lunch", "dinner"];
 const SLOTS_PER_DAY = MEAL_SLOTS.length;
@@ -229,8 +230,10 @@ export const getMemberDashboardData = async ({ account, now = new Date() }) => {
       joinedAt: user.joinedAt,
       status: user.status,
       role: account.role,
-      profileImage: user.profileImage || "",
-      coverImage: user.coverImage || "",
+      profileImage: resolveStoredImagePath(user.profileImage || ""),
+      coverImage: resolveStoredImagePath(user.coverImage || ""),
+      profileImagePath: user.profileImage || "",
+      coverImagePath: user.coverImage || "",
     },
     currentMonth: {
       meals: { value: currentMonthMealSummary.meals.value, status: currentMonthMealSummary.meals.status },

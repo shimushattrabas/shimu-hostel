@@ -82,16 +82,33 @@ function monthNameFromKey(monthKey) {
   return d.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
 }
 
+function normalizeProfileImage(value) {
+  if (!value || typeof value !== "string") return "";
+  if (/^https?:\/\//i.test(value) || value.startsWith("data:")) return value;
+  const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")).replace(/\/+$/, "");
+  if (!apiBase) return value;
+  return `${apiBase}${value.startsWith("/") ? "" : "/"}${value}`;
+}
+
+function normalizeProfile(profile) {
+  if (!profile) return profile;
+  return {
+    ...profile,
+    profileImage: normalizeProfileImage(profile.profileImage),
+    coverImage: normalizeProfileImage(profile.coverImage),
+  };
+}
+
 // Admin accounts do not have a member/manager dashboard endpoint. Build the
 // shared dashboard shell from the authenticated session already verified by
 // AdminDashboard.
 function buildAdminDashboard(account) {
   const user = account?.user || {};
   return {
-    profile: {
+    profile: normalizeProfile({
       ...user,
       role: account?.role,
-    },
+    }),
     currentMonth: {},
     history: [],
     meta: { currentMonth: null },
@@ -209,7 +226,10 @@ function Dashboard({
       }
 
       const data = await apiRequest(`${apiBase}/dashboard`);
-      setDashboard(data.dashboard);
+      const nextDashboard = data.dashboard
+        ? { ...data.dashboard, profile: normalizeProfile(data.dashboard.profile) }
+        : data.dashboard;
+      setDashboard(nextDashboard);
       loadedSessionKeyRef.current = sessionKey;
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
@@ -507,6 +527,9 @@ function Dashboard({
             >
               <SettingsPage
                 onBack={() => navigateTo(`${basePath}/admin`)}
+                profile={profile}
+                isDemoPreview={isDemoPreview}
+                onProfileUpdated={(patch) => setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev)}
               />
             </motion.div>
           ) : (
@@ -519,9 +542,19 @@ function Dashboard({
             />
           )
         ) : activeTab === "profile" ? (
-          <Profile key="profile" profile={profile} />
+          <Profile
+            key="profile"
+            profile={profile}
+            isDemoPreview={isDemoPreview}
+            onProfileUpdated={(patch) => setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev)}
+          />
         ) : activeTab === "settings" ? (
-          <SettingsPage key="settings" />
+          <SettingsPage
+            key="settings"
+            profile={profile}
+            isDemoPreview={isDemoPreview}
+            onProfileUpdated={(patch) => setDashboard((prev) => prev ? ({ ...prev, profile: { ...prev.profile, ...patch } }) : prev)}
+          />
         ) : (
         <UnderDevelopment
           key={activeTab}

@@ -28,3 +28,7 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local uploads (profile image fallback)
+backend/uploads/
+uploads/
