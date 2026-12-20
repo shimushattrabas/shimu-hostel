@@ -58,7 +58,7 @@
   max-width: 1200px;
   margin-inline: auto;
   box-sizing: border-box;
-  background-color: white;
+  background-color: var(--dash-surface, #fff);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -153,7 +153,7 @@
   flex-wrap: wrap;
   gap: 18px;
   margin-top: 14px;
-  color: #718277;
+  color: var(--dash-text-soft, #718277);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -231,7 +231,7 @@
 
 .profileActionButton:hover {
   border-color: var(--dash-border-strong, #b5d9bf);
-  background: #fff;
+  background: var(--dash-surface, #fff);
 }
 
 /* Compact profile information */

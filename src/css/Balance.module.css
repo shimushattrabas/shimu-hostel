@@ -137,7 +137,7 @@
   overflow: hidden;
   border: 1px solid var(--dash-border, #e6eee8);
   border-radius: 16px;
-  background: white;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 5px 18px var(--dash-shadow, #25452e06);
 }
 
@@ -182,7 +182,7 @@
 
 .depositInfo span {
   margin-top: 5px;
-  color: #9aa79d;
+  color: var(--dash-text-muted, #9aa79d);
   font-size: 10px;
 }
 
@@ -242,7 +242,7 @@
 
 .detailRow span,
 .breakdownRow span {
-  color: #748579;
+  color: var(--dash-text-soft, #748579);
 }
 
 .detailRow strong,
@@ -268,7 +268,7 @@
   overflow: hidden;
   border: 1px solid var(--dash-border, #e5ede7);
   border-radius: 18px;
-  background: white;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 6px 20px var(--dash-shadow, #25452e08);
 }
 
@@ -307,13 +307,13 @@
 }
 
 .currentBadge {
-  color: #a56b1d;
-  background: #fff3df;
+  color: var(--dash-status-warning-text, #a56b1d);
+  background: var(--dash-status-warning-bg, #fff3df);
 }
 
 .previousBadge {
   color: var(--dash-text-soft, #64806b);
-  background: var(--dash-border, #edf3ee);
+  background: var(--dash-surface-soft, #edf3ee);
 }
 
 .balanceCardBottom {
@@ -444,7 +444,7 @@
 
 .prepaidInfo p {
   margin-top: 7px;
-  color: #8c9b90;
+  color: var(--dash-text-muted, #8c9b90);
   font-size: 10px;
   line-height: 1.6;
 }
@@ -461,7 +461,7 @@
 }
 
 .totalDue span {
-  color: #718277;
+  color: var(--dash-text-soft, #718277);
 }
 
 .totalDue strong {
@@ -476,7 +476,7 @@
   padding: 22px;
   border: 1px solid var(--dash-border, #e6eee8);
   border-radius: 20px;
-  background: white;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 7px 24px var(--dash-shadow, #25452e08);
 }
 
@@ -513,7 +513,7 @@
 }
 
 .barAmount {
-  color: #8d9b90;
+  color: var(--dash-text-muted, #8d9b90);
   font-size: 9px;
 }
 
@@ -544,7 +544,7 @@
 }
 
 .monthLabel {
-  color: #9ba89e;
+  color: var(--dash-text-muted, #9ba89e);
 }
 
 .currentMonth {
@@ -556,7 +556,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 14px;
-  color: #9aa79d;
+  color: var(--dash-text-muted, #9aa79d);
   font-size: 10px;
 }
 
@@ -567,7 +567,7 @@
   overflow: hidden;
   border: 1px solid var(--dash-border, #e1ebe3);
   border-radius: 16px;
-  background: white;
+  background: var(--dash-surface, #fff);
 }
 
 .pastButton {

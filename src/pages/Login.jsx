@@ -12,9 +12,11 @@ import {
 
 import "../css/Login.css";
 import { apiRequest, setToken, clearToken } from "../api/client";
+import { useTheme } from "../theme/ThemeProvider";
 
 function Login() {
   const navigate = useNavigate();
+  const { setAuthenticatedThemePreference } = useTheme();
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,6 +33,7 @@ function Login() {
         token: null,
       });
       setToken(data.token);
+      setAuthenticatedThemePreference(data.account?.themePreference || "system");
       // Role comes from the backend login response; member behavior is unchanged.
       const role = data.account?.role;
       navigate(role === "manager" ? "/manager" : role === "admin" ? "/admin" : "/dashboard");
@@ -173,7 +176,7 @@ function Login() {
             </div>
 
             {error && (
-              <p style={{ color: "#b42318", fontSize: 13, marginBottom: 12 }}>
+              <p style={{ color: "var(--dash-status-error-text, #b42318)", fontSize: 13, marginBottom: 12 }}>
                 {error}
               </p>
             )}

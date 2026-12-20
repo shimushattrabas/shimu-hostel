@@ -13,6 +13,7 @@ const toSafeAccount = (account) => {
   return {
     loginId: account.loginId,
     role: account.role,
+    themePreference: account.themePreference || "system",
     managedBlocks: account.managedBlocks,
     hasManagerResponsibilities: Boolean(account.hasManagerResponsibilities || account.managedBlocks?.length),
     managerAssignmentStatus: account.managerAssignmentStatus || null,

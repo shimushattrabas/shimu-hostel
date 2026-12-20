@@ -1,0 +1,517 @@
+:root {
+  color-scheme: light;
+  --app-bg: #f4f7f5;
+  --app-surface: #ffffff;
+  --app-surface-raised: #f8faf9;
+  --app-border: #e2e9e5;
+  --app-text: #24352c;
+  --app-text-soft: #66776c;
+  --app-text-muted: #849188;
+  --dash-surface: #ffffff;
+  --dash-surface-raised: #f8faf9;
+  --dash-surface-soft: #f1f5f2;
+  --dash-surface-sunken: #eaf0ec;
+  --dash-field-bg: #ffffff;
+  --dash-field-text: #24352c;
+  --dash-field-placeholder: #738178;
+  --dash-field-border: #cbd6cf;
+  --dash-status-success-bg: #e7f5ec;
+  --dash-status-success-text: #1f7a45;
+  --dash-status-success-border: #cde7d7;
+  --dash-status-warning-bg: #fff4de;
+  --dash-status-warning-text: #a15c00;
+  --dash-status-warning-border: #f0ddb2;
+  --dash-status-info-bg: #edf5ff;
+  --dash-status-info-text: #245c91;
+  --dash-status-info-border: #cbdcf1;
+  --dash-status-error-bg: #fff4f3;
+  --dash-status-error-text: #9c332b;
+  --dash-status-error-border: #f1d5d1;
+  --dash-block-a-bg: #f1f8f2;
+  --dash-block-a-text: #315846;
+  --dash-block-b-bg: #f1f8f8;
+  --dash-block-b-text: #347176;
+  --dash-cover-start: #2f6f46;
+  --dash-cover-end: #6da887;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--app-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #151d19;
+  --app-surface: #202a25;
+  --app-surface-raised: #27332d;
+  --app-surface-soft: #2d3932;
+  --app-border: #39483f;
+  --app-text: #e7eee9;
+  --app-text-soft: #bdc9c1;
+  --app-text-muted: #9baa9f;
+  --dash-bg: #151d19;
+  --dash-surface: #202a25;
+  --dash-surface-raised: #27332d;
+  --dash-surface-soft: #2d3932;
+  --dash-surface-sunken: #1b241f;
+  --dash-field-bg: #ffffff;
+  --dash-field-text: #24352c;
+  --dash-field-placeholder: #68766d;
+  --dash-field-border: #c0cbc4;
+  --dash-status-success-bg: #21382a;
+  --dash-status-success-text: #a8dfb5;
+  --dash-status-success-border: #365b42;
+  --dash-status-warning-bg: #3a3020;
+  --dash-status-warning-text: #f0c77e;
+  --dash-status-warning-border: #66502c;
+  --dash-status-info-bg: #202f40;
+  --dash-status-info-text: #a8c9f0;
+  --dash-status-info-border: #3a5877;
+  --dash-status-error-bg: #3a2523;
+  --dash-status-error-text: #ffb4a9;
+  --dash-status-error-border: #70413b;
+  --dash-block-a-bg: #22372c;
+  --dash-block-a-text: #b4d8c0;
+  --dash-block-b-bg: #203438;
+  --dash-block-b-text: #afd7dc;
+  --dash-tint: #27362e;
+  --dash-border: #39483f;
+  --dash-border-strong: #52685a;
+  --dash-text: #e7eee9;
+  --dash-text-soft: #bdc9c1;
+  --dash-text-muted: #9baa9f;
+  --dash-shadow: #00000030;
+  --dash-shadow-strong: #00000050;
+  --dash-overlay: #080d0aab;
+  --dash-primary: #56b875;
+  --dash-primary-strong: #8bd19f;
+  --dash-primary-mid: #69c686;
+  --dash-cover-start: #285d3b;
+  --dash-cover-end: #3c8758;
+  --dash-nav-bg: #202a25ed;
+  --dash-focus: #ffffff24;
+}
+
+:root[data-theme="dark"] .manager-dashboard {
+  --dash-bg: #151d19;
+  --dash-surface: #282722;
+  --dash-surface-raised: #302d27;
+  --dash-surface-soft: #37332c;
+  --dash-tint: #332a24;
+  --dash-border: #4a3b32;
+  --dash-border-strong: #74533e;
+  --dash-text: #f0e9e3;
+  --dash-text-soft: #d3c4b8;
+  --dash-text-muted: #ad9c90;
+  --dash-shadow: #00000035;
+  --dash-shadow-strong: #00000055;
+  --dash-overlay: #160c08aa;
+  --dash-primary: #f2763a;
+  --dash-primary-strong: #ffad7a;
+  --dash-primary-mid: #e8875c;
+  --dash-cover-start: #57311f;
+  --dash-cover-end: #a9552e;
+  --dash-nav-bg: #28221eed;
+  --dash-focus: #f2763a35;
+}
+
+:root[data-theme="dark"] .admin-dashboard {
+  --dash-bg: #141a23;
+  --dash-surface: #202936;
+  --dash-surface-raised: #283445;
+  --dash-surface-soft: #303e51;
+  --dash-tint: #252f3c;
+  --dash-border: #394656;
+  --dash-border-strong: #526a84;
+  --dash-text: #e8edf4;
+  --dash-text-soft: #bec9d7;
+  --dash-text-muted: #9aaabd;
+  --dash-shadow: #00000038;
+  --dash-shadow-strong: #00000058;
+  --dash-overlay: #070d18aa;
+  --dash-primary: #6fa8f8;
+  --dash-primary-strong: #a8c9f0;
+  --dash-primary-mid: #81b3ff;
+  --dash-cover-start: #1e3c62;
+  --dash-cover-end: #3876b8;
+  --dash-nav-bg: #202936ed;
+  --dash-focus: #4b84d035;
+}
+
+:root[data-theme="dark"] .dashboard-layout {
+  background: var(--dash-bg, var(--app-bg));
+  color: var(--dash-text, var(--app-text));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="goBackButton"],
+  [class*="primaryButton"],
+  [class*="PrimaryButton"],
+  [class*="primary-button"],
+  [class*="admin-primary-button"],
+  [class*="changeButton"],
+  [class*="saveEditButton"],
+  [class*="calendarDaySelected"],
+  [class*="selectedDay"]
+) {
+  color: var(--dash-bg, var(--app-bg));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  .mobile-bottom-nav,
+  .desktop-sidebar,
+  [class*="profileSection"],
+  [class*="profileHeroCard"],
+  [class*="accountCard"],
+  [class*="settingList"],
+  [class*="developmentContent"],
+  [class*="infoList"],
+  [class*="infoRow"],
+  [class*="menuCard"],
+  [class*="sectionCard"],
+  [class*="managerCard"],
+  [class*="balanceCard"],
+  [class*="expenseSection"],
+  [class*="pastSection"],
+  [class*="calendarCard"],
+  [class*="marketCard"],
+  [class*="costCard"],
+  [class*="actionCard"],
+  [class*="mealActionCard"],
+  [class*="todaySlotCard"],
+  [class*="historyDayCard"],
+  [class*="dialog"],
+  [class*="Dialog"],
+  [class*="candidateList"],
+  [class*="candidate"],
+  [class*="notice"],
+  [class*="vm-directory"],
+  [class*="vm-state"],
+  [class*="vm-edit-inline"],
+  [class*="profileDetailsWrap"],
+  [class*="infoSection"],
+  [class*="formCard"],
+  [class*="securityForm"],
+  [class*="cropFrame"],
+  [class*="chartSection"],
+  [class*="pastMonthsSection"],
+  [class*="recordCard"],
+  [class*="dailyRecordCard"],
+  [class*="dailyMemberCard"],
+  [class*="mealSlotEditor"],
+  [class*="guestEditor"],
+  [class*="memberEditor"],
+  [class*="memberGrid"],
+  [class*="profileHeroCard"],
+  [class*="stateCard"],
+  [class*="dayCard"],
+  [class*="Card"],
+  [class*="card"],
+  [class*="Panel"],
+  [class*="panel"],
+  [class*="stateCard"],
+  [class*="recordsBox"],
+  [class*="recordsTable"],
+  [class*="memberCard"],
+  [class*="memberGrid"],
+  [class*="summaryCard"],
+  [class*="statItem"],
+  [class*="statCard"],
+  [class*="totalCard"],
+  [class*="emptyState"],
+  [class*="EmptyState"],
+  [class*="loadingState"],
+  [class*="LoadingState"],
+  [class*="tableCard"],
+  [class*="tableWrap"],
+  [class*="tableWrapper"],
+  [class*="memberIdentity"],
+  [class*="memberTotalCell"],
+  [class*="memberHeader"],
+  [class*="memberRow"],
+  [class*="MemberRow"],
+  [class*="statBox"],
+  [class*="statTile"],
+  [class*="summaryItem"],
+  [class*="table"],
+  [class*="Table"],
+  [class*="secondaryButton"],
+  [class*="SecondaryButton"],
+  [class*="chartCard"],
+  [class*="pastMonths"],
+  [class*="popover"],
+  [class*="Popover"],
+  [class*="modalCard"],
+  [class*="ModalCard"],
+  [class*="menu"],
+  [class*="Menu"]
+) {
+  background-color: var(--dash-surface, var(--app-surface));
+  border-color: var(--dash-border, var(--app-border));
+  color: var(--dash-text, var(--app-text));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="statItem"],
+  [class*="statBox"],
+  [class*="statTile"],
+  [class*="summaryMetric"],
+  [class*="summaryTile"],
+  [class*="memberTotalCell"],
+  [class*="mealTotalBox"],
+  [class*="riceTotalBox"],
+  [class*="guestTotalBox"],
+  [class*="todaySlotCard"],
+  [class*="infoRow"],
+  [class*="candidate"],
+  [class*="monthPicker"],
+  [class*="navigationHint"],
+  [class*="typeChip"],
+  [class*="calendarDay"],
+  [class*="recordCell"],
+  [class*="vm-row"]
+) {
+  background-color: var(--dash-surface-raised, var(--app-surface-raised));
+  border-color: var(--dash-border, var(--app-border));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="recordCard"],
+  [class*="riceCard"],
+  [class*="mealCard"],
+  [class*="depositCard"]
+) {
+  background: var(--dash-surface-raised, var(--app-surface-raised));
+  background-image: none;
+  border-color: var(--dash-border, var(--app-border));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is([class*="mealIcon"]) {
+  background-color: var(--dash-status-success-bg);
+  color: var(--dash-status-success-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is([class*="riceIcon"]) {
+  background-color: var(--dash-status-info-bg);
+  color: var(--dash-status-info-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is([class*="depositIcon"]) {
+  background-color: var(--dash-status-warning-bg);
+  color: var(--dash-status-warning-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea
+) {
+  color-scheme: light;
+  color: var(--dash-field-text);
+  background-color: var(--dash-field-bg);
+  border-color: var(--dash-field-border);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(input, select, textarea)::placeholder {
+  color: var(--dash-field-placeholder);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(input, select, textarea):disabled {
+  background-color: #f0f2f0;
+  color: #647168;
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="statusVerified"],
+  [class*="status_verified"],
+  [class*="statusPartial"],
+  [class*="status_partial"],
+  [class*="verifiedCell"],
+  [class*="zeroMealCell"],
+  [class*="status_active"],
+  [class*="saveSuccess"],
+  [class*="formSuccess"],
+  [class*="inlineSuccess"],
+  [class*="infoNotice"],
+  [class*="notice"]
+) {
+  background-color: var(--dash-status-success-bg);
+  border-color: var(--dash-status-success-border);
+  color: var(--dash-status-success-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="statusPartial"],
+  [class*="status_partial"],
+  [class*="missingCell"],
+  [class*="status_scheduled"],
+  [class*="status_awaiting_settlement"]
+) {
+  background-color: var(--dash-status-warning-bg);
+  border-color: var(--dash-status-warning-border);
+  color: var(--dash-status-warning-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is([class*="candidateSelected"]) {
+  border-color: var(--dash-primary, var(--dash-border-strong));
+  background-color: var(--dash-tint);
+  color: var(--dash-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="statusNotRecorded"],
+  [class*="statusUnknown"],
+  [class*="futureCell"],
+  [class*="status_inactive"]
+) {
+  background-color: var(--dash-surface-soft, var(--app-surface-soft));
+  border-color: var(--dash-border, var(--app-border));
+  color: var(--dash-text-soft, var(--app-text-soft));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="formError"],
+  [class*="inlineError"],
+  [class*="stateCardError"],
+  [class*="adminFormApiError"],
+  [class*="admin-form-api-error"],
+  [class*="formError"],
+  [class*="errorBanner"]
+) {
+  background-color: var(--dash-status-error-bg);
+  border-color: var(--dash-status-error-border);
+  color: var(--dash-status-error-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="blockAIdentity"],
+  [class*="blockATag"],
+  [class*="blockASwatch"],
+  [class*="blockA"],
+  [class*="block-a"]
+) {
+  background-color: var(--dash-block-a-bg);
+  border-color: var(--dash-status-success-border);
+  color: var(--dash-block-a-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="blockBIdentity"],
+  [class*="blockBTag"],
+  [class*="blockBSwatch"],
+  [class*="blockB"],
+  [class*="block-b"]
+) {
+  background-color: var(--dash-block-b-bg);
+  border-color: var(--dash-status-info-border);
+  color: var(--dash-block-b-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="riceCard"],
+  [class*="riceIcon"],
+  [class*="riceTotalBox"]
+) {
+  color: var(--dash-status-info-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="depositLabel"],
+  [class*="depositValue"],
+  [class*="depositIcon"],
+  [class*="depositDecoration"],
+  [class*="statusPartial"],
+  [class*="status_partial"]
+) {
+  color: var(--dash-status-warning-text);
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="vm-row"],
+  [class*="admin-form-group"],
+  [class*="admin-block-card"]
+) {
+  background-color: var(--dash-surface-raised, var(--app-surface-raised));
+  border-color: var(--dash-border, var(--app-border));
+}
+
+:root[data-theme="dark"] .dashboard-layout :is(
+  [class*="settingGroup"] h3,
+  [class*="settingText"] small,
+  [class*="accountInfo"] span,
+  [class*="profileHeroMeta"],
+  [class*="infoLabel"],
+  [class*="infoEmpty"],
+  [class*="helperText"],
+  [class*="fieldHint"],
+  [class*="sectionHeading"] p,
+  [class*="remainingHeading"] p,
+  [class*="dayCardStats"] span,
+  [class*="depositInfo"] span,
+  [class*="stateDescription"]
+) {
+  color: var(--dash-text-muted, var(--app-text-muted));
+}
+
+:root[data-theme="dark"] .dashboard-layout .mobile-bottom-nav {
+  background: var(--dash-nav-bg, var(--app-surface));
+}
+
+:root[data-theme="dark"] .login-page,
+:root[data-theme="dark"] .welcome-page {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .login-container,
+:root[data-theme="dark"] .login-form-area,
+:root[data-theme="dark"] .welcome-page .floating-card {
+  background-color: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] :is(.admin-access-card, .manager-access-card) {
+  background: var(--dash-surface);
+  border-color: var(--dash-border);
+  color: var(--dash-text);
+}
+
+:root[data-theme="dark"] .login-page :is(.back-button, .input-wrapper) {
+  background-color: #ffffff;
+  border-color: #cbd6cf;
+  color: #24352c;
+}
+
+:root[data-theme="dark"] .login-page .input-wrapper input {
+  color: #24352c;
+}
+
+:root[data-theme="dark"] .login-page .input-wrapper input::placeholder {
+  color: #68766d;
+}
+
+:root[data-theme="dark"] .login-page :is(.login-heading h2, .form-group label) {
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .login-page :is(.login-heading p, .login-security, .login-bottom) {
+  color: var(--app-text-soft);
+}
+
+:root[data-theme="dark"] .login-page :is(.form-eyebrow, .login-security svg) {
+  color: var(--dash-primary-strong);
+}
+
+:root[data-theme="dark"] .welcome-page :is(.hero-description, .hero-features div, .header-caption, .floating-card small) {
+  color: var(--app-text-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

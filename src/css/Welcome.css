@@ -218,7 +218,7 @@
   gap: 13px;
   padding: 17px 22px;
   border-radius: 18px;
-  background: white;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 15px 40px #302b4a20;
   animation: float 4s ease-in-out infinite;
 }

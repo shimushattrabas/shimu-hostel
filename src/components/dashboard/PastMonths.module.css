@@ -2,7 +2,7 @@
 .pastMonthsSection {
   margin: 20px 6% 30px;
   padding: 22px;
-  background: #ffffff;
+  background: var(--dash-surface, #fff);
   border: 1px solid var(--dash-border, #e8efe9);
   border-radius: 20px;
   box-shadow: 0 8px 25px var(--dash-shadow, #25452e08);

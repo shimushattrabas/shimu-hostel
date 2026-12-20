@@ -14,8 +14,14 @@ const requireApiBase = () => {
 };
 
 export const getToken = () => localStorage.getItem("shimu_token");
-export const setToken = (token) => localStorage.setItem("shimu_token", token);
-export const clearToken = () => localStorage.removeItem("shimu_token");
+export const setToken = (token) => {
+  localStorage.setItem("shimu_token", token);
+  window.dispatchEvent(new Event("shimu:auth-change"));
+};
+export const clearToken = () => {
+  localStorage.removeItem("shimu_token");
+  window.dispatchEvent(new Event("shimu:auth-change"));
+};
 
 export async function apiRequest(path, { method = "GET", body, token = getToken(), headers = {} } = {}) {
   const res = await fetch(`${requireApiBase()}${path}`, {

@@ -399,7 +399,7 @@ function Dashboard({
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.35 }}
           >
-            <div style={{ padding: 24, margin: "20px 6%", background: "#fff", borderRadius: 16, border: "1px solid var(--dash-border, #e8efe9)" }}>
+            <div style={{ padding: 24, margin: "20px 6%", background: "var(--dash-surface, #fff)", borderRadius: 16, border: "1px solid var(--dash-border, #e8efe9)" }}>
               <p style={{ color: "var(--dash-text-muted, #5f7267)" }}>Loading dashboard...</p>
             </div>
           </motion.section>
@@ -412,9 +412,9 @@ function Dashboard({
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.35 }}
           >
-            <div style={{ padding: 24, margin: "20px 6%", background: "#fff", borderRadius: 16, border: "1px solid #f0d6d6" }}>
-              <h3 style={{ marginBottom: 8, color: "#8a2a2a" }}>Sign in required</h3>
-              <p style={{ color: "#6b5b5b", marginBottom: 12 }}>
+            <div style={{ padding: 24, margin: "20px 6%", background: "var(--dash-surface, #fff)", borderRadius: 16, border: "1px solid var(--dash-status-error-border, #f0d6d6)" }}>
+              <h3 style={{ marginBottom: 8, color: "var(--dash-status-error-text, #8a2a2a)" }}>Sign in required</h3>
+              <p style={{ color: "var(--dash-text-soft, #6b5b5b)", marginBottom: 12 }}>
                 {isDemoPreview
                   ? "Demo preview is unavailable. Run the demo seed script and use the dev preview."
                   : `Please log in to view your ${isAdmin ? "admin" : isManager ? "manager" : "member"} dashboard.`}
@@ -433,9 +433,9 @@ function Dashboard({
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.35 }}
           >
-            <div style={{ padding: 24, margin: "20px 6%", background: "#fff", borderRadius: 16, border: "1px solid #f0d6d6" }}>
-              <h3 style={{ marginBottom: 8, color: "#8a2a2a" }}>Could not load dashboard</h3>
-              <p style={{ color: "#6b5b5b", marginBottom: 12 }}>{error}</p>
+            <div style={{ padding: 24, margin: "20px 6%", background: "var(--dash-surface, #fff)", borderRadius: 16, border: "1px solid var(--dash-status-error-border, #f0d6d6)" }}>
+              <h3 style={{ marginBottom: 8, color: "var(--dash-status-error-text, #8a2a2a)" }}>Could not load dashboard</h3>
+              <p style={{ color: "var(--dash-text-soft, #6b5b5b)", marginBottom: 12 }}>{error}</p>
               <button onClick={() => loadDashboard({ force: true })} style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "var(--dash-primary, #217c45)", color: "#fff", cursor: "pointer" }}>
                 Retry
               </button>
@@ -450,9 +450,9 @@ function Dashboard({
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.35 }}
           >
-            <div style={{ padding: 24, margin: "20px 6%", background: "#fff", borderRadius: 16, border: "1px solid #f0d6d6" }}>
-              <h3 style={{ marginBottom: 8, color: "#8a2a2a" }}>Sign in required</h3>
-              <p style={{ color: "#6b5b5b", marginBottom: 12 }}>
+            <div style={{ padding: 24, margin: "20px 6%", background: "var(--dash-surface, #fff)", borderRadius: 16, border: "1px solid var(--dash-status-error-border, #f0d6d6)" }}>
+              <h3 style={{ marginBottom: 8, color: "var(--dash-status-error-text, #8a2a2a)" }}>Sign in required</h3>
+              <p style={{ color: "var(--dash-text-soft, #6b5b5b)", marginBottom: 12 }}>
                 Please log in to view your {isAdmin ? "admin" : isManager ? "manager" : "member"} dashboard.
               </p>
               <button onClick={() => navigateTo("/login")} style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "var(--dash-primary, #217c45)", color: "#fff", cursor: "pointer" }}>
@@ -471,7 +471,7 @@ function Dashboard({
             transition={{ duration: 0.35 }}
           >
             {isDemoPreview && (
-              <div style={{ margin: "16px 6% 0", padding: "10px 14px", borderRadius: 12, background: "#fff8e6", border: "1px solid #ecdca8", color: "#7a5a00", fontSize: 12 }}>
+              <div style={{ margin: "16px 6% 0", padding: "10px 14px", borderRadius: 12, background: "var(--dash-status-warning-bg, #fff8e6)", border: "1px solid var(--dash-status-warning-border, #ecdca8)", color: "var(--dash-status-warning-text, #7a5a00)", fontSize: 12 }}>
                 Demo preview mode (development only). Showing isolated demo data.
               </div>
             )}

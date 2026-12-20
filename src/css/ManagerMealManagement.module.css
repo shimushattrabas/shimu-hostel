@@ -17,7 +17,7 @@
   padding: 7px 11px;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 10px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   color: var(--dash-primary-strong, #286e40);
   font: inherit;
   font-size: 11px;
@@ -89,7 +89,7 @@
   padding: 13px 15px;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 15px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 6px 19px var(--dash-shadow, #25452e08);
   color: inherit;
   text-align: left;
@@ -106,7 +106,7 @@
 .managerDashboardCard {
   min-height: 108px;
   border-color: var(--dash-border-strong, #b8d7c0);
-  background: linear-gradient(110deg, #ffffff 35%, var(--dash-tint, #e8f4eb));
+  background: linear-gradient(110deg, var(--dash-surface, #fff) 35%, var(--dash-tint, #e8f4eb));
 }
 
 .managerDashboardCard:active {
@@ -148,7 +148,7 @@
   padding: 17px;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 17px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 8px 24px var(--dash-shadow, #25452e0a);
 }
 
@@ -176,7 +176,7 @@
   padding: 5px 9px;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 10px;
-  background: #f9fcfa;
+  background: var(--dash-surface-raised, #f9fcfa);
   color: var(--dash-primary, #32834e);
 }
 
@@ -221,9 +221,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid #e0ebe4;
+  border: 1px solid var(--dash-border, #e0ebe4);
   border-radius: 12px;
-  background: #f7faf8;
+  background: var(--dash-surface-raised, #f7faf8);
 }
 
 .summaryMetric span {
@@ -264,17 +264,17 @@
   padding: 11px;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 13px;
-  background: #fcfefd;
+  background: var(--dash-surface-raised, #fcfefd);
 }
 
 .blockSummary:first-child {
-  border-color: #d3e8da;
-  background: #f2f8f3;
+  border-color: var(--dash-status-success-border, #d3e8da);
+  background: var(--dash-block-a-bg, #f2f8f3);
 }
 
 .blockSummary:last-child {
-  border-color: #d4e6e8;
-  background: #f2f8f8;
+  border-color: var(--dash-status-info-border, #d4e6e8);
+  background: var(--dash-block-b-bg, #f2f8f8);
 }
 
 .blockSummary h3 {
@@ -289,7 +289,7 @@
   padding: 6px 8px;
   border: 0;
   border-radius: 7px;
-  background: #ffffffc9;
+  background: var(--dash-surface, #fff);
 }
 
 .blockSummary .summaryMetric + .summaryMetric {
@@ -308,7 +308,7 @@
 
 .inlineError {
   margin: 10px 0 0;
-  color: #a33a2b;
+  color: var(--dash-status-error-text, #a33a2b);
   font-size: 11px;
 }
 
@@ -321,7 +321,7 @@
 .recordsHeading {
   padding: 15px 17px;
   border-bottom: 1px solid var(--dash-border, #dceee1);
-  background: linear-gradient(110deg, #f8fbf9, #ffffff);
+  background: linear-gradient(110deg, var(--dash-surface-raised, #f8fbf9), var(--dash-surface, #fff));
 }
 
 .recordsHeading h2 {
@@ -356,18 +356,18 @@
 }
 
 .blockASwatch {
-  border-color: #d4e8d8;
-  background: #edf7ef;
+  border-color: var(--dash-status-success-border, #d4e8d8);
+  background: var(--dash-block-a-bg, #edf7ef);
 }
 
 .blockBSwatch {
-  border-color: #d2e6e7;
-  background: #edf6f6;
+  border-color: var(--dash-status-info-border, #d2e6e7);
+  background: var(--dash-block-b-bg, #edf6f6);
 }
 
 .verifiedSwatch {
-  border-color: #cde5d8;
-  background: #e8f5ed;
+  border-color: var(--dash-status-success-border, #cde5d8);
+  background: var(--dash-status-success-bg, #e8f5ed);
 }
 
 .missingDot {
@@ -376,8 +376,8 @@
   flex: 0 0 7px;
   display: inline-block;
   border-radius: 50%;
-  background: #d39a3c;
-  box-shadow: 0 0 0 2px #d39a3c29;
+  background: var(--dash-status-warning-text, #d39a3c);
+  box-shadow: 0 0 0 2px var(--dash-status-warning-border, #d39a3c29);
 }
 
 .tableScroller {
@@ -386,7 +386,7 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scrollbar-color: #b4cbb9 #f4f8f5;
+  scrollbar-color: var(--dash-primary-mid, #b4cbb9) var(--dash-surface-raised, #f4f8f5);
   scrollbar-width: thin;
 }
 
@@ -408,14 +408,14 @@
 .recordsTable td {
   height: 36px;
   padding: 5px 4px;
-  border-right: 1px solid #e7eee9;
-  border-bottom: 1px solid #e7eee9;
+  border-right: 1px solid var(--dash-border, #e7eee9);
+  border-bottom: 1px solid var(--dash-border, #e7eee9);
   text-align: center;
 }
 
 .recordsTable thead th {
-  background: #f2f7f4;
-  color: #435b4c;
+  background: var(--dash-surface-raised, #f2f7f4);
+  color: var(--dash-text-soft, #435b4c);
   font-size: 9px;
   font-weight: 800;
 }
@@ -439,7 +439,7 @@
 
 .recordsTable thead .stickyMember {
   z-index: 4;
-  background: #eaf3ed;
+  background: var(--dash-tint, #eaf3ed);
 }
 
 .dayHeader {
@@ -460,14 +460,14 @@
 
 .dayHeader > small {
   margin-top: 2px;
-  color: #829287;
+  color: var(--dash-text-muted, #829287);
   font-size: 9px;
   font-weight: 600;
 }
 
 .futureHeader,
 .futureHeader small {
-  color: #9aa79d !important;
+  color: var(--dash-text-muted, #9aa79d) !important;
 }
 
 .subHeader {
@@ -476,16 +476,16 @@
   font-size: 9px !important;
 }
 
-.totalGroupHeader {
+.recordsTable thead th.totalGroupHeader {
   min-width: 144px;
-  background: #e8f3eb !important;
-  color: #28683a !important;
+  background: var(--dash-status-success-bg, #e8f3eb);
+  color: var(--dash-status-success-text, #28683a);
 }
 
-.totalSubHeader {
+.recordsTable thead th.totalSubHeader {
   width: 72px;
   min-width: 72px;
-  background: #f0f7f2 !important;
+  background: var(--dash-block-a-bg, #f0f7f2);
   font-size: 9px !important;
 }
 
@@ -494,16 +494,16 @@
   min-width: 205px;
   max-width: 205px;
   padding: 5px 8px !important;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   text-align: left !important;
 }
 
 .blockAIdentity {
-  background: #f1f8f2;
+  background: var(--dash-block-a-bg, #f1f8f2);
 }
 
 .blockBIdentity {
-  background: #f1f8f8;
+  background: var(--dash-block-b-bg, #f1f8f8);
 }
 
 .recordsTable tbody .stickyMember {
@@ -529,7 +529,7 @@
 .avatarFallback {
   display: grid;
   place-items: center;
-  background: #e6f1e9;
+  background: var(--dash-tint, #e6f1e9);
   color: var(--dash-primary-strong, #286e40);
   font-size: 11px;
   font-weight: 800;
@@ -545,7 +545,7 @@
 .memberCopy strong {
   max-width: 146px;
   overflow: hidden;
-  color: #304337;
+  color: var(--dash-text, #304337);
   font-size: 10px;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -555,7 +555,7 @@
 .memberCopy small {
   max-width: 146px;
   overflow: hidden;
-  color: #849188;
+  color: var(--dash-text-muted, #849188);
   font-size: 9px;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -573,47 +573,47 @@
 }
 
 .blockATag {
-  background: #e2f1e5;
-  color: #38734c;
+  background: var(--dash-block-a-bg, #e2f1e5);
+  color: var(--dash-block-a-text, #38734c);
 }
 
 .blockBTag {
-  background: #e1eff0;
-  color: #347176;
+  background: var(--dash-block-b-bg, #e1eff0);
+  color: var(--dash-block-b-text, #347176);
 }
 
 .recordCell {
   width: 40px;
   min-width: 40px;
   height: 40px !important;
-  background: #fff;
-  color: #315846;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text-soft, #315846);
   font-size: 10px;
   font-weight: 750;
 }
 
 .recordCell:nth-child(odd) {
-  background: #fafcfb;
+  background: var(--dash-surface-raised, #fafcfb);
 }
 
 .recordCell.verifiedCell {
-  background: #eef7f1;
-  color: #285d41;
+  background: var(--dash-status-success-bg, #eef7f1);
+  color: var(--dash-status-success-text, #285d41);
 }
 
 .recordCell.zeroMealCell {
-  background: #e7f4ef;
-  color: #27634b;
+  background: var(--dash-status-success-bg, #e7f4ef);
+  color: var(--dash-status-success-text, #27634b);
 }
 
 .recordCell.missingCell {
-  background: #fff8eb;
-  color: #805c2d;
+  background: var(--dash-status-warning-bg, #fff8eb);
+  color: var(--dash-status-warning-text, #805c2d);
 }
 
 .recordCell.futureCell {
-  background: #f6f8f7;
-  color: #a0aaa4;
+  background: var(--dash-surface-soft, #f6f8f7);
+  color: var(--dash-text-muted, #a0aaa4);
 }
 
 .zeroIndicator {
@@ -622,8 +622,8 @@
   display: inline-block;
   margin-left: 4px;
   border-radius: 50%;
-  background: #4a9b63;
-  box-shadow: 0 0 0 2px #4a9b631b;
+  background: var(--dash-status-success-text, #4a9b63);
+  box-shadow: 0 0 0 2px var(--dash-status-success-border, #4a9b631b);
   vertical-align: middle;
 }
 
@@ -631,8 +631,8 @@
   width: 72px;
   min-width: 72px;
   padding: 5px 6px !important;
-  background: #f1f8f3;
-  color: #286344;
+  background: var(--dash-block-a-bg, #f1f8f3);
+  color: var(--dash-block-a-text, #286344);
   font-size: 10px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
@@ -640,13 +640,13 @@
 }
 
 .memberTotalCell:nth-child(odd) {
-  background: #edf6ef;
+  background: var(--dash-block-a-bg, #edf6ef);
 }
 
 .guestBreakdown {
   display: block;
   margin-top: 2px;
-  color: #a36a23;
+  color: var(--dash-status-warning-text, #a36a23);
   font-size: 8px;
   font-weight: 700;
   white-space: nowrap;
@@ -667,7 +667,7 @@
 }
 
 .stateCardError {
-  color: #a33a2b;
+  color: var(--dash-status-error-text, #a33a2b);
 }
 
 .stateCardError p {
@@ -677,10 +677,10 @@
 .retryButton {
   min-height: 34px;
   padding: 6px 11px;
-  border: 1px solid #e9c7c2;
+  border: 1px solid var(--dash-status-error-border, #e9c7c2);
   border-radius: 9px;
-  background: #fff;
-  color: #913d34;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-status-error-text, #913d34);
   font: inherit;
   font-size: 10px;
   font-weight: 750;
@@ -690,10 +690,10 @@
 .saveSuccess {
   margin: 0 0 12px;
   padding: 11px 13px;
-  border: 1px solid #cfe5d6;
+  border: 1px solid var(--dash-status-success-border, #cfe5d6);
   border-radius: 11px;
-  background: #edf7f0;
-  color: #286344;
+  background: var(--dash-status-success-bg, #edf7f0);
+  color: var(--dash-status-success-text, #286344);
   font-size: 12px;
   font-weight: 700;
 }
@@ -702,7 +702,7 @@
   overflow: hidden;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 19px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 10px 28px var(--dash-shadow, #25452e0a);
   touch-action: pan-y;
   animation: daily-record-enter 0.2s ease-out both;
@@ -715,7 +715,7 @@
   gap: 18px;
   padding: 19px;
   border-bottom: 1px solid var(--dash-border, #dceee1);
-  background: linear-gradient(115deg, #f1f8f3, #fbfdfb 75%);
+  background: linear-gradient(115deg, var(--dash-surface-raised, #f1f8f3), var(--dash-surface, #fbfdfb) 75%);
 }
 
 .dailyDateTitle h2 {
@@ -750,7 +750,7 @@
   padding: 7px 10px;
   border: 1px solid var(--dash-border, #dceee1);
   border-radius: 10px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   color: var(--dash-primary-strong, #286e40);
   font: inherit;
   font-size: 10px;
@@ -769,7 +769,7 @@
 }
 
 .dayNavigation .calendarButton {
-  color: #2f7660;
+  color: var(--dash-primary, #2f7660);
 }
 
 .datePickerPopover {
@@ -781,7 +781,7 @@
   padding: 13px;
   border: 1px solid #dce9df;
   border-radius: 14px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 14px 34px #1f3a2a1c;
 }
 
@@ -822,7 +822,7 @@
 
 .calendarWeekday {
   min-height: 24px;
-  color: #829287;
+  color: var(--dash-text-muted, #829287);
   font-size: 9px;
   font-weight: 800;
 }
@@ -831,8 +831,8 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: #f7faf8;
-  color: #3b5143;
+  background: var(--dash-surface-raised, #f7faf8);
+  color: var(--dash-text, #3b5143);
   font: inherit;
   font-size: 10px;
   font-weight: 700;
@@ -842,8 +842,8 @@
 }
 
 .calendarDay:hover:not(:disabled) {
-  border-color: #b6d7bf;
-  background: #edf7ef;
+  border-color: var(--dash-primary-mid, #b6d7bf);
+  background: var(--dash-tint, #edf7ef);
 }
 
 .calendarDaySelected {
@@ -858,21 +858,21 @@
 }
 
 .calendarDayToday {
-  box-shadow: inset 0 0 0 1px #56a56c;
+  box-shadow: inset 0 0 0 1px var(--dash-primary-mid, #56a56c);
 }
 
 .calendarDaySelected.calendarDayToday {
-  box-shadow: 0 0 0 2px #56a56c40;
+  box-shadow: 0 0 0 2px var(--dash-primary-mid, #56a56c40);
 }
 
 .calendarDay:disabled {
-  background: #fafbfa;
-  color: #b2bcb5;
+  background: var(--dash-surface-soft, #fafbfa);
+  color: var(--dash-text-muted, #b2bcb5);
   cursor: not-allowed;
 }
 
 .calendarDay:focus-visible {
-  outline: 2px solid #3c8d58;
+  outline: 2px solid var(--dash-primary-mid, #3c8d58);
   outline-offset: 2px;
 }
 
@@ -886,8 +886,8 @@
 .navigationHint {
   margin: 0;
   padding: 9px 16px;
-  border-bottom: 1px solid #e8efe9;
-  background: #f8faf8;
+  border-bottom: 1px solid var(--dash-border, #e8efe9);
+  background: var(--dash-surface-raised, #f8faf8);
   color: var(--dash-text-muted, #7f9187);
   font-size: 10px;
 }
@@ -897,7 +897,7 @@
 }
 
 .dailyBlock + .dailyBlock {
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid var(--dash-border, #edf1ee);
 }
 
 .dailyBlock > header {
@@ -925,8 +925,8 @@
 }
 
 .dailyBlock:nth-of-type(2) > header span {
-  background: #eaf5f3;
-  color: #276c61;
+  background: var(--dash-block-b-bg, #eaf5f3);
+  color: var(--dash-block-b-text, #276c61);
 }
 
 .dailyMemberList {
@@ -936,9 +936,9 @@
 
 .dailyMemberCard {
   overflow: hidden;
-  border: 1px solid #e3ebe5;
+  border: 1px solid var(--dash-border, #e3ebe5);
   border-radius: 13px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
 }
 
 .savedMemberCard {
@@ -1006,39 +1006,39 @@
 }
 
 .mealTotalBox {
-  border-color: #cee8d4 !important;
-  background: #edf8ef;
-  color: #28683a;
+  border-color: var(--dash-status-success-border, #cee8d4);
+  background: var(--dash-status-success-bg, #edf8ef);
+  color: var(--dash-status-success-text, #28683a);
 }
 
 .riceTotalBox {
-  border-color: #d0e3f3 !important;
-  background: #eef6fc;
-  color: #28648f;
+  border-color: var(--dash-status-info-border, #d0e3f3);
+  background: var(--dash-status-info-bg, #eef6fc);
+  color: var(--dash-status-info-text, #28648f);
 }
 
 .guestTotalBox {
-  border-color: #f1dfbf !important;
-  background: #fff6e9;
-  color: #94601e;
+  border-color: var(--dash-status-warning-border, #f1dfbf);
+  background: var(--dash-status-warning-bg, #fff6e9);
+  color: var(--dash-status-warning-text, #94601e);
 }
 
 .emptyMealTotal,
 .emptyRiceTotal,
 .emptyGuestTotal {
-  background: #fff !important;
+  background: var(--dash-surface, #fff);
 }
 
 .emptyMealTotal {
-  border-color: #79b987 !important;
+  border-color: var(--dash-primary-mid, #79b987);
 }
 
 .emptyRiceTotal {
-  border-color: #7eafd5 !important;
+  border-color: var(--dash-status-info-border, #7eafd5);
 }
 
 .emptyGuestTotal {
-  border-color: #d9a24e !important;
+  border-color: var(--dash-status-warning-border, #d9a24e);
 }
 
 .dailyTotals span {
@@ -1057,15 +1057,15 @@
 }
 
 .mealTotalBox strong {
-  color: #28683a;
+  color: var(--dash-status-success-text, #28683a);
 }
 
 .riceTotalBox strong {
-  color: #28648f;
+  color: var(--dash-status-info-text, #28648f);
 }
 
 .guestTotalBox strong {
-  color: #94601e;
+  color: var(--dash-status-warning-text, #94601e);
 }
 
 .memberEditButton {
@@ -1074,9 +1074,9 @@
   align-items: center;
   gap: 5px;
   padding: 7px 10px;
-  border: 1px solid #cfe3d5;
+  border: 1px solid var(--dash-border, #cfe3d5);
   border-radius: 9px;
-  background: #f1f8f3;
+  background: var(--dash-surface-raised, #f1f8f3);
   color: var(--dash-primary-strong, #286e40);
   font: inherit;
   font-size: 10px;
@@ -1086,7 +1086,7 @@
 }
 
 .memberEditButton:hover:not(:disabled) {
-  background: #e5f2e9;
+  background: var(--dash-tint, #e5f2e9);
   box-shadow: 0 3px 8px #183a2510;
 }
 
@@ -1097,8 +1097,8 @@
 
 .memberEditor {
   padding: 13px;
-  border-top: 1px solid #e6eee8;
-  background: #f8fbf9;
+  border-top: 1px solid var(--dash-border, #e6eee8);
+  background: var(--dash-surface-raised, #f8fbf9);
   animation: editor-enter 0.2s ease-out both;
 }
 
@@ -1119,9 +1119,9 @@
   min-width: 0;
   margin: 0;
   padding: 10px;
-  border: 1px solid #dfeae2;
+  border: 1px solid var(--dash-border, #dfeae2);
   border-radius: 11px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
 }
 
 .mealSlotEditor legend {
@@ -1138,9 +1138,9 @@
   gap: 10px;
   margin: 11px 0 0;
   padding: 10px;
-  border: 1px solid #dfeae2;
+  border: 1px solid var(--dash-border, #dfeae2);
   border-radius: 11px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
 }
 
 .guestEditor legend {
@@ -1163,10 +1163,10 @@
   min-width: 0;
   min-height: 34px;
   padding: 6px 8px;
-  border: 1px solid #dce8df;
+  border: 1px solid var(--dash-field-border, #dce8df);
   border-radius: 8px;
-  background: #fbfdfb;
-  color: var(--dash-text, #263b2c);
+  background: var(--dash-field-bg, #fbfdfb);
+  color: var(--dash-field-text, #263b2c);
   font: inherit;
   font-size: 10px;
 }
@@ -1209,18 +1209,18 @@
   min-width: 0;
   min-height: 33px;
   padding: 6px 8px;
-  border: 1px solid #dce8df;
+  border: 1px solid var(--dash-field-border, #dce8df);
   border-radius: 8px;
-  background: #fbfdfb;
-  color: var(--dash-text, #263b2c);
+  background: var(--dash-field-bg, #fbfdfb);
+  color: var(--dash-field-text, #263b2c);
   font: inherit;
   font-size: 10px;
 }
 
 .potQuantityLabel select:disabled,
 .customQuantityLabel input:disabled {
-  background: #f1f4f2;
-  color: #9aa79f;
+  background: var(--dash-surface-soft, #f1f4f2);
+  color: var(--dash-text-muted, #9aa79f);
   cursor: not-allowed;
 }
 
@@ -1237,7 +1237,7 @@
 
 .editorError {
   margin: 10px 0 0;
-  color: #a33a2b;
+  color: var(--dash-status-error-text, #a33a2b);
   font-size: 10px;
 }
 
@@ -1263,8 +1263,8 @@
 }
 
 .cancelEditButton {
-  border: 1px solid #dbe5de;
-  background: #fff;
+  border: 1px solid var(--dash-border, #dbe5de);
+  background: var(--dash-surface, #fff);
   color: var(--dash-text-soft, #506557);
 }
 
@@ -1281,7 +1281,7 @@
 .emptyBlock {
   margin: 0;
   padding: 13px;
-  border: 1px dashed #dfe8e1;
+  border: 1px dashed var(--dash-border, #dfe8e1);
   border-radius: 10px;
   color: var(--dash-text-muted, #7f9187);
   font-size: 10px;

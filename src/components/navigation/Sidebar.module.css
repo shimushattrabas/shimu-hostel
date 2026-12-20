@@ -8,7 +8,7 @@
   padding: 28px 18px;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--dash-surface, #fff);
   border-right: 1px solid var(--dash-border, #edf2ee);
 }
 

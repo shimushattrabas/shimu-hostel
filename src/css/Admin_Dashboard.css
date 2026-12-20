@@ -34,7 +34,7 @@
   padding: 38px 30px;
   border: 1px solid var(--dash-border);
   border-radius: 22px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 20px 60px var(--dash-shadow-strong);
   text-align: center;
 }

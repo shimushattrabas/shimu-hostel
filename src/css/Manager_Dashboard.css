@@ -3,20 +3,20 @@
    member dashboard keeps its original green fallbacks everywhere else. */
 .manager-dashboard {
   --dash-bg: #f5f8f6;
-  --dash-tint: #e7f3ed;
-  --dash-border: #d7e6dd;
-  --dash-border-strong: #a9cbb7;
-  --dash-text: #253b31;
-  --dash-text-soft: #4f685b;
-  --dash-text-muted: #788a80;
-  --dash-primary: #27815e;
-  --dash-primary-strong: #176447;
-  --dash-primary-mid: #5ba787;
-  --dash-shadow: #24533a14;
-  --dash-shadow-strong: #24533a30;
-  --dash-overlay: #18392c75;
+  --dash-tint: #fdece5;
+  --dash-border: #f1d6ca;
+  --dash-border-strong: #e7ad97;
+  --dash-text: #3b241b;
+  --dash-text-soft: #765447;
+  --dash-text-muted: #9a7a70;
+  --dash-primary: #c43e1c;
+  --dash-primary-strong: #98290f;
+  --dash-primary-mid: #dc5126;
+  --dash-shadow: #79331b14;
+  --dash-shadow-strong: #79331b30;
+  --dash-overlay: #3b170f75;
   --dash-nav-bg: #ffffffed;
-  --dash-focus: #27815e2b;
+  --dash-focus: #c43e1c2b;
 }
 
 .manager-access-screen {
@@ -34,7 +34,7 @@
   padding: 38px 30px;
   border: 1px solid var(--dash-border);
   border-radius: 22px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 20px 60px var(--dash-shadow-strong);
   text-align: center;
 }

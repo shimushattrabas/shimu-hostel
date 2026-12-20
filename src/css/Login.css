@@ -90,7 +90,7 @@
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
   border-radius: 28px;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   overflow: hidden;
   position: relative;
   z-index: 2;
@@ -319,7 +319,7 @@
 
 .input-wrapper:focus-within {
   border-color: #31945a;
-  background: #fff;
+  background: var(--dash-surface, #fff);
   box-shadow: 0 0 0 4px #31945a12;
   transform: translateY(-2px);
 }

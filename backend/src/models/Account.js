@@ -36,6 +36,12 @@ const accountSchema = new mongoose.Schema(
       default: "member"
     },
 
+    themePreference: {
+      type: String,
+      enum: ["light", "dark", "system"],
+      default: "system",
+    },
+
     managedBlocks: {
       type: [String],
       enum: ["A", "B"],

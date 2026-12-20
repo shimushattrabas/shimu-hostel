@@ -5,7 +5,9 @@ import {
   Camera,
   Utensils,
   Wheat,
+  Sun,
   Moon,
+  Monitor,
   Bell,
   Languages,
   LockKeyhole,
@@ -33,6 +35,7 @@ import {
 import styles from "../css/Settings.module.css";
 import defaultProfileImage from "../assets/profile.png";
 import { apiRequest, clearToken } from "../api/client";
+import { useTheme } from "../theme/ThemeProvider";
 
 const RENT_PAYMENT_TYPE = { A: "Postpaid", B: "Prepaid" };
 
@@ -60,9 +63,8 @@ const settingGroups = [
       {
         id: "theme",
         title: "Theme",
-        description: "Choose Light or Dark appearance",
+        description: "Choose Light, Dark or System appearance",
         icon: Moon,
-        extra: "Light / Dark",
       },
     ],
   },
@@ -727,6 +729,107 @@ function PasswordSecurityPage({ onBack }) {
   );
 }
 
+function ThemeSettingsPage({ onBack, isDemoPreview }) {
+  const { preference, setThemePreference, persistenceError } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
+  const [saveMessage, setSaveMessage] = useState("");
+  const options = [
+    { id: "light", title: "Light", description: "A bright, clear interface", icon: Sun },
+    { id: "dark", title: "Dark", description: "Comfortable in low light", icon: Moon },
+    { id: "system", title: "System", description: "Follow your device settings", icon: Monitor },
+  ];
+
+  const chooseTheme = async (value) => {
+    setSaveMessage("");
+    try {
+      const result = await setThemePreference(value, { localOnly: isDemoPreview });
+      setSaveMessage(result.persisted
+        ? "Preference saved to your account."
+        : "Preference saved on this device.");
+    } catch (error) {
+      setSaveMessage(error.message || "Unable to save your theme preference.");
+    }
+  };
+
+  return (
+    <motion.div
+      className={`${styles.settingsPage} ${styles.themeSettingsPage}`}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22 }}
+    >
+      <div className={styles.inner}>
+        <button type="button" className={styles.backButton} onClick={onBack}>
+          <ArrowLeft size={18} />
+          Settings
+        </button>
+
+        <div className={styles.securityHeading}>
+          <div className={styles.securityHeadingIcon}><Moon size={22} /></div>
+          <div className={styles.securityHeadingText}>
+            <span className={styles.eyebrow}>APPEARANCE</span>
+            <h2>Choose your theme</h2>
+            <p>Your role colors stay the same in every appearance.</p>
+          </div>
+        </div>
+
+        <div className={styles.themeOptions} role="radiogroup" aria-label="Color theme">
+          {options.map(({ id, title, description, icon: Icon }, index) => {
+            const selected = preference === id;
+            return (
+              <button
+                type="button"
+                key={id}
+                role="radio"
+                aria-checked={selected}
+                tabIndex={selected ? 0 : -1}
+                className={`${styles.themeOption} ${selected ? styles.themeOptionSelected : ""}`}
+                onClick={() => chooseTheme(id)}
+                onKeyDown={(event) => {
+                  const direction = ["ArrowRight", "ArrowDown"].includes(event.key)
+                    ? 1
+                    : ["ArrowLeft", "ArrowUp"].includes(event.key)
+                      ? -1
+                      : 0;
+                  if (!direction) return;
+                  event.preventDefault();
+                  const nextIndex = (index + direction + options.length) % options.length;
+                  const nextOption = event.currentTarget.parentElement?.querySelectorAll('[role="radio"]')[nextIndex];
+                  nextOption?.focus();
+                  chooseTheme(options[nextIndex].id);
+                }}
+              >
+                <span className={styles.themeOptionIcon}><Icon size={20} /></span>
+                <span className={styles.themeOptionText}>
+                  <strong>{title}</strong>
+                  <small>{description}</small>
+                </span>
+                <span className={styles.themeRadio} aria-hidden="true">
+                  {selected && <span />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {saveMessage && (
+          <p
+            className={persistenceError ? styles.themeSaveError : styles.themeSaveStatus}
+            role={persistenceError ? "alert" : "status"}
+          >
+            {saveMessage}
+          </p>
+        )}
+        {!saveMessage && persistenceError && (
+          <p className={styles.themeSaveError} role="alert">{persistenceError}</p>
+        )}
+        {isDemoPreview && <p className={styles.themeHelper}>Demo preview preferences are saved on this device only.</p>}
+      </div>
+    </motion.div>
+  );
+}
+
 function Settings({
   embedded = false,
   onBack = null,
@@ -735,6 +838,7 @@ function Settings({
   isDemoPreview = false,
 }) {
   const navigate = useNavigate();
+  const { preference } = useTheme();
   const [selectedSetting, setSelectedSetting] = useState(null);
   const [profile, setProfile] = useState(profileProp);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -815,6 +919,10 @@ function Settings({
     }
     if (item.id === "password") {
       setSelectedSetting({ ...item, type: "password" });
+      return;
+    }
+    if (item.id === "theme") {
+      setSelectedSetting({ ...item, type: "theme" });
       return;
     }
     setSelectedSetting({ ...item, type: "placeholder" });
@@ -988,7 +1096,11 @@ function Settings({
                           <strong>{item.title}</strong>
                           <small>{item.description}</small>
                         </span>
-                        {item.extra && <span className={styles.settingExtra}>{item.extra}</span>}
+                        {item.id === "theme" && (
+                          <span className={styles.settingExtra}>
+                            {preference.charAt(0).toUpperCase() + preference.slice(1)}
+                          </span>
+                        )}
                         <ChevronRight className={styles.settingChevron} size={18} />
                       </button>
                     );
@@ -1019,6 +1131,8 @@ function Settings({
           />
         ) : selectedSetting.type === "password" ? (
           <PasswordSecurityPage onBack={goBack} />
+        ) : selectedSetting.type === "theme" ? (
+          <ThemeSettingsPage onBack={goBack} isDemoPreview={isDemoPreview} />
         ) : (
           <motion.div
             key="setting-detail"

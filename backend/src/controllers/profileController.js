@@ -86,6 +86,37 @@ export const getMyProfile = async (req, res) => {
   }
 };
 
+export const updateMyThemePreference = async (req, res) => {
+  try {
+    const { themePreference } = req.body || {};
+    if (!["light", "dark", "system"].includes(themePreference)) {
+      return res.status(400).json({
+        success: false,
+        message: "Theme preference must be light, dark, or system.",
+      });
+    }
+
+    const account = await Account.findById(req.account._id);
+    if (!account || !account.isActive) {
+      return res.status(401).json({ success: false, message: "Invalid or inactive account" });
+    }
+
+    account.themePreference = themePreference;
+    await account.save();
+
+    return res.status(200).json({
+      success: true,
+      themePreference: account.themePreference,
+    });
+  } catch (error) {
+    console.error("Update Theme Preference Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to save theme preference.",
+    });
+  }
+};
+
 const normalizeLoginId = (value) =>
   typeof value === "string" ? value.trim().toLowerCase() : "";
 

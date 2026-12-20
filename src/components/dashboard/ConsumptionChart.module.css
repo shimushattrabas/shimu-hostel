@@ -3,7 +3,7 @@
   margin: 20px 6% 25px;
   padding: 25px;
   border: 1px solid var(--dash-border, #e8efe9);
-  background: white;
+  background: var(--dash-surface, #fff);
   border-radius: 20px;
   box-shadow: 0 8px 25px var(--dash-shadow, #25452e08);
 }
