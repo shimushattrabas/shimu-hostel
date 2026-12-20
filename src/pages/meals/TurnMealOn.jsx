@@ -1,9 +1,9 @@
-import MealTogglePage from "./MealTogglePage";
+import UpcomingMealRequests from "./UpcomingMealRequests";
 import { MEAL_PAGES } from "./mealPagesConfig";
 
 function TurnMealOn({ onBack }) {
   return (
-    <MealTogglePage
+    <UpcomingMealRequests
       config={MEAL_PAGES.on}
       mode="on"
       onBack={onBack}

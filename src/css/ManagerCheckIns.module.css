@@ -1,0 +1,738 @@
+.page {
+  width: min(1200px, 94%);
+  margin: 0 auto 38px;
+  padding-top: 24px;
+  color: var(--dash-text, #263b2c);
+}
+
+.header {
+  margin-bottom: 18px;
+}
+
+.backButton,
+.refreshButton,
+.backAction,
+.saveButton,
+.confirmButton {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 10px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-primary-strong, #286e40);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.backButton:hover,
+.refreshButton:hover,
+.backAction:hover {
+  border-color: var(--dash-primary-mid, #a9d5b5);
+  background: var(--dash-tint, #e8f4eb);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dash-primary, #32834e);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.15px;
+}
+
+.headingCopy h1 {
+  margin: 0;
+  color: var(--dash-text, #263b2c);
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+}
+
+.headingCopy p {
+  margin: 5px 0 0;
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.listHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.headingCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.headingActions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.backButton,
+.refreshButton {
+  white-space: nowrap;
+}
+
+.checkInList {
+  display: grid;
+  gap: 10px;
+}
+
+.checkInCard {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 15px;
+  background: var(--dash-surface, #fff);
+  color: inherit;
+  box-shadow: 0 6px 19px var(--dash-shadow, #25452e08);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.checkInCard:hover {
+  border-color: var(--dash-primary-mid, #a9d5b5);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+}
+
+.summaryButton {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.summaryButton:focus-visible {
+  outline: 2px solid var(--dash-primary-mid, #a9d5b5);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.cardMain {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 5px;
+}
+
+.expandIcon {
+  flex: 0 0 auto;
+  color: var(--dash-text-muted, #7f9187);
+  transition: transform 0.18s ease;
+}
+
+.expanded {
+  transform: rotate(180deg);
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitleRow strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cardMain small {
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+}
+
+.cardSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--dash-text-soft, #526057);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.summaryMetric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 8px;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.summaryMetric strong {
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.summaryMetric b {
+  color: var(--dash-text, #263b2c);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.cardArrow {
+  flex: 0 0 auto;
+  color: var(--dash-primary, #32834e);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.cardActions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.editButton,
+.cardConfirmButton,
+.collapseButton {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 9px;
+  background: var(--dash-surface-raised, #f8faf9);
+  color: var(--dash-primary-strong, #286e40);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.editButton:hover:not(:disabled),
+.collapseButton:hover {
+  border-color: var(--dash-primary-mid, #a9d5b5);
+  background: var(--dash-tint, #e8f4eb);
+}
+
+.cardConfirmButton {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-primary, #32834e);
+  color: #fff;
+}
+
+.cardConfirmButton:hover:not(:disabled) {
+  background: var(--dash-primary-strong, #286e40);
+}
+
+.editButton:disabled,
+.cardConfirmButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.detailPanel {
+  overflow: hidden;
+  padding: 14px;
+  border-top: 1px solid var(--dash-border, #dceee1);
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.detailHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.detailHeading > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.detailHeading strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 12px;
+}
+
+.detailHeading span {
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+}
+
+.collapseButton {
+  flex: 0 0 auto;
+  color: var(--dash-text-soft, #526057);
+}
+
+.zeroMembersState {
+  padding: 12px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 10px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pendingBadge,
+.lockedBadge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid var(--dash-status-warning-border, #f0ddb2);
+  border-radius: 20px;
+  background: var(--dash-status-warning-bg, #fff4de);
+  color: var(--dash-status-warning-text, #a15c00);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.lockedBadge {
+  border-color: var(--dash-border, #dceee1);
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary-strong, #286e40);
+}
+
+.totalsCard {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.totalsCard > div {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 12px;
+  background: var(--dash-surface, #fff);
+}
+
+.totalsCard span {
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.totalsCard strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.memberList {
+  display: grid;
+  gap: 10px;
+}
+
+.memberCard {
+  padding: 14px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 15px;
+  background: var(--dash-surface, #fff);
+  box-shadow: 0 6px 19px var(--dash-shadow, #25452e08);
+}
+
+.memberHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--dash-border, #e6eee8);
+}
+
+.memberIdentity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar,
+.avatarFallback {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary-strong, #286e40);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.memberCopy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.memberHeading strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 12px;
+}
+
+.memberCopy span {
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+}
+
+.valuesGrid {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.55fr) minmax(0, 1.45fr);
+  gap: 13px;
+  margin-top: 11px;
+}
+
+.expectedValues,
+.actualValues {
+  min-width: 0;
+}
+
+.valueLabel {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--dash-primary, #32834e);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.expectedValues p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 5px 0;
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+}
+
+.expectedValues p strong {
+  color: var(--dash-text, #263b2c);
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.actualValues {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+
+.mealTypeLabel {
+  color: var(--dash-primary, #32834e);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.checkControl {
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 9px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text, #263b2c);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkControl input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--dash-primary, #32834e);
+}
+
+.checkControl input:disabled {
+  cursor: not-allowed;
+}
+
+.controlField {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(96px, 0.7fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.quantitySelect,
+.customQuantityInput {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 8px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text, #263b2c);
+  font: inherit;
+  font-size: 10px;
+}
+
+.customQuantityInput {
+  grid-column: 2;
+}
+
+.quantitySelect:focus-visible,
+.customQuantityInput:focus-visible {
+  outline: 2px solid var(--dash-primary-mid, #a9d5b5);
+  outline-offset: 1px;
+}
+
+.quantitySelect:disabled,
+.customQuantityInput:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.guestControls {
+  display: grid;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 10px;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.saveButton:disabled,
+.confirmButton:disabled,
+.refreshButton:disabled,
+.backAction:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.confirmButton {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-primary, #32834e);
+  color: #fff;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: var(--dash-primary-strong, #286e40);
+}
+
+.reviewNote {
+  margin: 8px 0 0;
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+  text-align: right;
+}
+
+.emptyState,
+.error,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 15px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 12px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text-soft, #526057);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.emptyState {
+  width: min(620px, 100%);
+  min-height: 0;
+  margin: 20px auto 0;
+  padding: 22px 18px;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.emptyState strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 12px;
+}
+
+.emptyState svg {
+  color: var(--dash-primary, #32834e);
+}
+
+.error,
+.notice {
+  margin-bottom: 11px;
+}
+
+.error {
+  border-color: var(--dash-status-error-border, #f1d5d1);
+  background: var(--dash-status-error-bg, #fff4f3);
+  color: var(--dash-status-error-text, #9c332b);
+}
+
+.notice {
+  border-color: var(--dash-status-success-border, #cde7d7);
+  background: var(--dash-status-success-bg, #e7f5ec);
+  color: var(--dash-status-success-text, #1f7a45);
+}
+
+.spinning {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 650px) {
+  .listHeading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .headingActions {
+    justify-content: flex-start;
+  }
+
+  .totalsCard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .valuesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .totalsCard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .page {
+    width: 92%;
+  }
+
+  .cardTop {
+    display: grid;
+    gap: 11px;
+    padding: 12px;
+  }
+
+  .summaryButton {
+    width: 100%;
+  }
+
+  .cardTitleRow {
+    align-items: flex-start;
+  }
+
+  .cardActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .detailPanel {
+    padding: 12px;
+  }
+
+  .detailHeading {
+    align-items: flex-start;
+  }
+
+  .fieldsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controlField {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .customQuantityInput {
+    grid-column: 1;
+  }
+
+  .actions > button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backButton,
+  .refreshButton,
+  .backAction,
+  .saveButton,
+  .confirmButton,
+  .checkInCard,
+  .editButton,
+  .cardConfirmButton,
+  .collapseButton {
+    transition: none;
+  }
+
+  .spinning {
+    animation-duration: 1.5s;
+  }
+}

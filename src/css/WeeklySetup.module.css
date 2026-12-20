@@ -1,0 +1,294 @@
+.page {
+  width: min(1050px, 94%);
+  margin: 0 auto 34px;
+  padding-top: 20px;
+  color: var(--dash-text, #263b2c);
+}
+
+.header {
+  margin-bottom: 18px;
+}
+
+.backButton,
+.editButton,
+.cancelButton,
+.saveButton {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 10px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-primary-strong, #286e40);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.backButton:hover,
+.editButton:hover,
+.cancelButton:hover {
+  border-color: var(--dash-primary-mid, #a9d5b5);
+  background: var(--dash-tint, #e8f4eb);
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.headingIcon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary, #32834e);
+}
+
+.headingCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dash-primary, #32834e);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.15px;
+}
+
+.headingCopy h2 {
+  margin: 0;
+  color: var(--dash-text, #263b2c);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+}
+
+.headingCopy p {
+  margin: 5px 0 0;
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.dayList {
+  display: grid;
+  gap: 10px;
+}
+
+.dayCard {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 15px;
+  background: var(--dash-surface, #fff);
+  box-shadow: 0 6px 19px var(--dash-shadow, #25452e08);
+}
+
+.dayCard h3 {
+  margin: 0 0 11px;
+  color: var(--dash-text, #263b2c);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.slotGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.slot {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--dash-border, #e6eee8);
+  border-radius: 11px;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.slotLabel {
+  color: var(--dash-text-soft, #526057);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mealToggle {
+  min-width: 53px;
+  padding: 6px 9px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 8px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text-muted, #7f9187);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.mealToggle:enabled {
+  cursor: pointer;
+}
+
+.mealToggle.on {
+  border-color: var(--dash-primary-mid, #a9d5b5);
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary-strong, #286e40);
+}
+
+.quantityField {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.quantitySelect,
+.customQuantityInput {
+  min-width: 78px;
+  min-height: 32px;
+  padding: 5px 7px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 8px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text, #263b2c);
+  font: inherit;
+  font-size: 11px;
+}
+
+.customQuantityInput {
+  width: 78px;
+}
+
+.quantitySelect:focus-visible,
+.customQuantityInput:focus-visible {
+  outline: 2px solid var(--dash-primary-mid, #a9d5b5);
+  outline-offset: 1px;
+}
+
+.quantityValue small {
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.quantityValue {
+  color: var(--dash-text, #263b2c);
+  font-size: 11px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.helperNote {
+  margin: 11px 2px 0;
+  color: var(--dash-text-muted, #7f9187);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.saveButton {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-primary, #32834e);
+  color: #fff;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: var(--dash-primary-strong, #286e40);
+}
+
+.saveButton:disabled,
+.cancelButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff80;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+.stateCard,
+.error,
+.notice {
+  padding: 13px 15px;
+  border: 1px solid var(--dash-border, #dceee1);
+  border-radius: 12px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text-soft, #526057);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error {
+  margin-bottom: 12px;
+  border-color: var(--dash-status-error-border, #f1d5d1);
+  background: var(--dash-status-error-bg, #fff4f3);
+  color: var(--dash-status-error-text, #9c332b);
+}
+
+.notice {
+  margin-bottom: 12px;
+  border-color: var(--dash-status-success-border, #cde7d7);
+  background: var(--dash-status-success-bg, #e7f5ec);
+  color: var(--dash-status-success-text, #1f7a45);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: 92%;
+  }
+
+  .headingRow {
+    align-items: flex-start;
+  }
+
+  .editButton {
+    padding: 7px 8px;
+  }
+
+  .slotGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backButton,
+  .editButton,
+  .cancelButton,
+  .saveButton {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 1.5s;
+  }
+}

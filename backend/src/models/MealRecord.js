@@ -32,7 +32,7 @@ const mealRecordSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Date key in YYYY-MM-DD format (business date; timezone rule must be confirmed)
+    // Date key in YYYY-MM-DD format using the Asia/Dhaka business timezone.
     date: {
       type: String,
       required: true,

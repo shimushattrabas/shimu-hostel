@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Construction } from "lucide-react";
 import styles from "../../css/Meals.module.css";
 
-function MealActionPage({ config, onBack, children }) {
+function MealActionPage({ config, onBack, children, headingAction = null }) {
   const Icon = config.Icon;
 
   return (
@@ -27,9 +27,11 @@ function MealActionPage({ config, onBack, children }) {
             <h2>{config.title}</h2>
             <p className={styles.sectionIntro}>{config.intro}</p>
           </div>
-          <div className={styles.headingIcon}>
-            <Icon size={21} />
-          </div>
+          {headingAction || (
+            <div className={styles.headingIcon}>
+              <Icon size={21} />
+            </div>
+          )}
         </div>
 
         {children || (

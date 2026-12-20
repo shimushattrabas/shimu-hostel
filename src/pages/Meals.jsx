@@ -13,38 +13,38 @@ import styles from "../css/Meals.module.css";
 const actions = [
   {
     id: "today",
-    title: "Today's Meal Information",
-    description: "View your personal meal/rice status for today.",
+    title: "Meal Information",
+    description: "View your personal meal/rice status for today or a previous date.",
     Icon: CalendarDays,
   },
   {
     id: "off",
     title: "Turn Meal OFF",
-    description: "Request to turn a meal off (workflow not implemented yet).",
+    description: "Turn off an upcoming meal without changing your weekly setup.",
     Icon: PowerOff,
   },
   {
     id: "on",
     title: "Turn Meal ON",
-    description: "Request to turn a meal on (workflow not implemented yet).",
+    description: "Restore an upcoming meal from your saved weekly setup.",
     Icon: Power,
   },
   {
     id: "guest",
-    title: "Add Guest Meal",
-    description: "Add guest meal details (workflow not implemented yet).",
+    title: "Guest Meal",
+    description: "Add and manage guest meal requests.",
     Icon: UserPlus,
   },
   {
     id: "change",
     title: "Change Meal Request",
-    description: "Request a meal change (workflow not implemented yet).",
+    description: "Temporarily change a meal and rice request.",
     Icon: RefreshCcw,
   },
   {
     id: "history",
     title: "Meal History",
-    description: "View your recorded meal and rice history by month.",
+    description: "Meal History is currently under development.",
     Icon: History,
   },
 ];
@@ -66,7 +66,7 @@ function Meals({ onNavigate }) {
             </span>
             <h2>Meal Actions</h2>
             <p className={styles.sectionIntro}>
-              Select an action. Detailed workflows will be connected in the next steps.
+              Review today's information or manage upcoming meal requests.
             </p>
           </div>
 
@@ -88,14 +88,16 @@ function Meals({ onNavigate }) {
               <div className={styles.actionIcon}>
                 <Icon size={20} />
               </div>
-              <strong className={styles.actionTitle}>{title}</strong>
-              <span className={styles.actionDescription}>{description}</span>
+              <div className={styles.actionCopy}>
+                <strong className={styles.actionTitle}>{title}</strong>
+                <span className={styles.actionDescription}>{description}</span>
+              </div>
             </motion.button>
           ))}
         </div>
 
         <p className={styles.mealsNote}>
-          No meal records are preloaded on this page.
+          Meal requests remain separate from actual records until manager confirmation.
         </p>
       </section>
     </motion.div>

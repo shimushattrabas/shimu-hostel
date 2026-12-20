@@ -198,7 +198,7 @@ test("daily records show verified, partial, and missing slot states with totals"
 
   assert.deepEqual(view.members.map((member) => member.memberId), ["A-01", "A-02"]);
   assert.equal(view.members[0].status, "partial");
-  assert.deepEqual(view.members[0].totals, { meals: 3, rice: 2 });
+  assert.deepEqual(view.members[0].totals, { meals: 1, rice: 1.5 });
   assert.equal(view.members[0].guestMealCount, 2);
   assert.equal(view.members[0].hasRecord, true);
   assert.equal(view.members[0].slots.lunch.status, "not_recorded");
@@ -269,7 +269,7 @@ test("manager can create, edit, and retrieve one persistent member/day record", 
     }),
     guest: { mealCount: 2, riceCount: 0.5 },
   });
-  assert.deepEqual(firstSave.totals, { meals: 4, rice: 2.8333 });
+  assert.deepEqual(firstSave.totals, { meals: 2, rice: 2.3333 });
   assert.equal(records.size, 2);
 
   const guestUpdate = await saveManagerDailyMealRecordData({
@@ -277,7 +277,7 @@ test("manager can create, edit, and retrieve one persistent member/day record", 
     memberId: "A-01",
     guest: { mealCount: 3, riceCount: 0.75 },
   });
-  assert.deepEqual(guestUpdate.totals, { meals: 5, rice: 3.0833 });
+  assert.deepEqual(guestUpdate.totals, { meals: 2, rice: 2.3333 });
   assert.equal(guestUpdate.slots.breakfast.mealCount, 1);
   assert.equal(records.size, 2);
 
@@ -289,14 +289,14 @@ test("manager can create, edit, and retrieve one persistent member/day record", 
       dinner: { meal: true, rice: true, riceCount: 2 },
     }),
   });
-  assert.deepEqual(updated.totals, { meals: 4, rice: 2.75 });
+  assert.deepEqual(updated.totals, { meals: 1, rice: 2 });
   assert.equal(records.size, 2);
 
   const reloaded = await getManagerDailyMealRecordsData(readArgs);
   const memberA = reloaded.members.find((member) => member.memberId === "A-01");
   const memberB = reloaded.members.find((member) => member.memberId === "B-01");
   assert.equal(memberA.status, "verified");
-  assert.deepEqual(memberA.totals, { meals: 4, rice: 2.75 });
+  assert.deepEqual(memberA.totals, { meals: 1, rice: 2 });
   assert.equal(memberA.guestMealCount, 3);
   assert.equal(memberA.guestRiceCount, 0.75);
   assert.equal(memberA.slots.breakfast.mealCount, 0);
@@ -312,8 +312,8 @@ test("manager can create, edit, and retrieve one persistent member/day record", 
     MealRecordModel,
   });
   assert.deepEqual(monthly.summary.overall, {
-    totalMeals: 5,
-    totalRice: 3.25,
+    totalMeals: 2,
+    totalRice: 2.5,
     guestMeals: 3,
     guestRice: 0.75,
     verifiedSlotCount: 4,

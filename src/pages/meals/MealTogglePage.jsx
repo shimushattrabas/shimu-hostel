@@ -1,10 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Info } from "lucide-react";
 
 import MealActionPage from "./MealActionPage";
-import MealActionPopup from "./MealActionPopup";
 import MealDateField from "./MealDateField";
 import MealSlotPicker from "./MealSlotPicker";
+import useMealRequest from "./useMealRequest";
 import {
   canSubmitMealToggle,
   getToggleDateBounds,
@@ -17,12 +17,19 @@ function MealTogglePage({ config, mode, onBack }) {
   const [dateKey, setDateKey] = useState("");
   const [selectedSlots, setSelectedSlots] = useState([]);
   const [dateError, setDateError] = useState("");
-  const [popupVisible, setPopupVisible] = useState(false);
-  const [popupKey, setPopupKey] = useState(0);
+  const {
+    request,
+    loading,
+    saving,
+    error,
+    success,
+    update,
+    setSuccess,
+  } = useMealRequest(dateKey);
 
   const isOff = mode === "off";
-  const canSubmit = canSubmitMealToggle({ dateKey, slots: selectedSlots, mode, bounds });
-  const dismissPopup = useCallback(() => setPopupVisible(false), []);
+  const canSubmit = canSubmitMealToggle({ dateKey, slots: selectedSlots, mode, bounds })
+    && !loading && !saving;
 
   const handleDateChange = (event) => {
     const nextDate = event.target.value;
@@ -31,6 +38,7 @@ function MealTogglePage({ config, mode, onBack }) {
       setDateKey("");
       setSelectedSlots([]);
       setDateError("");
+      setSuccess("");
       return;
     }
 
@@ -44,6 +52,7 @@ function MealTogglePage({ config, mode, onBack }) {
     setDateKey(nextDate);
     setSelectedSlots([]);
     setDateError("");
+    setSuccess("");
   };
 
   const toggleSlot = (slotId) => {
@@ -54,12 +63,26 @@ function MealTogglePage({ config, mode, onBack }) {
     ));
   };
 
-  const handleSubmit = () => {
-    // Re-check before showing the popup so a manually entered value cannot bypass the restriction.
+  const handleSubmit = async () => {
+    // Re-check in the submit handler so a manually entered date cannot bypass the restriction.
     if (!canSubmitMealToggle({ dateKey, slots: selectedSlots, mode, bounds })) return;
-
-    setPopupKey((current) => current + 1);
-    setPopupVisible(true);
+    try {
+      const slots = Object.fromEntries(selectedSlots.map((slot) => {
+        const existing = request?.slots?.[slot];
+        const isTurningOn = !isOff;
+        return [slot, isTurningOn
+          ? {
+            mealCount: 1,
+            riceCount: existing?.riceCount || request?.weeklyRiceBySlot?.[slot] || 0,
+          }
+          : { mealCount: 0, riceCount: 0 }];
+      }));
+      await update({ slots });
+      setSelectedSlots([]);
+      setSuccess(isOff ? "Meal request turned off for the selected date." : "Meal request turned on for the selected date.");
+    } catch {
+      // The request hook presents the API error.
+    }
   };
 
   return (
@@ -79,6 +102,16 @@ function MealTogglePage({ config, mode, onBack }) {
             onChange={handleDateChange}
           />
 
+          {request && (
+            <div className={styles.toggleCurrentStatus}>
+              Current request: {["breakfast", "lunch", "dinner"].map((slot) => (
+                <span key={slot}>
+                  {slot.charAt(0).toUpperCase() + slot.slice(1)} {request.slots[slot]?.mealCount ? "ON" : "OFF"}
+                </span>
+              ))}
+            </div>
+          )}
+
           <MealSlotPicker
             selectedSlots={selectedSlots}
             onToggle={toggleSlot}
@@ -91,21 +124,19 @@ function MealTogglePage({ config, mode, onBack }) {
             disabled={!canSubmit}
             onClick={handleSubmit}
           >
-            {config.title}
+            {saving ? "Saving request…" : config.title}
           </button>
 
           <p className={styles.toggleNote}>
             <Info size={13} />
-            This preview does not change meal records.
+            This updates your date-specific request, not the actual meal record.
           </p>
+          {error && <p className={styles.requestFeedbackError} role="alert">{error}</p>}
+          {dateError && <p className={styles.requestFeedbackError} role="alert">{dateError}</p>}
+          {success && <p className={styles.requestFeedbackSuccess} role="status">{success}</p>}
+          {loading && <p className={styles.requestFeedback}>Loading your saved request…</p>}
         </div>
       </MealActionPage>
-
-      <MealActionPopup
-        visible={popupVisible}
-        popupKey={popupKey}
-        onDismiss={dismissPopup}
-      />
     </>
   );
 }

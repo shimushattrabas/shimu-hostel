@@ -36,6 +36,7 @@ import styles from "../css/Settings.module.css";
 import defaultProfileImage from "../assets/profile.png";
 import { apiRequest, clearToken } from "../api/client";
 import { useTheme } from "../theme/ThemeProvider";
+import WeeklySetupPage from "./settings/WeeklySetupPage";
 
 const RENT_PAYMENT_TYPE = { A: "Postpaid", B: "Prepaid" };
 
@@ -46,13 +47,13 @@ const settingGroups = [
       {
         id: "daily-meal",
         title: "Daily Meal Setup",
-        description: "Set your usual daily meal count",
+        description: "Choose recurring meals for Saturday through Friday",
         icon: Utensils,
       },
       {
         id: "daily-rice",
         title: "Daily Rice Setup",
-        description: "Set your usual daily rice count",
+        description: "Set your usual rice quantity for each weekday",
         icon: Wheat,
       },
     ],
@@ -925,6 +926,10 @@ function Settings({
       setSelectedSetting({ ...item, type: "theme" });
       return;
     }
+    if (item.id === "daily-meal" || item.id === "daily-rice") {
+      setSelectedSetting({ ...item, type: item.id });
+      return;
+    }
     setSelectedSetting({ ...item, type: "placeholder" });
   };
 
@@ -1109,16 +1114,16 @@ function Settings({
               </section>
             ))}
 
-            <div className={styles.versionInfo}>
-              <span>SHIMU HOSTEL</span>
-              <small>Version 1.0 · Under Development</small>
-            </div>
             {!isDemoPreview && (
               <button type="button" className={styles.logoutButton} onClick={handleLogout}>
                 <LogOut size={17} />
                 Logout
               </button>
             )}
+            <div className={styles.versionInfo}>
+              <span>SHIMU HOSTEL</span>
+              <small>Version 1.0 · Under Development</small>
+            </div>
           </motion.div>
         ) : selectedSetting.type === "profile" ? (
           <ProfileDetailsPage
@@ -1133,6 +1138,12 @@ function Settings({
           <PasswordSecurityPage onBack={goBack} />
         ) : selectedSetting.type === "theme" ? (
           <ThemeSettingsPage onBack={goBack} isDemoPreview={isDemoPreview} />
+        ) : selectedSetting.type === "daily-meal" || selectedSetting.type === "daily-rice" ? (
+          <WeeklySetupPage
+            mode={selectedSetting.type === "daily-meal" ? "meal" : "rice"}
+            onBack={goBack}
+            isDemoPreview={isDemoPreview}
+          />
         ) : (
           <motion.div
             key="setting-detail"

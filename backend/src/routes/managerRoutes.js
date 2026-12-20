@@ -9,6 +9,12 @@ import {
   getManagerTodayMeal,
   saveManagerDailyMealRecord,
 } from "../controllers/mealController.js";
+import {
+  confirmManagerMealCheckIn,
+  getManagerMealCheckIn,
+  getManagerMealCheckIns,
+  updateManagerMealCheckIn,
+} from "../controllers/mealCheckInController.js";
 
 const router = express.Router();
 
@@ -21,5 +27,10 @@ router.get("/meals/records", authMiddleware, getManagerMealRecords);
 router.route("/meals/daily")
   .get(authMiddleware, getManagerDailyMealRecords)
   .put(authMiddleware, saveManagerDailyMealRecord);
+router.get("/check-ins", authMiddleware, getManagerMealCheckIns);
+router.route("/check-ins/:id")
+  .get(authMiddleware, getManagerMealCheckIn)
+  .put(authMiddleware, updateManagerMealCheckIn);
+router.post("/check-ins/:id/confirm", authMiddleware, confirmManagerMealCheckIn);
 
 export default router;

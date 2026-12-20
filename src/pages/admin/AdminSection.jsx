@@ -5,7 +5,8 @@ import {
   BriefcaseBusiness,
   Settings,
   ChevronRight,
-  Utensils
+  Utensils,
+  ClipboardCheck
 } from "lucide-react";
 
 import "../../css/AdminSection.css";
@@ -17,7 +18,8 @@ function AdminSection({
   onOpenViewMembers,
   onOpenManagerManagement,
   onOpenManager,
-  onOpenSettings
+  onOpenSettings,
+  onOpenCheckIns
 }) {
   const cards = [
     ...(hasManagerResponsibilities
@@ -29,6 +31,13 @@ function AdminSection({
           onClick: onOpenMealManagement
         }]
       : []),
+    {
+      id: "check-ins",
+      label: "Meal Check-ins",
+      description: "Review and confirm actual meals served across both blocks",
+      icon: ClipboardCheck,
+      onClick: onOpenCheckIns
+    },
     {
       id: "add-member",
       label: "Add Member",

@@ -52,3 +52,10 @@ export const getManagerDashboard = (req, res) => sendRoleDashboard({
   role: "manager",
   errorMessage: "Unable to load manager dashboard",
 });
+
+export const getAdminDashboard = (req, res) => sendRoleDashboard({
+  req,
+  res,
+  role: "admin",
+  errorMessage: "Unable to load admin personal dashboard",
+});

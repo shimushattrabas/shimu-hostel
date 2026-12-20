@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import {
   Utensils,
@@ -13,8 +13,6 @@ import {
 } from "lucide-react";
 
 import Meals from "./Meals";
-import Information from "./Information";
-import Balance from "./Balance";
 import SettingsPage from "./Settings";
 import Profile from "./Profile";
 import TodayMealInformation from "./meals/TodayMealInformation";
@@ -31,6 +29,7 @@ import UnderDevelopment from "../components/common/UnderDevelopment";
 import ManagerHome from "./manager/ManagerHome";
 import ManagerManagement from "./manager/ManagerManagement";
 import ManagerMealManagement from "./manager/ManagerMealManagement";
+import ManagerCheckIns from "./manager/ManagerCheckIns";
 import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
 import ViewMembers from "./admin/ViewMembers";
@@ -126,6 +125,7 @@ function Dashboard({
   hasManagerResponsibilities = false,
   onProfileUpdated = null
 }) {
+  const reduceMotion = useReducedMotion();
   const isManager = mode === "manager";
   const isAdmin = mode === "admin";
   const navigation = isAdmin
@@ -135,7 +135,10 @@ function Dashboard({
       : MEMBER_NAVIGATION;
   const apiBase = isManager || (isAdmin && hasManagerResponsibilities)
     ? "/api/manager"
-    : "/api/member";
+    : isAdmin
+      ? "/api/admin"
+      : "/api/member";
+  const mealInfoApiBase = isAdmin ? "/api/admin" : apiBase;
   const [isScrolled, setIsScrolled] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -198,6 +201,33 @@ function Dashboard({
         setDashboard(null);
         setUnauthorized(true);
         setLoading(false);
+        return;
+      }
+      if (authAccount.user) {
+        if (!force && dashboard && loadedSessionKeyRef.current === sessionKey) return;
+        if (!force && inFlightSessionKeyRef.current === sessionKey) return;
+        inFlightSessionKeyRef.current = sessionKey;
+        setLoading(true);
+        setError("");
+        setUnauthorized(false);
+        try {
+          const data = await apiRequest("/api/admin/dashboard");
+          setDashboard(data.dashboard
+            ? { ...data.dashboard, profile: normalizeProfile(data.dashboard.profile) }
+            : data.dashboard);
+          loadedSessionKeyRef.current = sessionKey;
+        } catch (err) {
+          if (err.status === 401) {
+            clearToken();
+            setDashboard(null);
+            setUnauthorized(true);
+          } else {
+            setError(err.message || "Unable to load admin dashboard");
+          }
+        } finally {
+          if (inFlightSessionKeyRef.current === sessionKey) inFlightSessionKeyRef.current = null;
+          setLoading(false);
+        }
         return;
       }
       if (loadedSessionKeyRef.current === sessionKey && loadedAdminAccountRef.current === authAccount) return;
@@ -389,7 +419,15 @@ function Dashboard({
       isScrolled={isScrolled}
     >
 
-      <AnimatePresence mode="sync">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={pageKey}
+          style={{ width: "100%" }}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 20 }}
+          transition={{ duration: reduceMotion ? 0.12 : 0.24, ease: "easeOut" }}
+        >
         {loading ? (
           <motion.section
             key="dashboard-loading"
@@ -499,7 +537,7 @@ function Dashboard({
               key={pageKey}
               onBack={() => navigateTo(`${basePath}/meals`)}
               isDemoPreview={isDemoPreview}
-              apiBase={apiBase}
+              apiBase={MealActionComponent === TodayMealInformation ? mealInfoApiBase : apiBase}
             />
           ) : (
             <Meals
@@ -508,17 +546,19 @@ function Dashboard({
             />
           )
         ) : activeTab === "balance" ? (
-          <Balance key="balance" />
+          <UnderDevelopment
+            key="balance"
+            title="Balance"
+            Icon={Wallet}
+            onBack={() => handleNavigation("home")}
+          />
         ) : activeTab === "information" ? (
-          <motion.div
+          <UnderDevelopment
             key="information"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-          >
-            <Information />
-          </motion.div>
+            title="Information"
+            Icon={Info}
+            onBack={() => handleNavigation("home")}
+          />
         ) : activeTab === "manager" ? (
           isAdmin ? (
             <ManagerManagement
@@ -535,6 +575,12 @@ function Dashboard({
               <ManagerHome
                 key={pageKey}
                 onOpenMealManagement={() => navigateTo(`${basePath}/manager/meal-management`)}
+                onOpenCheckIns={() => navigateTo(`${basePath}/manager/check-ins`)}
+              />
+            ) : managerAction === "check-ins" ? (
+              <ManagerCheckIns
+                key={pageKey}
+                onBack={() => navigateTo(`${basePath}/manager`)}
               />
             ) : (
               <ManagerMealManagement
@@ -589,6 +635,11 @@ function Dashboard({
                 onProfileUpdated={handleProfileUpdated}
               />
             </motion.div>
+          ) : adminAction === "check-ins" ? (
+            <ManagerCheckIns
+              key={pageKey}
+              onBack={() => navigateTo(`${basePath}/admin`)}
+            />
           ) : (
             <AdminSection
               key={pageKey}
@@ -599,6 +650,7 @@ function Dashboard({
               onOpenManagerManagement={() => navigateTo(`${basePath}/admin/manager-management`)}
               onOpenManager={() => handleNavigation("manager")}
               onOpenSettings={() => navigateTo(`${basePath}/admin/settings`)}
+              onOpenCheckIns={() => navigateTo(`${basePath}/admin/check-ins`)}
             />
           )
         ) : activeTab === "profile" ? (
@@ -624,7 +676,7 @@ function Dashboard({
         />
 
         )}
-
+        </motion.div>
       </AnimatePresence>
 
     </DashboardLayout>

@@ -84,22 +84,22 @@ test("distinguishes unrecorded slots from confirmed zero-meal days", () => {
 
   assert.equal(partialDay.status, "partial");
   assert.equal(partialDay.hasMissingRecord, true);
-  assert.equal(partialDay.meals, 4);
-  assert.equal(partialDay.rice, 1.5);
+  assert.equal(partialDay.meals, 2);
+  assert.equal(partialDay.rice, 1);
   assert.equal(partialDay.guestMeals, 2);
   assert.equal(zeroDay.status, "verified");
   assert.equal(zeroDay.hasMissingRecord, false);
-  assert.equal(zeroDay.meals, null);
+  assert.equal(zeroDay.meals, 0);
   assert.deepEqual(view.summary.overall, {
-    totalMeals: 4,
-    totalRice: 1.5,
+    totalMeals: 2,
+    totalRice: 1,
     guestMeals: 2,
     guestRice: 0.5,
     verifiedSlotCount: 5,
   });
   assert.deepEqual(view.summary.blocks.A, {
-    totalMeals: 4,
-    totalRice: 1.5,
+    totalMeals: 2,
+    totalRice: 1,
     guestMeals: 2,
     guestRice: 0.5,
     verifiedSlotCount: 5,
@@ -141,7 +141,7 @@ test("excludes dates after today from current-month totals and missing markers",
   });
 });
 
-test("adds guest quantities once to verified daily and monthly block totals", () => {
+test("keeps guest quantities separate from personal verified totals", () => {
   const view = buildManagerMealRecordsView({
     members: [member("A1", "A", "1"), member("B1", "B", "1")],
     records: [
@@ -169,20 +169,22 @@ test("adds guest quantities once to verified daily and monthly block totals", ()
     todayKey: "2026-12-01",
     blockOrder: ["A", "B"],
   });
-  assert.equal(view.members[0].days[0].meals, 4);
-  assert.equal(view.members[0].days[0].rice, 2);
-  assert.deepEqual(view.members[0].totals, { totalMeals: 4, totalRice: 2 });
-  assert.deepEqual(view.members[1].totals, { totalMeals: 2, totalRice: 1.5 });
+  assert.equal(view.members[0].days[0].meals, 2);
+  assert.equal(view.members[0].days[0].rice, 1);
+  assert.equal(view.members[0].days[0].guestMeals, 2);
+  assert.equal(view.members[0].days[0].guestRice, 1);
+  assert.deepEqual(view.members[0].totals, { totalMeals: 2, totalRice: 1 });
+  assert.deepEqual(view.members[1].totals, { totalMeals: 1, totalRice: 1 });
   assert.deepEqual(view.summary.blocks.A, {
-    totalMeals: 4,
-    totalRice: 2,
+    totalMeals: 2,
+    totalRice: 1,
     guestMeals: 2,
     guestRice: 1,
     verifiedSlotCount: 3,
   });
   assert.deepEqual(view.summary.overall, {
-    totalMeals: 6,
-    totalRice: 3.5,
+    totalMeals: 3,
+    totalRice: 2,
     guestMeals: 3,
     guestRice: 1.5,
     verifiedSlotCount: 6,

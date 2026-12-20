@@ -2,6 +2,8 @@ import express from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
 import adminMiddleware from "../middleware/adminMiddleware.js";
+import { getAdminMealInfo } from "../controllers/mealController.js";
+import { getAdminDashboard } from "../controllers/dashboardController.js";
 
 import {
   promoteMemberToAdmin,
@@ -16,6 +18,9 @@ import {
 } from "../controllers/adminController.js";
 
 const router = express.Router();
+
+router.get("/meals/today", authMiddleware, adminMiddleware, getAdminMealInfo);
+router.get("/dashboard", authMiddleware, adminMiddleware, getAdminDashboard);
 
 // Search Members
 router.get(

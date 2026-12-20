@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BriefcaseBusiness, Utensils } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, ClipboardCheck, Utensils } from "lucide-react";
 
 import styles from "../../css/ManagerMealManagement.module.css";
 
-function ManagerHome({ onOpenMealManagement }) {
+function ManagerHome({ onOpenMealManagement, onOpenCheckIns }) {
   return (
     <motion.section
       className={styles.page}
@@ -23,18 +23,32 @@ function ManagerHome({ onOpenMealManagement }) {
         </div>
       </header>
 
-      <button
-        className={`${styles.optionCard} ${styles.managerDashboardCard}`}
-        type="button"
-        onClick={onOpenMealManagement}
-      >
-        <span className={styles.optionIcon}><Utensils size={21} /></span>
-        <span className={styles.optionCopy}>
-          <strong>Meal Management</strong>
-          <small>Manage personal meal information and view member meal records.</small>
-        </span>
-        <ArrowRight size={19} className={styles.optionArrow} />
-      </button>
+      <div className={styles.optionList}>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
+          onClick={onOpenCheckIns}
+        >
+          <span className={styles.optionIcon}><ClipboardCheck size={21} /></span>
+          <span className={styles.optionCopy}>
+            <strong>Meal Check-ins</strong>
+            <small>Review member requests, record meals served, and confirm actuals.</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
+          onClick={onOpenMealManagement}
+        >
+          <span className={styles.optionIcon}><Utensils size={21} /></span>
+          <span className={styles.optionCopy}>
+            <strong>Meal Management</strong>
+            <small>Manage personal meal information and view member meal records.</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+      </div>
     </motion.section>
   );
 }

@@ -1,5 +1,41 @@
 import mongoose from "mongoose";
 
+const WEEKDAY_IDS = ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"];
+
+const weeklyMealDaySchema = new mongoose.Schema(
+  {
+    day: { type: String, enum: WEEKDAY_IDS, required: true },
+    breakfast: { type: Boolean, default: false },
+    lunch: { type: Boolean, default: false },
+    dinner: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+const weeklyRiceDaySchema = new mongoose.Schema(
+  {
+    day: { type: String, enum: WEEKDAY_IDS, required: true },
+    breakfast: { type: Number, min: 0, default: 0 },
+    lunch: { type: Number, min: 0, default: 0 },
+    dinner: { type: Number, min: 0, default: 0 },
+  },
+  { _id: false }
+);
+
+const defaultWeeklyMealSetup = () => WEEKDAY_IDS.map((day) => ({
+  day,
+  breakfast: true,
+  lunch: true,
+  dinner: true,
+}));
+
+const defaultWeeklyRiceSetup = () => WEEKDAY_IDS.map((day) => ({
+  day,
+  breakfast: 1,
+  lunch: 1,
+  dinner: 1,
+}));
+
 const userSchema = new mongoose.Schema(
   {
     // Basic Information
@@ -139,7 +175,23 @@ const userSchema = new mongoose.Schema(
       enum: ["active", "ex_member"],
       default: "active",
       required: true
-    }
+    },
+
+    weeklyMealSetup: {
+      type: [weeklyMealDaySchema],
+      default: defaultWeeklyMealSetup,
+    },
+
+    weeklyRiceSetup: {
+      type: [weeklyRiceDaySchema],
+      default: defaultWeeklyRiceSetup,
+    },
+
+    mealPause: {
+      active: { type: Boolean, default: false },
+      startDate: { type: String, default: null },
+      resumeFrom: { type: String, default: null },
+    },
   },
   {
     timestamps: true

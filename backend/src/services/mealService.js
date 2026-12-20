@@ -1,4 +1,7 @@
 import MealRecord from "../models/MealRecord.js";
+import MealRequest from "../models/MealRequest.js";
+import MealCheckIn from "../models/MealCheckIn.js";
+import { summarizePersonalMealRecord } from "../utils/mealRecordTotals.js";
 import { MEAL_SLOTS, buildMonthRange, getMonthExpectedRange, summarizeMealMonth } from "./dashboardService.js";
 import {
   getAppTimeZone,
@@ -18,25 +21,10 @@ import {
   validateEditableMealDate,
 } from "../utils/managerMealEditing.js";
 
-const normalizeSlot = (slot) => {
-  const status = slot?.status === "verified" ? "verified" : "not_recorded";
-  const mealCount = typeof slot?.mealCount === "number" ? slot.mealCount : 0;
-  const riceCount = typeof slot?.riceCount === "number" ? slot.riceCount : 0;
-  // Only verified slots carry actual counts for display; not_recorded means no verified record.
-  return {
-    status,
-    mealCount: status === "verified" ? mealCount : null,
-    riceCount: status === "verified" ? riceCount : null,
-  };
-};
-
 const summarizeDay = (record) => {
-  const slots = {
-    breakfast: normalizeSlot(record?.breakfast),
-    lunch: normalizeSlot(record?.lunch),
-    dinner: normalizeSlot(record?.dinner),
-  };
-  const verifiedCount = MEAL_SLOTS.filter((name) => slots[name].status === "verified").length;
+  const summary = summarizePersonalMealRecord(record);
+  const slots = summary.slots;
+  const verifiedCount = summary.verifiedSlotCount;
   const overallStatus = verifiedCount === MEAL_SLOTS.length
     ? "verified"
     : verifiedCount > 0
@@ -46,7 +34,7 @@ const summarizeDay = (record) => {
   return { slots, verifiedCount, overallStatus };
 };
 
-export const getMemberTodayMealData = async ({ account, now = new Date() }) => {
+export const getMemberTodayMealData = async ({ account, date, now = new Date() }) => {
   const user = account?.user;
   if (!user) {
     const error = new Error("Authenticated account has no linked member profile");
@@ -57,11 +45,30 @@ export const getMemberTodayMealData = async ({ account, now = new Date() }) => {
   const isDemo = Boolean(account.isDemo);
   const timeZone = getAppTimeZone(); // Asia/Dhaka (project business timezone)
   const todayKey = getDateKeyInTimeZone(now, timeZone);
+  const dateKey = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    ? date
+    : todayKey;
+  if (dateKey > todayKey) {
+    const error = new Error("Future meal information cannot be viewed.");
+    error.statusCode = 400;
+    throw error;
+  }
 
   const record = await MealRecord.findOne({
     user: user._id,
     isDemo,
-    date: todayKey,
+    date: dateKey,
+  }).lean();
+  let request = await MealRequest.findOne({
+    user: user._id,
+    isDemo,
+    date: dateKey,
+  }).lean();
+  const guestCheckIns = await MealCheckIn.find({
+    date: dateKey,
+    isDemo,
+    block: user.block,
+    "entries.user": user._id,
   }).lean();
 
   // Derive status from verified slots only, matching the dashboard's slot-based
@@ -86,11 +93,119 @@ export const getMemberTodayMealData = async ({ account, now = new Date() }) => {
       room: user.room,
     },
     today: {
-      date: todayKey,
+      date: dateKey,
       hasRecord: Boolean(record),
       overallStatus,
       slots,
       totals,
+      requested: Object.fromEntries(MEAL_SLOTS.map((slotName) => [
+        slotName,
+        (() => {
+          const checkIn = guestCheckIns.find((item) => item.mealSlot === slotName);
+          const mealCount = request?.[slotName]?.mealCount || 0;
+          const riceCount = request?.[slotName]?.riceCount || 0;
+          return {
+            mealCount,
+            riceCount,
+            status: record?.[slotName]?.status === "verified"
+              ? "confirmed"
+              : checkIn
+                ? "pending"
+                : mealCount > 0 || riceCount > 0
+                  ? "requested"
+                  : "none",
+          };
+        })(),
+      ])),
+      guests: Object.fromEntries(MEAL_SLOTS.map((slotName) => [
+        slotName,
+        (() => {
+          const checkIn = guestCheckIns.find((item) => item.mealSlot === slotName);
+          const entry = checkIn?.entries?.find((item) => String(item.user) === String(user._id));
+          const confirmed = checkIn?.status === "confirmed";
+          return {
+            mealCount: confirmed ? (entry?.actual?.guestMealCount || 0) : 0,
+            riceCount: confirmed ? (entry?.actual?.guestRiceCount || 0) : 0,
+            requestedMealCount: request?.[`${slotName}Guest`]?.mealCount || 0,
+            requestedRiceCount: request?.[`${slotName}Guest`]?.riceCount || 0,
+          };
+        })(),
+      ])),
+    },
+  };
+};
+
+export const getAdminMealInfoData = async ({ account, date, now = new Date(), MealRecordModel = MealRecord }) => {
+  if (account?.role !== "admin") {
+    const error = new Error("Admin account required");
+    error.statusCode = 403;
+    throw error;
+  }
+  if (account.user) {
+    return getMemberTodayMealData({ account, date, now });
+  }
+  const timeZone = getAppTimeZone();
+  const todayKey = getDateKeyInTimeZone(now, timeZone);
+  const dateKey = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayKey;
+  if (dateKey > todayKey) {
+    const error = new Error("Future meal information cannot be viewed.");
+    error.statusCode = 400;
+    throw error;
+  }
+  const records = await MealRecordModel.find({
+    date: dateKey,
+    isDemo: Boolean(account.isDemo),
+  }).lean();
+  const checkIns = await MealCheckIn.find({
+    date: dateKey,
+    isDemo: Boolean(account.isDemo),
+  }).lean();
+  const slots = {};
+  const guests = {};
+  for (const slotName of MEAL_SLOTS) {
+    let mealCount = 0;
+    let riceCount = 0;
+    let verified = false;
+    for (const record of records) {
+      if (record[slotName]?.status === "verified") {
+        verified = true;
+        mealCount += Number(record[slotName].mealCount || 0);
+        riceCount += Number(record[slotName].riceCount || 0);
+      }
+    }
+    let guestMealCount = 0;
+    let guestRiceCount = 0;
+    let guestConfirmed = false;
+    for (const checkIn of checkIns) {
+      if (checkIn.mealSlot !== slotName || checkIn.status !== "confirmed") continue;
+      guestConfirmed = true;
+      for (const entry of checkIn.entries || []) {
+        guestMealCount += Number(entry.actual?.guestMealCount || 0);
+        guestRiceCount += Number(entry.actual?.guestRiceCount || 0);
+      }
+    }
+    slots[slotName] = verified
+      ? { status: "verified", mealCount, riceCount }
+      : { status: "not_recorded", mealCount: null, riceCount: null };
+    guests[slotName] = guestConfirmed
+      ? { mealCount: guestMealCount, riceCount: guestRiceCount, status: "confirmed" }
+      : { mealCount: 0, riceCount: 0, status: "none" };
+  }
+  const verifiedCount = MEAL_SLOTS.filter((slotName) => slots[slotName].status === "verified").length;
+  return {
+    meta: { timeZone, today: todayKey, isDemo: Boolean(account.isDemo), scope: "hostel-actual" },
+    profile: { name: "Shimu Hostel", block: "A & B", room: "" },
+    today: {
+      date: dateKey,
+      hasRecord: records.length > 0,
+      overallStatus: verifiedCount === MEAL_SLOTS.length ? "verified" : verifiedCount > 0 ? "partial" : "not_recorded",
+      slots,
+      requested: {},
+      guests,
+      totals: {
+        mealCount: verifiedCount ? MEAL_SLOTS.reduce((sum, slotName) => sum + (slots[slotName].mealCount || 0), 0) : null,
+        riceCount: verifiedCount ? MEAL_SLOTS.reduce((sum, slotName) => sum + (slots[slotName].riceCount || 0), 0) : null,
+      },
     },
   };
 };
@@ -463,8 +578,8 @@ export const saveManagerDailyMealRecordData = async ({
     guestRiceCount,
     totals: hasKnownTotals
       ? {
-        meals: memberTotals.meals + (guestMealCount || 0),
-        rice: memberTotals.rice + (guestRiceCount || 0),
+        meals: memberTotals.meals,
+        rice: memberTotals.rice,
       }
       : { meals: null, rice: null },
   };

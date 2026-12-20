@@ -1,8 +1,7 @@
 /**
  * Date helpers for dashboard calculations.
  *
- * Business timezone is PROVISIONAL (Asia/Dhaka); NOT approved/finalized.
- * The default is centralized here to avoid scattered assumptions.
+ * The application business timezone is Asia/Dhaka.
  */
 const DEFAULT_TIMEZONE = "Asia/Dhaka";
 
@@ -18,6 +17,16 @@ export const getDateKeyInTimeZone = (date = new Date(), timeZone = DEFAULT_TIMEZ
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
   return `${map.year}-${map.month}-${map.day}`;
+};
+
+export const addDaysToDateKey = (dateKey, days) => {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+  return [
+    next.getUTCFullYear(),
+    String(next.getUTCMonth() + 1).padStart(2, "0"),
+    String(next.getUTCDate()).padStart(2, "0"),
+  ].join("-");
 };
 
 export const getMonthKey = (dateKey) => dateKey.slice(0, 7); // YYYY-MM

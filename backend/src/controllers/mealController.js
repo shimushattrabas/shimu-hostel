@@ -4,6 +4,7 @@ import {
   getManagerDailyMealRecordsData,
   getMemberTodayMealData,
   saveManagerDailyMealRecordData,
+  getAdminMealInfoData,
 } from "../services/mealService.js";
 import { hasManagerAccess } from "../utils/managerAccess.js";
 
@@ -39,9 +40,9 @@ const loadMealDataForRole = async ({ req, res, role, errorMessage, load }) => {
   }
 };
 
-const todayResponse = (account) => async () => ({
+const todayResponse = (account, date) => async () => ({
   success: true,
-  meal: await getMemberTodayMealData({ account }),
+  meal: await getMemberTodayMealData({ account, date }),
 });
 
 const historyResponse = (account, monthKey) => async () => ({
@@ -49,12 +50,28 @@ const historyResponse = (account, monthKey) => async () => ({
   history: await getMemberMealHistoryData({ account, monthKey }),
 });
 
+export const getAdminMealInfo = async (req, res) => {
+  if (req.account?.role !== "admin") {
+    return res.status(403).json({ success: false, message: "Admin account required" });
+  }
+  try {
+    const meal = await getAdminMealInfoData({ account: req.account, date: req.query.date });
+    return res.status(200).json({ success: true, meal });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to load meal information" : error.message,
+    });
+  }
+};
+
 export const getMemberTodayMeal = (req, res) => loadMealDataForRole({
   req,
   res,
   role: "member",
   errorMessage: "Unable to load today's meal information",
-  load: todayResponse(req.account),
+  load: todayResponse(req.account, req.query.date),
 });
 
 export const getManagerTodayMeal = (req, res) => loadMealDataForRole({
@@ -62,7 +79,7 @@ export const getManagerTodayMeal = (req, res) => loadMealDataForRole({
   res,
   role: "manager",
   errorMessage: "Unable to load today's meal information",
-  load: todayResponse(req.account),
+  load: todayResponse(req.account, req.query.date),
 });
 
 export const getMemberMealHistory = (req, res) => loadMealDataForRole({

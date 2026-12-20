@@ -1,6 +1,6 @@
 import styles from "../../css/Meals.module.css";
 
-function MealDateField({ id, label, value, min, max, note, error, onChange }) {
+function MealDateField({ id, label, value, min, max, note, error, onChange, disabled = false }) {
   return (
     <div className={styles.toggleField}>
       <label htmlFor={id}>{label}</label>
@@ -10,6 +10,7 @@ function MealDateField({ id, label, value, min, max, note, error, onChange }) {
         value={value}
         min={min}
         max={max}
+        disabled={disabled}
         onChange={onChange}
       />
       {note && <p>{note}</p>}

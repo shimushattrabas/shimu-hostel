@@ -8,6 +8,7 @@ import {
   getDaysInCalendarMonth,
 } from "../utils/date.js";
 import { resolveStoredImagePath } from "../utils/profileImage.js";
+import { summarizePersonalMealRecords } from "../utils/mealRecordTotals.js";
 
 export const MEAL_SLOTS = ["breakfast", "lunch", "dinner"];
 const SLOTS_PER_DAY = MEAL_SLOTS.length;
@@ -78,22 +79,10 @@ export const summarizeMealMonth = ({ monthKey, currentMonthKey, todayKey, mealRe
     todayKey,
   });
 
-  let verifiedSlotCount = 0;
-  let mealsTotal = 0;
-  let riceTotal = 0;
-
-  for (const record of mealRecords) {
-    if (!isDateInRange(record?.date, start, end)) continue;
-
-    for (const slotName of MEAL_SLOTS) {
-      const slot = record?.[slotName];
-      if (!isVerifiedSlot(slot)) continue;
-
-      verifiedSlotCount += 1;
-      if (typeof slot.mealCount === "number") mealsTotal += slot.mealCount;
-      if (typeof slot.riceCount === "number") riceTotal += slot.riceCount;
-    }
-  }
+  const totals = summarizePersonalMealRecords(mealRecords, start, end);
+  const verifiedSlotCount = totals.verifiedSlotCount;
+  const mealsTotal = totals.meals;
+  const riceTotal = totals.rice;
 
   // Business rule (Option A): monthly completeness is based on expected meal slots.
   // Missing MealRecord days are unverified and contribute 3 expected slots automatically.

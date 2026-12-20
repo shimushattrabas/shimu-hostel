@@ -140,8 +140,8 @@ export const buildManagerDailyMealRecordsView = ({ members, records, date }) => 
           : "not_recorded",
       totals: verifiedSlotCount > 0
         ? {
-          meals: totals.meals + (guestMealCount || 0),
-          rice: totals.rice + (guestRiceCount || 0),
+          meals: totals.meals,
+          rice: totals.rice,
         }
         : { meals: null, rice: null },
     };

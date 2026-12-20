@@ -1,15 +1,17 @@
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Home } from "lucide-react";
 
-function UnderDevelopment({ title, Icon, onBack }) {
+function UnderDevelopment({ title, Icon, onBack, backLabel = "Back to Dashboard" }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.section
       className="under-development"
-      initial={{ opacity: 0, y: 25, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.35 }}
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 25, scale: 0.98 }}
+      animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -15 }}
+      transition={{ duration: reduceMotion ? 0.12 : 0.35 }}
     >
       <div className="development-icon">
         <Icon size={38} />
@@ -35,7 +37,7 @@ function UnderDevelopment({ title, Icon, onBack }) {
         className="development-home-button"
       >
         <Home size={18} />
-        Back to Dashboard
+        {backLabel}
       </button>
     </motion.section>
   );

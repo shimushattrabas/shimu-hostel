@@ -60,16 +60,14 @@ export const buildManagerMealRecordsView = ({
       const dayVerifiedSlotCount = verifiedSlots.length;
       const guestMeals = Number.isFinite(record?.guestMealCount) ? record.guestMealCount : null;
       const guestRice = Number.isFinite(record?.guestRiceCount) ? record.guestRiceCount : null;
-      const dayMealsWithGuests = dayMeals + (guestMeals || 0);
-      const dayRiceWithGuests = dayRice + (guestRice || 0);
       const hasKnownDayValues = dayVerifiedSlotCount > 0;
 
       if (expected) {
         verifiedSlotCount += dayVerifiedSlotCount;
         if (hasKnownDayValues) {
           knownDayCount += 1;
-          mealsTotal += dayMealsWithGuests;
-          riceTotal += dayRiceWithGuests;
+          mealsTotal += dayMeals;
+          riceTotal += dayRice;
         }
         if (guestMeals !== null) {
           guestMealsTotal += guestMeals;
@@ -92,8 +90,8 @@ export const buildManagerMealRecordsView = ({
             ? "partial"
             : "not_recorded",
         hasMissingRecord: expected && dayVerifiedSlotCount < MEAL_SLOTS.length,
-        meals: hasKnownDayValues && dayMealsWithGuests > 0 ? dayMealsWithGuests : null,
-        rice: hasKnownDayValues && dayRiceWithGuests > 0 ? dayRiceWithGuests : null,
+        meals: hasKnownDayValues ? dayMeals : null,
+        rice: hasKnownDayValues ? dayRice : null,
         guestMeals,
         guestRice,
       });
