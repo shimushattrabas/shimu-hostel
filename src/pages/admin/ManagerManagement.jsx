@@ -45,6 +45,9 @@ function ManagerManagement({ onBack }) {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [startMonth, setStartMonth] = useState("");
+  const [selectedBlock, setSelectedBlock] = useState("A");
+  const [viewMonth, setViewMonth] = useState("");
+  const [replacingAssignment, setReplacingAssignment] = useState(null);
   const [reviewing, setReviewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -56,6 +59,7 @@ function ManagerManagement({ onBack }) {
       const result = await apiRequest("/api/admin/manager-assignments");
       setData(result);
       setStartMonth((current) => current || result.currentMonth || "");
+      setViewMonth((current) => current || result.currentMonth || "");
     } catch (err) {
       setError(err?.data?.message || err.message || "Unable to load manager assignments.");
     } finally {
@@ -72,13 +76,27 @@ function ManagerManagement({ onBack }) {
     () => candidates.find((candidate) => candidate.accountId === selectedAccountId) || null,
     [candidates, selectedAccountId]
   );
+  const visibleManagers = useMemo(
+    () => (data?.managers || []).filter((manager) => (
+      manager.startMonth === viewMonth ||
+      (manager.legacy && viewMonth === data?.currentMonth)
+    )),
+    [data, viewMonth]
+  );
   const expectedStatus = startMonth && data?.currentMonth
-    ? startMonth === data.currentMonth && selectedPerson?.canStartCurrentMonth ? "Active" : "Scheduled"
+    ? replacingAssignment
+      ? replacingAssignment.status === "active" ? "Active" : "Scheduled"
+      : startMonth === data.currentMonth &&
+        selectedPerson?.canStartCurrentMonthByBlock?.[selectedBlock]
+        ? "Active"
+        : "Scheduled"
     : "";
 
   const openAddDialog = () => {
     setSelectedAccountId("");
     setStartMonth(data?.currentMonth || "");
+    setSelectedBlock("A");
+    setReplacingAssignment(null);
     setReviewing(false);
     setFormError("");
     setShowAddDialog(true);
@@ -88,7 +106,18 @@ function ManagerManagement({ onBack }) {
     if (saving) return;
     setShowAddDialog(false);
     setReviewing(false);
+    setReplacingAssignment(null);
     setFormError("");
+  };
+
+  const openReplaceDialog = (assignment) => {
+    setSelectedAccountId("");
+    setStartMonth(assignment.startMonth);
+    setSelectedBlock(assignment.assignmentBlock);
+    setReplacingAssignment(assignment);
+    setReviewing(false);
+    setFormError("");
+    setShowAddDialog(true);
   };
 
   const reviewAssignment = (event) => {
@@ -102,6 +131,19 @@ function ManagerManagement({ onBack }) {
       setFormError("Choose the current month or a future month.");
       return;
     }
+    if (!["A", "B"].includes(selectedBlock)) {
+      setFormError("Choose Block A or Block B.");
+      return;
+    }
+    const occupiedSlot = (data?.managers || []).some((manager) => (
+      manager.assignmentId !== replacingAssignment?.assignmentId &&
+      manager.assignmentBlock === selectedBlock &&
+      manager.startMonth === startMonth
+    ));
+    if (occupiedSlot) {
+      setFormError(`Block ${selectedBlock} already has a manager for this month. Replace that assignment instead.`);
+      return;
+    }
     setReviewing(true);
   };
 
@@ -110,14 +152,23 @@ function ManagerManagement({ onBack }) {
     setSaving(true);
     setFormError("");
     try {
-      const result = await apiRequest("/api/admin/manager-assignments", {
-        method: "POST",
-        body: { accountId: selectedPerson.accountId, startMonth },
-      });
+      const result = replacingAssignment
+        ? await apiRequest(`/api/admin/manager-assignments/${encodeURIComponent(replacingAssignment.assignmentId)}/replace`, {
+            method: "PUT",
+            body: { accountId: selectedPerson.accountId },
+          })
+        : await apiRequest("/api/admin/manager-assignments", {
+            method: "POST",
+            body: { accountId: selectedPerson.accountId, startMonth, block: selectedBlock },
+          });
       setShowAddDialog(false);
       setReviewing(false);
+      setViewMonth(startMonth);
+      setReplacingAssignment(null);
       const savedStatus = STATUS_LABELS[result.assignment.status] || "Scheduled";
-      setNotice(`${selectedPerson.name} is ${savedStatus.toLowerCase()} as manager from ${formatMonth(startMonth)}.`);
+      setNotice(
+        `${selectedPerson.name} is ${savedStatus.toLowerCase()} as Block ${selectedBlock} manager from ${formatMonth(startMonth)}.`
+      );
       await loadData();
     } catch (err) {
       setFormError(err?.data?.message || err.message || "Unable to save this manager assignment.");
@@ -168,35 +219,57 @@ function ManagerManagement({ onBack }) {
           <button type="button" className={styles.retryButton} onClick={loadData}>Try again</button>
         </div>
       )}
-      {!loading && !error && data?.managers?.length === 0 && (
-        <div className={styles.stateCard}>
-          <BriefcaseBusiness size={22} />
-          <strong>No managers assigned yet</strong>
-          <span>Use Add Manager to assign an existing member or administrator.</span>
-        </div>
-      )}
+      {!loading && !error && (
+        <>
+          <label className={styles.viewMonth}>
+            <span><CalendarDays size={15} /> Assignments for</span>
+            <input
+              type="month"
+              value={viewMonth}
+              onChange={(event) => setViewMonth(event.target.value)}
+            />
+          </label>
 
-      {!loading && !error && data?.managers?.length > 0 && (
-        <div className={styles.managerList}>
-          {data.managers.map((manager) => (
-            <article className={styles.managerCard} key={manager.assignmentId || manager.accountId}>
-              <div className={styles.personIcon}><UserRound size={20} /></div>
-              <div className={styles.managerCopy}>
-                <strong>{manager.name}</strong>
-                <span className={styles.personMeta}>
-                  {formatPersonMeta(manager) || (manager.role === "admin" ? manager.loginId : "Member details unavailable")}
-                </span>
-                <span className={styles.assignmentMeta}>
-                  {manager.startMonth ? `Responsibility from ${formatMonth(manager.startMonth)}` : "Existing manager · start month not recorded"}
-                  {manager.waitingForSettlement ? " · Waiting for previous settlement" : ""}
-                </span>
-              </div>
-              <span className={`${styles.statusBadge} ${styles[`status_${manager.status}`] || ""}`}>
-                {STATUS_LABELS[manager.status] || "Active"}
-              </span>
-            </article>
-          ))}
-        </div>
+          {visibleManagers.length > 0 ? (
+            <div className={styles.managerList}>
+              {visibleManagers.map((manager) => (
+                <article className={styles.managerCard} key={manager.assignmentId || manager.accountId}>
+                  <div className={styles.personIcon}><UserRound size={20} /></div>
+                  <div className={styles.managerCopy}>
+                    <strong>{manager.name}</strong>
+                    <span className={styles.personMeta}>
+                      {formatPersonMeta(manager) || (manager.role === "admin" ? manager.loginId : "Member details unavailable")}
+                    </span>
+                    <span className={styles.assignmentMeta}>
+                      {manager.assignmentBlock
+                        ? `Block ${manager.assignmentBlock} · Responsibility from ${formatMonth(manager.startMonth)}`
+                        : "Existing manager · start month not recorded"}
+                      {manager.waitingForSettlement ? " · Waiting for previous settlement" : ""}
+                    </span>
+                  </div>
+                  {manager.assignmentId && manager.startMonth >= (data?.currentMonth || "") && (
+                    <button
+                      type="button"
+                      className={`${styles.secondaryButton} ${styles.replaceButton}`}
+                      onClick={() => openReplaceDialog(manager)}
+                    >
+                      Replace
+                    </button>
+                  )}
+                  <span className={`${styles.statusBadge} ${styles[`status_${manager.status}`] || ""}`}>
+                    {STATUS_LABELS[manager.status] || "Active"}
+                  </span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.stateCard}>
+              <BriefcaseBusiness size={22} />
+              <strong>No assignments for {formatMonth(viewMonth)}</strong>
+              <span>Use Add Manager to assign an existing member or administrator to either block.</span>
+            </div>
+          )}
+        </>
       )}
 
       {showAddDialog && (
@@ -206,8 +279,8 @@ function ManagerManagement({ onBack }) {
           <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="add-manager-title">
             <header className={styles.dialogHeader}>
               <div>
-                <span className={styles.eyebrow}>NEW ASSIGNMENT</span>
-                <h2 id="add-manager-title">Add Manager</h2>
+                <span className={styles.eyebrow}>{replacingAssignment ? "REPLACE ASSIGNMENT" : "NEW ASSIGNMENT"}</span>
+                <h2 id="add-manager-title">{replacingAssignment ? "Replace Manager" : "Add Manager"}</h2>
               </div>
               <button type="button" className={styles.closeButton} onClick={closeAddDialog} aria-label="Close dialog" disabled={saving}>
                 <X size={19} />
@@ -217,7 +290,25 @@ function ManagerManagement({ onBack }) {
             {!reviewing ? (
               <form onSubmit={reviewAssignment} className={styles.assignmentForm}>
                 <section className={styles.formSection}>
-                  <h3><span>1</span> Select a person</h3>
+                  <h3><span>1</span> Choose a block</h3>
+                  <label className={styles.monthField}>
+                    <span>Manager responsibility</span>
+                    <select
+                      value={selectedBlock}
+                      onChange={(event) => setSelectedBlock(event.target.value)}
+                      disabled={Boolean(replacingAssignment)}
+                    >
+                      <option value="A">Block A Manager</option>
+                      <option value="B">Block B Manager</option>
+                    </select>
+                  </label>
+                  {replacingAssignment && (
+                    <p className={styles.helpText}>Replacement keeps the original block and start month.</p>
+                  )}
+                </section>
+
+                <section className={styles.formSection}>
+                  <h3><span>2</span> Select a person</h3>
                   <p className={styles.helpText}>Choose an existing active member, current manager, or administrator.</p>
                   <div className={styles.candidateList}>
                     {candidates.map((candidate) => {
@@ -249,7 +340,7 @@ function ManagerManagement({ onBack }) {
                 </section>
 
                 <section className={styles.formSection}>
-                  <h3><span>2</span> Responsibility start month</h3>
+                  <h3><span>3</span> Responsibility start month</h3>
                   <label className={styles.monthField}>
                     <span><CalendarDays size={16} /> Select month and year</span>
                     <input
@@ -257,6 +348,7 @@ function ManagerManagement({ onBack }) {
                       value={startMonth}
                       min={data?.currentMonth}
                       onChange={(event) => setStartMonth(event.target.value)}
+                      disabled={Boolean(replacingAssignment)}
                       required
                     />
                   </label>

@@ -121,6 +121,33 @@
   gap: 10px;
 }
 
+.viewMonth {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: var(--dash-text-soft, #4f6279);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.viewMonth > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewMonth input {
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--dash-field-border, #c9dbee);
+  border-radius: 9px;
+  background: var(--dash-field-bg, #f8fbff);
+  color: var(--dash-field-text, #1f2f45);
+  font: inherit;
+}
+
 .managerCard {
   min-width: 0;
   display: flex;
@@ -151,6 +178,12 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.replaceButton {
+  min-height: 34px;
+  padding: 7px 10px;
+  flex: 0 0 auto;
 }
 
 .managerCopy > strong {
@@ -468,7 +501,7 @@
   font-weight: 700;
 }
 
-.monthField input {
+.monthField :is(input, select) {
   width: 100%;
   min-height: 44px;
   padding: 9px 11px;
@@ -639,6 +672,10 @@
 
   .managerCopy {
     flex-basis: calc(100% - 54px);
+  }
+
+  .replaceButton {
+    margin-left: 54px;
   }
 
   .statusBadge {

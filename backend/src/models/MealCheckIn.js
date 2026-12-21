@@ -17,6 +17,7 @@ const checkInEntrySchema = new mongoose.Schema(
     name: { type: String, required: true },
     room: { type: String, default: "" },
     block: { type: String, enum: ["A", "B"], required: true },
+    requestCreatedAt: { type: Date, default: null },
     expected: { type: checkInValuesSchema, required: true },
     actual: { type: checkInValuesSchema, required: true },
     managerModified: { type: Boolean, default: false },

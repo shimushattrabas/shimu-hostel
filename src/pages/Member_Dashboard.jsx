@@ -30,6 +30,7 @@ import ManagerHome from "./manager/ManagerHome";
 import ManagerManagement from "./manager/ManagerManagement";
 import ManagerMealManagement from "./manager/ManagerMealManagement";
 import ManagerCheckIns from "./manager/ManagerCheckIns";
+import ManagerMealBalance from "./manager/ManagerMealBalance";
 import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
 import ViewMembers from "./admin/ViewMembers";
@@ -383,6 +384,8 @@ function Dashboard({
   const managerAction = activeTab === "manager"
     ? (requestedSection === "manager" ? (action || "menu") : "menu")
     : undefined;
+  const isManagerMealBalanceAction = ["meal-balance", "meal-funds", "meal-funds-details"]
+    .includes(managerAction);
   const adminAction = activeTab === "admin"
     ? (requestedSection === "admin" ? (action || "menu") : "menu")
     : undefined;
@@ -560,7 +563,13 @@ function Dashboard({
             onBack={() => handleNavigation("home")}
           />
         ) : activeTab === "manager" ? (
-          isAdmin ? (
+          isManagerMealBalanceAction ? (
+            <ManagerMealBalance
+              key={pageKey}
+              apiBase={apiBase}
+              onBack={() => navigateTo(`${basePath}/manager`)}
+            />
+          ) : isAdmin ? (
             <ManagerManagement
               key={pageKey}
               action={managerAction}
@@ -576,6 +585,7 @@ function Dashboard({
                 key={pageKey}
                 onOpenMealManagement={() => navigateTo(`${basePath}/manager/meal-management`)}
                 onOpenCheckIns={() => navigateTo(`${basePath}/manager/check-ins`)}
+                onOpenMealBalance={() => navigateTo(`${basePath}/manager/meal-balance`)}
               />
             ) : managerAction === "check-ins" ? (
               <ManagerCheckIns

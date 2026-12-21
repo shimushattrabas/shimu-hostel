@@ -255,6 +255,14 @@ export const getMemberMealHistoryData = async ({ account, monthKey, now = new Da
     const date = `${monthKey}-${String(day).padStart(2, "0")}`;
     const record = recordByDate.get(date) || null;
     const { slots, overallStatus } = summarizeDay(record);
+    const dayMealCount = Object.values(slots).reduce(
+      (sum, slot) => sum + (slot.status === "verified" ? Number(slot.mealCount || 0) : 0),
+      0
+    );
+    const dayRiceCount = Object.values(slots).reduce(
+      (sum, slot) => sum + (slot.status === "verified" ? Number(slot.riceCount || 0) : 0),
+      0
+    );
 
     days.push({
       date,
@@ -263,6 +271,8 @@ export const getMemberMealHistoryData = async ({ account, monthKey, now = new Da
       isExpectedDate: date >= expectedStart && date <= expectedEnd,
       isFutureDate: date > todayKey,
       overallStatus,
+      mealCount: dayMealCount,
+      riceCount: dayRiceCount,
       slots,
     });
   }

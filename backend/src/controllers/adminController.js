@@ -13,6 +13,7 @@ import {
 import {
   createManagerAssignment,
   getManagerManagementData,
+  replaceManagerAssignment,
 } from "../services/managerAssignmentService.js";
 
 // Promote an existing Member to Admin
@@ -416,6 +417,7 @@ export const addManagerAssignment = async (req, res) => {
     const result = await createManagerAssignment({
       accountId: req.body?.accountId,
       startMonth: req.body?.startMonth,
+      block: req.body?.block,
       createdBy: req.account._id,
     });
     return res.status(201).json(result);
@@ -425,6 +427,24 @@ export const addManagerAssignment = async (req, res) => {
     return res.status(status).json({
       success: false,
       message: status === 500 ? "Unable to create manager assignment" : error.message,
+    });
+  }
+};
+
+export const replaceManagerAssignmentController = async (req, res) => {
+  try {
+    const result = await replaceManagerAssignment({
+      assignmentId: req.params.assignmentId,
+      accountId: req.body?.accountId,
+      replacedBy: req.account._id,
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    const status = error.statusCode || 500;
+    if (status === 500) console.error("Replace Manager Assignment Error:", error.message);
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to replace manager assignment" : error.message,
     });
   }
 };

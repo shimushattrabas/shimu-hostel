@@ -108,6 +108,133 @@
   border-color: var(--dash-primary-mid, #a9d5b5);
 }
 
+.themeBreakfast {
+  --meal-accent: #3f8f54;
+  --meal-soft: #edf7ef;
+  --meal-border: #bee0c6;
+}
+
+.themeLunch {
+  --meal-accent: #a66e16;
+  --meal-soft: #fff6df;
+  --meal-border: #ead69f;
+}
+
+.themeDinner {
+  --meal-accent: #397fa8;
+  --meal-soft: #edf6fb;
+  --meal-border: #bdd8e8;
+}
+
+.themeBreakfast .cardTop,
+.themeLunch .cardTop,
+.themeDinner .cardTop {
+  box-shadow: inset 4px 0 var(--meal-accent);
+}
+
+.themeBreakfast .cardTitleRow > strong,
+.themeLunch .cardTitleRow > strong,
+.themeDinner .cardTitleRow > strong {
+  color: var(--meal-accent);
+}
+
+.themeBreakfast .detailPanel,
+.themeLunch .detailPanel,
+.themeDinner .detailPanel {
+  border-top-color: var(--meal-border);
+  background: var(--meal-soft);
+}
+
+.themeBreakfast .checkControl,
+.themeLunch .checkControl,
+.themeDinner .checkControl {
+  border-color: var(--meal-border);
+}
+
+.themeBreakfast .checkControl input,
+.themeLunch .checkControl input,
+.themeDinner .checkControl input {
+  accent-color: var(--meal-accent);
+}
+
+.themeBreakfast .checkControlOff,
+.themeLunch .checkControlOff,
+.themeDinner .checkControlOff {
+  border-color: #dfe3e0;
+  background: #f7f6f2;
+  color: #68716c;
+}
+
+.themeBreakfast .checkControlChecked,
+.themeLunch .checkControlChecked,
+.themeDinner .checkControlChecked {
+  border-color: var(--meal-accent);
+  background: var(--meal-soft);
+}
+
+.themeBreakfast .checkControl input:checked + span,
+.themeLunch .checkControl input:checked + span,
+.themeDinner .checkControl input:checked + span {
+  color: var(--meal-accent);
+}
+
+.themeBreakfast .checkControlUnavailable,
+.themeLunch .checkControlUnavailable,
+.themeDinner .checkControlUnavailable {
+  border-color: #dfe3e0;
+  background: #f1f3f2;
+  color: #68716c;
+}
+
+.themeBreakfast .checkControlUnavailable input:disabled,
+.themeLunch .checkControlUnavailable input:disabled,
+.themeDinner .checkControlUnavailable input:disabled {
+  accent-color: #8c9690;
+}
+
+.themeBreakfast .checkControlUnavailable input:disabled + span,
+.themeLunch .checkControlUnavailable input:disabled + span,
+.themeDinner .checkControlUnavailable input:disabled + span {
+  color: #68716c;
+}
+
+.themeBreakfast .mealTypeLabel,
+.themeBreakfast .valueLabel,
+.themeLunch .mealTypeLabel,
+.themeLunch .valueLabel,
+.themeDinner .mealTypeLabel,
+.themeDinner .valueLabel {
+  color: var(--meal-accent);
+}
+
+.unavailableBadge {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #dfe3e0;
+  border-radius: 20px;
+  background: #f1f3f2;
+  color: #68716c;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.checkControlUnavailable {
+  border-color: #dfe3e0;
+  background: #f1f3f2;
+  color: #68716c;
+  cursor: not-allowed;
+}
+
+.checkControlOff {
+  cursor: pointer;
+}
+
+.checkControlUnavailable input:disabled {
+  accent-color: #8c9690;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
 .cardTop {
   display: flex;
   align-items: center;

@@ -15,6 +15,13 @@ import {
   getManagerMealCheckIns,
   updateManagerMealCheckIn,
 } from "../controllers/mealCheckInController.js";
+import {
+  addManagerMemberDeposit,
+  editManagerMemberDeposit,
+  getManagerMealBalance,
+  getManagerMemberMealBalanceDetail,
+  removeManagerMemberDeposit,
+} from "../controllers/managerMealBalanceController.js";
 
 const router = express.Router();
 
@@ -32,5 +39,10 @@ router.route("/check-ins/:id")
   .get(authMiddleware, getManagerMealCheckIn)
   .put(authMiddleware, updateManagerMealCheckIn);
 router.post("/check-ins/:id/confirm", authMiddleware, confirmManagerMealCheckIn);
+router.get("/meal-balance", authMiddleware, getManagerMealBalance);
+router.get("/meal-balance/:memberId", authMiddleware, getManagerMemberMealBalanceDetail);
+router.post("/meal-balance/:memberId/deposits", authMiddleware, addManagerMemberDeposit);
+router.put("/meal-balance/:memberId/deposits/:depositId", authMiddleware, editManagerMemberDeposit);
+router.delete("/meal-balance/:memberId/deposits/:depositId", authMiddleware, removeManagerMemberDeposit);
 
 export default router;

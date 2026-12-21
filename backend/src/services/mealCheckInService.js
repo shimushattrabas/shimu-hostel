@@ -11,6 +11,7 @@ import {
   getMealBusinessDate,
   MEAL_SLOT_IDS,
 } from "../utils/mealSetup.js";
+import { resolveStoredImagePath } from "../utils/profileImage.js";
 
 let lastSchedulerSignature = "";
 
@@ -79,18 +80,25 @@ const syncOnePendingCheckIn = async ({
             guestMealCount: prior.actual.guestMealCount || 0,
             guestRiceCount: prior.actual.guestRiceCount || 0,
           }
-            : { mealCount: 0, riceCount: 0, guestMealCount: 0, guestRiceCount: 0 };
+            : expected;
+      const request = requestByUser.get(userId);
       return {
         user: user._id,
         memberId: user.memberId,
         name: user.name,
         room: user.room || "",
         block,
+        requestCreatedAt: request?.createdAt || null,
         expected,
         actual,
         managerModified: Boolean(prior?.managerModified && !actualLocked),
         actualLocked,
       };
+    }).sort((a, b) => {
+      const aTime = a.requestCreatedAt ? new Date(a.requestCreatedAt).getTime() : 0;
+      const bTime = b.requestCreatedAt ? new Date(b.requestCreatedAt).getTime() : 0;
+      if (aTime !== bTime) return aTime - bTime;
+      return 0;
     });
 
     if (!existing) {
@@ -130,9 +138,9 @@ export const syncMealCheckInsForDate = async ({
   if (!availableSlots.length) return [];
 
   const users = await UserModel.find({ status: "active", isDemo })
-    .select("memberId name block room weeklyMealSetup weeklyRiceSetup")
+    .select("memberId name block room weeklyMealSetup weeklyRiceSetup mealPause")
     .lean();
-  await Promise.all(users.map((user) => EnsureRequest({
+  const ensuredRequests = await Promise.all(users.map((user) => EnsureRequest({
     user,
     date,
     isDemo,
@@ -140,11 +148,14 @@ export const syncMealCheckInsForDate = async ({
   })));
 
   const userIds = users.map((user) => user._id);
-  const [requests, records] = await Promise.all([
-    RequestModel.find({ user: { $in: userIds }, date, isDemo }).lean(),
-    RecordModel.find({ user: { $in: userIds }, date, isDemo }).lean(),
-  ]);
-  const requestByUser = new Map(requests.map((request) => [String(request.user), request]));
+  const records = await RecordModel.find({ user: { $in: userIds }, date, isDemo }).lean();
+  const requestByUser = new Map(users.map((user, index) => {
+    const request = ensuredRequests[index];
+    if (!request) {
+      throw new Error(`Daily meal request was not available for ${user.memberId}.`);
+    }
+    return [String(user._id), request];
+  }));
   const recordByUser = new Map(records.map((record) => [String(record.user), record]));
   const usersByBlock = new Map([["A", []], ["B", []]]);
   for (const user of users) {
@@ -198,16 +209,16 @@ export const startMealCheckInScheduler = () => {
 };
 
 const sumEntryValues = (entries, key) => entries.reduce((sum, entry) => (
-  sum + (entry.actualLocked ? 0 : (entry.actual[key] || 0))
+  sum + (entry.actual[key] || 0)
 ), 0);
 
 const sumExpectedValues = (entries, key) => entries.reduce((sum, entry) => (
-  sum + (entry.actualLocked ? 0 : (entry.expected[key] || 0))
+  sum + (entry.expected[key] || 0)
 ), 0);
 
 const summarizeCheckIn = (checkIn) => {
   const entries = checkIn.entries || [];
-  const activeEntries = entries.filter((entry) => !entry.actualLocked);
+  const activeEntries = entries;
   return {
     id: String(checkIn._id),
     activityType: checkIn.activityType,
@@ -219,16 +230,16 @@ const summarizeCheckIn = (checkIn) => {
     expectedTotals: {
       members: activeEntries.filter((entry) => entry.expected.mealCount > 0).length,
       meals: sumExpectedValues(entries, "mealCount"),
-      rice: entries.reduce((sum, entry) => sum + (entry.actualLocked ? 0 : entry.expected.riceCount || 0), 0),
+      rice: entries.reduce((sum, entry) => sum + (entry.expected.riceCount || 0), 0),
       guestMeals: sumExpectedValues(entries, "guestMealCount"),
-      guestRice: entries.reduce((sum, entry) => sum + (entry.actualLocked ? 0 : entry.expected.guestRiceCount || 0), 0),
+      guestRice: entries.reduce((sum, entry) => sum + (entry.expected.guestRiceCount || 0), 0),
     },
     actualTotals: {
       members: activeEntries.filter((entry) => entry.actual.mealCount > 0).length,
       meals: sumEntryValues(entries, "mealCount"),
-      rice: entries.reduce((sum, entry) => sum + (entry.actualLocked ? 0 : entry.actual.riceCount || 0), 0),
+      rice: entries.reduce((sum, entry) => sum + (entry.actual.riceCount || 0), 0),
       guestMeals: sumEntryValues(entries, "guestMealCount"),
-      guestRice: entries.reduce((sum, entry) => sum + (entry.actualLocked ? 0 : entry.actual.guestRiceCount || 0), 0),
+      guestRice: entries.reduce((sum, entry) => sum + (entry.actual.guestRiceCount || 0), 0),
     },
   };
 };
@@ -276,16 +287,25 @@ export const getMealCheckInDetails = async ({
   const users = userIds.length
     ? await UserModel.find({ _id: { $in: userIds } }).select("_id profileImage").lean()
     : [];
-  const profileImages = new Map(users.map((user) => [String(user._id), user.profileImage || ""]));
+  const profileImages = new Map(users.map((user) => [
+    String(user._id),
+    resolveStoredImagePath(user.profileImage || ""),
+  ]));
   return {
     ...summarizeCheckIn(checkIn),
-    entries: checkIn.entries.map((entry) => ({
+    entries: [...checkIn.entries].sort((a, b) => {
+      const aTime = a.requestCreatedAt ? new Date(a.requestCreatedAt).getTime() : 0;
+      const bTime = b.requestCreatedAt ? new Date(b.requestCreatedAt).getTime() : 0;
+      if (aTime !== bTime) return aTime - bTime;
+      return 0;
+    }).map((entry) => ({
       userId: String(entry.user?._id || entry.user),
       profileImage: profileImages.get(String(entry.user?._id || entry.user)) || "",
       memberId: entry.memberId,
       name: entry.name,
       room: entry.room,
       block: entry.block,
+      requestCreatedAt: entry.requestCreatedAt || null,
       expected: {
         mealCount: entry.expected.mealCount,
         riceCount: entry.expected.riceCount,
@@ -342,6 +362,7 @@ export const updateMealCheckIn = async ({
   updatedAt,
   CheckInModel = MealCheckIn,
   RecordModel = MealRecord,
+  UserModel = User,
 }) => {
   if (!Array.isArray(submittedEntries)) throw checkInError("Member check-in data is required.");
   const checkIn = await findAuthorizedCheckIn({ account, id, CheckInModel });
@@ -413,7 +434,7 @@ export const updateMealCheckIn = async ({
   if (result.modifiedCount !== 1) {
     throw checkInError("This check-in changed. Reload it before saving.", 409);
   }
-  return getMealCheckInDetails({ account, id, CheckInModel });
+  return getMealCheckInDetails({ account, id, CheckInModel, UserModel });
 };
 
 const getRecordStatus = (record) => {

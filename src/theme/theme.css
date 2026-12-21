@@ -191,7 +191,6 @@ body {
   [class*="vm-directory"],
   [class*="vm-state"],
   [class*="vm-edit-inline"],
-  [class*="profileDetailsWrap"],
   [class*="infoSection"],
   [class*="formCard"],
   [class*="securityForm"],
@@ -204,7 +203,6 @@ body {
   [class*="mealSlotEditor"],
   [class*="guestEditor"],
   [class*="memberEditor"],
-  [class*="memberGrid"],
   [class*="profileHeroCard"],
   [class*="stateCard"],
   [class*="dayCard"],
@@ -216,7 +214,6 @@ body {
   [class*="recordsBox"],
   [class*="recordsTable"],
   [class*="memberCard"],
-  [class*="memberGrid"],
   [class*="summaryCard"],
   [class*="statItem"],
   [class*="statCard"],
@@ -246,8 +243,8 @@ body {
   [class*="Popover"],
   [class*="modalCard"],
   [class*="ModalCard"],
-  [class*="menu"],
-  [class*="Menu"]
+  [class*="menu"]:not([class*="securityMenu"]),
+  [class*="Menu"]:not([class*="securityMenu"])
 ) {
   background-color: var(--dash-surface, var(--app-surface));
   border-color: var(--dash-border, var(--app-border));
@@ -276,6 +273,13 @@ body {
 ) {
   background-color: var(--dash-surface-raised, var(--app-surface-raised));
   border-color: var(--dash-border, var(--app-border));
+}
+
+:root[data-theme="dark"] .dashboard-layout .admin-card-list,
+:root[data-theme="dark"] .dashboard-layout [class*="securityMenu"] {
+  background-color: transparent;
+  border-color: transparent;
+  color: inherit;
 }
 
 :root[data-theme="dark"] .dashboard-layout :is(

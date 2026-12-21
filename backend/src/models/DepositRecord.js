@@ -12,7 +12,14 @@ const depositRecordSchema = new mongoose.Schema(
     amount: {
       type: Number,
       required: true,
-      min: 0,
+      min: 0.01,
+    },
+
+    idempotencyKey: {
+      type: String,
+      trim: true,
+      maxlength: 128,
+      default: undefined,
     },
 
     // Deposit date (YYYY-MM-DD). Current-month totals are computed from this date.
@@ -38,6 +45,10 @@ const depositRecordSchema = new mongoose.Schema(
 
 depositRecordSchema.index({ user: 1, date: 1, isDemo: 1 });
 depositRecordSchema.index({ isDemo: 1, date: 1 });
+depositRecordSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } } }
+);
 
 const DepositRecord = mongoose.model("DepositRecord", depositRecordSchema);
 

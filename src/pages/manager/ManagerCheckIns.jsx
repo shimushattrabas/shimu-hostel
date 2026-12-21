@@ -78,7 +78,6 @@ const entrySignature = (entries) => JSON.stringify(entries.map((entry) => ({
 })));
 
 const getTotals = (entries, key) => entries.reduce((totals, entry) => {
-  if (entry.actualLocked) return totals;
   for (const field of ["mealCount", "riceCount", "guestMealCount", "guestRiceCount"]) {
     totals[field] += Number(entry[key]?.[field] || 0);
   }
@@ -156,7 +155,11 @@ function ManagerCheckIns({ onBack }) {
     try {
       const data = await apiRequest(`/api/manager/check-ins/${id}`);
       setActive(data.checkIn);
-      setDraftEntries(data.checkIn.entries);
+      setDraftEntries([...data.checkIn.entries].sort((a, b) => {
+        const aTime = a.requestCreatedAt ? new Date(a.requestCreatedAt).getTime() : 0;
+        const bTime = b.requestCreatedAt ? new Date(b.requestCreatedAt).getTime() : 0;
+        return aTime === bTime ? 0 : aTime - bTime;
+      }));
     } catch (err) {
       setError(err?.data?.message || err.message || "Unable to open this check-in.");
     } finally {
@@ -164,7 +167,7 @@ function ManagerCheckIns({ onBack }) {
     }
   };
 
-  const updateEntry = (userId, field, value) => {
+  const updateEntry = (userId, field, value, related = {}) => {
     setDraftEntries((current) => current.map((entry) => (
       entry.userId === userId
         ? {
@@ -172,6 +175,7 @@ function ManagerCheckIns({ onBack }) {
           actual: {
             ...entry.actual,
             [field]: value,
+            ...related,
             ...(field === "mealCount" && value === 0 ? { riceCount: 0 } : {}),
             ...(field === "guestMealCount" && value === 0 ? { guestRiceCount: 0 } : {}),
           },
@@ -296,8 +300,9 @@ function ManagerCheckIns({ onBack }) {
           {checkIns.map((checkIn) => {
             const expanded = active?.id === checkIn.id;
             const detailLoading = loadingDetailId === checkIn.id;
+            const mealTheme = styles[`theme${checkIn.mealSlot?.charAt(0).toUpperCase()}${checkIn.mealSlot?.slice(1)}`] || "";
             return (
-              <article className={styles.checkInCard} key={checkIn.id}>
+              <article className={`${styles.checkInCard} ${mealTheme}`} key={checkIn.id}>
                 <div className={styles.cardTop}>
                   <button
                     type="button"
@@ -399,8 +404,10 @@ function ManagerCheckIns({ onBack }) {
                                 </div>
                                 {entry.actualLocked ? (
                                   <span className={styles.lockedBadge}><CheckCheck size={13} /> Already recorded</span>
-                                ) : (
+                                ) : entry.expected.mealCount > 0 ? (
                                   <span className={styles.pendingBadge}>Pending</span>
+                                ) : (
+                                  <span className={styles.unavailableBadge}>Meal off</span>
                                 )}
                               </div>
                               <div className={styles.valuesGrid}>
@@ -413,7 +420,15 @@ function ManagerCheckIns({ onBack }) {
                                 </div>
                                 <div className={styles.actualValues}>
                                   <span className={styles.mealTypeLabel}>{MEAL_LABELS[active.mealSlot] || "Meal"}</span>
-                                  <label className={styles.checkControl}>
+                                  <label className={[
+                                    styles.checkControl,
+                                    entry.actual.mealCount > 0 ? styles.checkControlChecked : "",
+                                    entry.actualLocked
+                                      ? styles.checkControlUnavailable
+                                      : !(entry.expected.mealCount > 0)
+                                        ? styles.checkControlOff
+                                        : "",
+                                  ].join(" ")}>
                                     <input
                                       type="checkbox"
                                       checked={entry.actual.mealCount > 0}
@@ -421,10 +436,11 @@ function ManagerCheckIns({ onBack }) {
                                       onChange={(event) => updateEntry(
                                         entry.userId,
                                         "mealCount",
-                                        event.target.checked ? Math.max(entry.actual.mealCount, 1) : 0
+                                        event.target.checked ? Math.max(entry.expected.mealCount || 1, 1) : 0,
+                                        event.target.checked ? { riceCount: entry.expected.riceCount || 0 } : {}
                                       )}
                                     />
-                                    <span>Meal served</span>
+                                    <span>{entry.actualLocked ? "Already recorded" : "Meal served"}</span>
                                   </label>
                                   {entry.actual.mealCount > 0 && (
                                     <div className={styles.controlField}>
@@ -440,7 +456,11 @@ function ManagerCheckIns({ onBack }) {
                                     </div>
                                   )}
 
-                                  <label className={styles.checkControl}>
+                                  <label className={[
+                                    styles.checkControl,
+                                    entry.actual.guestMealCount > 0 ? styles.checkControlChecked : "",
+                                    entry.actualLocked ? styles.checkControlUnavailable : "",
+                                  ].join(" ")}>
                                     <input
                                       type="checkbox"
                                       checked={entry.actual.guestMealCount > 0}

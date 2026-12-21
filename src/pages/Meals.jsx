@@ -44,7 +44,7 @@ const actions = [
   {
     id: "history",
     title: "Meal History",
-    description: "Meal History is currently under development.",
+    description: "See your meals and rice in a simple monthly calendar.",
     Icon: History,
   },
 ];

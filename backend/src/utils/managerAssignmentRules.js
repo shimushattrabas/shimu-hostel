@@ -11,7 +11,9 @@ export const isValidManagerMonth = (month) => {
 };
 
 export const getManagerAssignmentStatus = ({ assignment, currentMonth }) => {
-  if (assignment.settledAt) return "completed";
+  if (assignment.settledAt) {
+    return assignment.closureReason === "replaced" ? "replaced" : "completed";
+  }
   if (!assignment.activatedAt) return "scheduled";
 
   const activatedMonth = getDateKeyInTimeZone(assignment.activatedAt, "Asia/Dhaka").slice(0, 7);

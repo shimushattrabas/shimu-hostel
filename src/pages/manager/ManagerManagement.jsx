@@ -42,9 +42,9 @@ const MENU_ITEMS = [
     Icon: ShoppingBasket,
   },
   {
-    id: "meal-funds",
-    title: "Add Meal Funds",
-    text: "Open member profiles and prepare meal fund deposit details.",
+    id: "meal-balance",
+    title: "Meal Balance",
+    text: "Review member deposits and manage meal funds.",
     Icon: HandCoins,
   },
   {

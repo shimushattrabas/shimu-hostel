@@ -51,8 +51,8 @@ export const MEAL_PAGES = {
     title: "Meal History",
     Icon: History,
     eyebrow: "MEALS",
-    intro: "Meal History is being prepared and is not available yet.",
-    emptyTitle: "Meal History is not yet available",
-    emptyText: "Confirmed meal records remain available through your existing meal records and accounting views.",
+    intro: "View your confirmed meals and rice in a simple calendar.",
+    emptyTitle: "No meal history available",
+    emptyText: "Confirmed meal records will appear here after a manager confirms them.",
   },
 };

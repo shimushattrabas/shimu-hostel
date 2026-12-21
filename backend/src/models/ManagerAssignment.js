@@ -12,6 +12,11 @@ const managerAssignmentSchema = new mongoose.Schema(
       required: true,
       match: /^\d{4}-(0[1-9]|1[0-2])$/,
     },
+    block: {
+      type: String,
+      enum: ["A", "B"],
+      required: true,
+    },
     activatedAt: {
       type: Date,
       default: null,
@@ -30,11 +35,19 @@ const managerAssignmentSchema = new mongoose.Schema(
       ref: "Account",
       default: null,
     },
+    closureReason: {
+      type: String,
+      enum: ["settled", "replaced"],
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
-managerAssignmentSchema.index({ startMonth: 1 }, { unique: true });
+managerAssignmentSchema.index(
+  { startMonth: 1, block: 1 },
+  { unique: true, partialFilterExpression: { settledAt: null } }
+);
 managerAssignmentSchema.index(
   { account: 1 },
   { unique: true, partialFilterExpression: { settledAt: null } }

@@ -21,10 +21,12 @@ test("validates responsibility month keys", () => {
 test("reports scheduled, active, and settlement-pending responsibility", () => {
   const scheduled = { activatedAt: null, settledAt: null };
   const active = { activatedAt: new Date("2026-12-01T00:00:00.000Z"), settledAt: null };
+  const replaced = { activatedAt: null, settledAt: new Date("2026-12-15T00:00:00.000Z"), closureReason: "replaced" };
 
   assert.equal(getManagerAssignmentStatus({ assignment: scheduled, currentMonth: "2026-12" }), "scheduled");
   assert.equal(getManagerAssignmentStatus({ assignment: active, currentMonth: "2026-12" }), "active");
   assert.equal(getManagerAssignmentStatus({ assignment: active, currentMonth: "2027-01" }), "awaiting_settlement");
+  assert.equal(getManagerAssignmentStatus({ assignment: replaced, currentMonth: "2026-12" }), "replaced");
 });
 
 test("manager activation promotes members but preserves administrator role", () => {

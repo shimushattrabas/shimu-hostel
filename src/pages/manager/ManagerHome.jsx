@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BriefcaseBusiness, ClipboardCheck, Utensils } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, ClipboardCheck, HandCoins, Utensils } from "lucide-react";
 
 import styles from "../../css/ManagerMealManagement.module.css";
 
-function ManagerHome({ onOpenMealManagement, onOpenCheckIns }) {
+function ManagerHome({ onOpenMealManagement, onOpenCheckIns, onOpenMealBalance }) {
   return (
     <motion.section
       className={styles.page}
@@ -45,6 +45,18 @@ function ManagerHome({ onOpenMealManagement, onOpenCheckIns }) {
           <span className={styles.optionCopy}>
             <strong>Meal Management</strong>
             <small>Manage personal meal information and view member meal records.</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
+          onClick={onOpenMealBalance}
+        >
+          <span className={styles.optionIcon}><HandCoins size={21} /></span>
+          <span className={styles.optionCopy}>
+            <strong>Meal Balance</strong>
+            <small>Review member deposits and manage meal funds.</small>
           </span>
           <ArrowRight size={19} className={styles.optionArrow} />
         </button>

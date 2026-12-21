@@ -521,7 +521,7 @@
 
 .vm-group {
   padding: 15px 0 2px;
-  border-top: 1px solid #e8eff7;
+  border-top: 1px solid var(--dash-border, #e8eff7);
 }
 
 .vm-group-head {
