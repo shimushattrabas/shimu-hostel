@@ -48,6 +48,12 @@ const MENU_ITEMS = [
     Icon: HandCoins,
   },
   {
+    id: "meal-expenses",
+    title: "Meal Expenses",
+    text: "Record cash and credit purchases and review meal expense history.",
+    Icon: ReceiptText,
+  },
+  {
     id: "monthly-bill",
     title: "Confirm Monthly Bill",
     text: "Review month-based bill sections and prepare confirmation details.",

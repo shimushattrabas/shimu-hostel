@@ -23,6 +23,15 @@ import {
   removeManagerMemberDeposit,
 } from "../controllers/managerMealBalanceController.js";
 import {
+  addManagerMealExpense,
+  addManagerMealMarket,
+  editManagerMealExpense,
+  editManagerMealMarket,
+  getManagerMealExpenses,
+  removeManagerMealMarket,
+  removeManagerMealExpense,
+} from "../controllers/managerMealExpenseController.js";
+import {
   addManagerAssignmentAsManager,
   getManagerAssignmentOptionsController,
 } from "../controllers/managerAssignmentController.js";
@@ -48,6 +57,16 @@ router.get("/meal-balance/:memberId", authMiddleware, getManagerMemberMealBalanc
 router.post("/meal-balance/:memberId/deposits", authMiddleware, addManagerMemberDeposit);
 router.put("/meal-balance/:memberId/deposits/:depositId", authMiddleware, editManagerMemberDeposit);
 router.delete("/meal-balance/:memberId/deposits/:depositId", authMiddleware, removeManagerMemberDeposit);
+router.route("/meal-expenses")
+  .get(authMiddleware, getManagerMealExpenses)
+  .post(authMiddleware, addManagerMealExpense);
+router.route("/meal-expenses/:expenseId")
+  .put(authMiddleware, editManagerMealExpense)
+  .delete(authMiddleware, removeManagerMealExpense);
+router.post("/meal-markets", authMiddleware, addManagerMealMarket);
+router.route("/meal-markets/:marketId")
+  .put(authMiddleware, editManagerMealMarket)
+  .delete(authMiddleware, removeManagerMealMarket);
 router.get("/manager-assignments", authMiddleware, getManagerAssignmentOptionsController);
 router.post("/manager-assignments", authMiddleware, addManagerAssignmentAsManager);
 

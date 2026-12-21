@@ -306,15 +306,15 @@ function ManagerMealBalance({ apiBase = "/api/manager", onBack }) {
             />
             <SummaryCard
               label="Meal Expenses"
-              value="Not tracked"
-              detail="Expense records are not available"
+              value={overview ? formatMoney(overview.summary?.mealExpenses) : "—"}
+              detail={overview ? `Cash ${formatMoney(overview.summary?.cashExpenses)} · Credit ${formatMoney(overview.summary?.creditExpenses)}` : "Loading saved expenses"}
               Icon={ReceiptText}
               tone="expenses"
             />
             <SummaryCard
               label="Remaining Balance"
-              value="Unavailable"
-              detail="Requires meal expense records"
+              value={overview ? formatMoney(overview.summary?.remainingBalance) : "—"}
+              detail="Deposits minus cash expenses"
               Icon={CircleDollarSign}
               tone="remaining"
             />
@@ -323,8 +323,8 @@ function ManagerMealBalance({ apiBase = "/api/manager", onBack }) {
           <div className={styles.accountingNote} role="status">
             <Info size={17} />
             <p>
-              Deposits are recorded, but meal expenses are not tracked yet. Available balances and remaining funds
-              cannot be calculated.
+              Cash expenses reduce the available meal funds. Credit expenses are reported separately and do not
+              reduce the meal balance.
             </p>
           </div>
         </>

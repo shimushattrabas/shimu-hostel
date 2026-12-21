@@ -62,10 +62,12 @@ const matchesDeposit = (deposit, filter) => (
   (!filter.idempotencyKey || deposit.idempotencyKey === filter.idempotencyKey)
 );
 
-const createMemoryModels = ({ members = [], deposits = [] } = {}) => {
+const createMemoryModels = ({ members = [], deposits = [], expenses = [] } = {}) => {
   const state = {
     members: structuredClone(members),
     deposits: structuredClone(deposits),
+    expenses: structuredClone(expenses),
+    markets: [],
     nextId: 500,
   };
   const UserModel = {
@@ -111,11 +113,21 @@ const createMemoryModels = ({ members = [], deposits = [] } = {}) => {
       return makeQuery(() => deposit || null);
     },
   };
+  const ExpenseModel = {
+    find(filter) {
+      return makeQuery(() => state.expenses.filter((expense) => expense.isDemo === filter.isDemo));
+    },
+  };
+  const MarketModel = {
+    find(filter) {
+      return makeQuery(() => state.markets.filter((market) => market.isDemo === filter.isDemo));
+    },
+  };
   const startSession = async () => ({
     async withTransaction(callback) { await callback(); },
     async endSession() {},
   });
-  return { state, UserModel, DepositModel, startSession };
+  return { state, UserModel, DepositModel, ExpenseModel, MarketModel, startSession };
 };
 
 const member = (id, block, overrides = {}) => ({
@@ -178,18 +190,25 @@ test("overview includes both blocks and prioritizes the manager's assigned block
       deposit(DEPOSIT_A, USER_A, 125.5, "2026-12-03"),
       deposit(DEPOSIT_B, USER_B, 900, "2026-12-04"),
     ],
+    expenses: [
+      { category: "raw-market", cashAmount: 50, creditAmount: 30, isDemo: false },
+    ],
   });
   const result = await getManagerMealBalanceOverview({
     account: manager(["A"]),
     now: new Date("2026-12-21T10:00:00.000Z"),
     UserModel: models.UserModel,
     DepositModel: models.DepositModel,
+    ExpenseModel: models.ExpenseModel,
+    MarketModel: models.MarketModel,
   });
 
   assert.equal(result.summary.totalDeposited, 1025.5);
-  assert.equal(result.summary.mealExpenses, null);
-  assert.equal(result.summary.remainingBalance, null);
-  assert.equal(result.meta.expenseTrackingAvailable, false);
+  assert.equal(result.summary.mealExpenses, 80);
+  assert.equal(result.summary.cashExpenses, 50);
+  assert.equal(result.summary.creditExpenses, 30);
+  assert.equal(result.summary.remainingBalance, 975.5);
+  assert.equal(result.meta.expenseTrackingAvailable, true);
   assert.deepEqual(result.blocks.map((block) => block.block), ["A", "B"]);
   assert.deepEqual(result.blocks[0].members.map((entry) => entry.id), [USER_A]);
   assert.equal(result.blocks[0].members[0].currentBalance, null);
@@ -205,6 +224,8 @@ test("overview includes both blocks and prioritizes the manager's assigned block
     now: new Date("2026-12-21T10:00:00.000Z"),
     UserModel: models.UserModel,
     DepositModel: models.DepositModel,
+    ExpenseModel: models.ExpenseModel,
+    MarketModel: models.MarketModel,
   });
   assert.deepEqual(adminWithBlockAssignment.blocks.map((block) => block.block), ["B", "A"]);
 
@@ -213,6 +234,8 @@ test("overview includes both blocks and prioritizes the manager's assigned block
     now: new Date("2026-12-21T10:00:00.000Z"),
     UserModel: models.UserModel,
     DepositModel: models.DepositModel,
+    ExpenseModel: models.ExpenseModel,
+    MarketModel: models.MarketModel,
   });
   assert.deepEqual(blockBResult.blocks.map((block) => block.block), ["B", "A"]);
 });
@@ -232,6 +255,8 @@ test("member details use Dhaka current month deposits and return latest deposit 
     now: new Date("2026-12-21T10:00:00.000Z"),
     UserModel: models.UserModel,
     DepositModel: models.DepositModel,
+    ExpenseModel: models.ExpenseModel,
+    MarketModel: models.MarketModel,
   });
 
   assert.equal(result.meta.currentMonth, "2026-12");
@@ -330,6 +355,8 @@ test("denies ordinary members but allows managers to view member details in eith
       account: { role: "member", user: { block: "A" }, isDemo: false },
       UserModel: models.UserModel,
       DepositModel: models.DepositModel,
+      ExpenseModel: models.ExpenseModel,
+      MarketModel: models.MarketModel,
     }),
     { statusCode: 403 }
   );
@@ -338,6 +365,8 @@ test("denies ordinary members but allows managers to view member details in eith
     memberId: USER_B,
     UserModel: models.UserModel,
     DepositModel: models.DepositModel,
+    ExpenseModel: models.ExpenseModel,
+    MarketModel: models.MarketModel,
   });
   assert.equal(otherBlockDetails.member.id, USER_B);
 });
@@ -355,6 +384,8 @@ test("admin accounts require manager responsibilities and retain existing all-bl
     },
     UserModel: models.UserModel,
     DepositModel: models.DepositModel,
+    ExpenseModel: models.ExpenseModel,
+    MarketModel: models.MarketModel,
   });
   assert.deepEqual(result.blocks.map((block) => block.block), ["A", "B"]);
 
