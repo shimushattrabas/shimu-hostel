@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
 
 import DepositRecord from "../models/DepositRecord.js";
+import MealCreditPayment from "../models/MealCreditPayment.js";
 import MealExpense, { MEAL_EXPENSE_CATEGORIES } from "../models/MealExpense.js";
 import MealMarket from "../models/MealMarket.js";
 import User from "../models/User.js";
 import { hasManagerAccess } from "../utils/managerAccess.js";
+import { getMealCreditPaymentOutflow } from "./managerMealCreditPaymentService.js";
 
 const expenseError = (message, statusCode = 400) => {
   const error = new Error(message);
@@ -194,6 +196,7 @@ export const getManagerMealExpenseDashboard = async ({
   DepositModel = DepositRecord,
   ExpenseModel = MealExpense,
   MarketModel = MealMarket,
+  PaymentModel = MealCreditPayment,
 }) => {
   ensureManagerAccess(account);
   const isDemo = Boolean(account.isDemo);
@@ -223,6 +226,10 @@ export const getManagerMealExpenseDashboard = async ({
     (total, deposit) => total + toMinorUnits(deposit.amount, "deposit"),
     0
   );
+  const creditPaymentsMinor = toMinorUnits(await getMealCreditPaymentOutflow({
+    isDemo,
+    PaymentModel,
+  }));
   const marketsByDate = new Map();
   for (const expense of expenses) {
     const market = marketsByDate.get(expense.date) || {
@@ -296,7 +303,9 @@ export const getManagerMealExpenseDashboard = async ({
       totalCashExpenses: totals.totalCashExpenses,
       totalCreditExpenses: totals.totalCreditExpenses,
       currentMealBalance: fromMinorUnits(
-        totalDepositedMinor - toMinorUnits(totals.totalCashExpenses)
+        totalDepositedMinor -
+          toMinorUnits(totals.totalCashExpenses) -
+          creditPaymentsMinor
       ),
     },
     categories: totals.categories,

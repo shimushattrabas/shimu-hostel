@@ -7,6 +7,10 @@ import {
   updateManagerMealMarket,
   updateManagerMealExpense,
 } from "../services/managerMealExpenseService.js";
+import {
+  createManagerMealCreditPayment,
+  getManagerMealCreditPaymentDashboard,
+} from "../services/managerMealCreditPaymentService.js";
 
 const serializeExpense = (expense) => ({
   id: String(expense._id),
@@ -132,5 +136,39 @@ export const removeManagerMealMarket = async (req, res) => {
     return res.status(200).json({ success: true, market: serializeMarket(market) });
   } catch (error) {
     return handleExpenseError(res, error, "Unable to delete market entry");
+  }
+};
+
+export const getManagerMealCreditPayments = async (req, res) => {
+  try {
+    const data = await getManagerMealCreditPaymentDashboard({ account: req.account });
+    return res.status(200).json({ success: true, ...data });
+  } catch (error) {
+    return handleExpenseError(res, error, "Unable to load credit payments");
+  }
+};
+
+export const addManagerMealCreditPayment = async (req, res) => {
+  try {
+    const result = await createManagerMealCreditPayment({
+      account: req.account,
+      payment: req.body,
+      idempotencyKey: req.body?.idempotencyKey,
+    });
+    const payment = result.payment;
+    return res.status(result.duplicate ? 200 : 201).json({
+      success: true,
+      duplicate: result.duplicate,
+      payment: {
+        id: String(payment._id),
+        category: payment.category,
+        date: payment.date,
+        amount: payment.amount,
+        marketId: payment.market ? String(payment.market) : null,
+        createdAt: payment.createdAt,
+      },
+    });
+  } catch (error) {
+    return handleExpenseError(res, error, "Unable to save credit payment");
   }
 };

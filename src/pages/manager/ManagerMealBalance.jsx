@@ -323,8 +323,8 @@ function ManagerMealBalance({ apiBase = "/api/manager", onBack }) {
           <div className={styles.accountingNote} role="status">
             <Info size={17} />
             <p>
-              Cash expenses reduce the available meal funds. Credit expenses are reported separately and do not
-              reduce the meal balance.
+              Cash expenses and credit payments already made reduce available meal funds. Unpaid credit is reported
+              separately and does not reduce the balance.
             </p>
           </div>
         </>

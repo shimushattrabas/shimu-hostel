@@ -474,7 +474,7 @@ function ManagerMealExpenses({ apiBase = "/api/manager", onBack }) {
         <SummaryCard label="Current Meal Balance" value={summary ? formatMoney(summary.currentMealBalance) : "—"} Icon={CircleDollarSign} tone="balance" />
       </section>
       <p className={styles.balanceNote}>
-        Meal balance is recorded deposits minus cash expenses. Credit expenses count toward totals but are not deducted.
+        Meal balance is recorded deposits minus cash expenses and credit payments actually made. Unpaid credit is not deducted.
       </p>
 
       <section className={styles.marketSection} aria-labelledby="market-section-title">

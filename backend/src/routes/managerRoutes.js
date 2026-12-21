@@ -27,7 +27,9 @@ import {
   addManagerMealMarket,
   editManagerMealExpense,
   editManagerMealMarket,
+  getManagerMealCreditPayments,
   getManagerMealExpenses,
+  addManagerMealCreditPayment,
   removeManagerMealMarket,
   removeManagerMealExpense,
 } from "../controllers/managerMealExpenseController.js";
@@ -35,6 +37,13 @@ import {
   addManagerAssignmentAsManager,
   getManagerAssignmentOptionsController,
 } from "../controllers/managerAssignmentController.js";
+import {
+  addManagerRiceContribution,
+  addManagerRiceDistribution,
+  getManagerMemberRice,
+  getManagerRice,
+  getManagerRiceDistributionHistory,
+} from "../controllers/managerRiceController.js";
 
 const router = express.Router();
 
@@ -57,6 +66,12 @@ router.get("/meal-balance/:memberId", authMiddleware, getManagerMemberMealBalanc
 router.post("/meal-balance/:memberId/deposits", authMiddleware, addManagerMemberDeposit);
 router.put("/meal-balance/:memberId/deposits/:depositId", authMiddleware, editManagerMemberDeposit);
 router.delete("/meal-balance/:memberId/deposits/:depositId", authMiddleware, removeManagerMemberDeposit);
+router.get("/rice-management", authMiddleware, getManagerRice);
+router.get("/rice-management/members/:memberId", authMiddleware, getManagerMemberRice);
+router.post("/rice-management/members/:memberId/contributions", authMiddleware, addManagerRiceContribution);
+router.route("/rice-management/distributions")
+  .get(authMiddleware, getManagerRiceDistributionHistory)
+  .post(authMiddleware, addManagerRiceDistribution);
 router.route("/meal-expenses")
   .get(authMiddleware, getManagerMealExpenses)
   .post(authMiddleware, addManagerMealExpense);
@@ -67,6 +82,9 @@ router.post("/meal-markets", authMiddleware, addManagerMealMarket);
 router.route("/meal-markets/:marketId")
   .put(authMiddleware, editManagerMealMarket)
   .delete(authMiddleware, removeManagerMealMarket);
+router.route("/credit-payments")
+  .get(authMiddleware, getManagerMealCreditPayments)
+  .post(authMiddleware, addManagerMealCreditPayment);
 router.get("/manager-assignments", authMiddleware, getManagerAssignmentOptionsController);
 router.post("/manager-assignments", authMiddleware, addManagerAssignmentAsManager);
 

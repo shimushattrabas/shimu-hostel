@@ -9,7 +9,7 @@ import {
   Info,
   Settings,
   BriefcaseBusiness,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
 
 import Meals from "./Meals";
@@ -32,6 +32,8 @@ import ManagerMealManagement from "./manager/ManagerMealManagement";
 import ManagerCheckIns from "./manager/ManagerCheckIns";
 import ManagerMealBalance from "./manager/ManagerMealBalance";
 import ManagerMealExpenses from "./manager/ManagerMealExpenses";
+import ManagerCreditPayments from "./manager/ManagerCreditPayments";
+import ManagerRiceManagement from "./manager/ManagerRiceManagement";
 import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
 import ViewMembers from "./admin/ViewMembers";
@@ -388,6 +390,9 @@ function Dashboard({
   const isManagerMealBalanceAction = ["meal-balance", "meal-funds", "meal-funds-details"]
     .includes(managerAction);
   const isManagerMealExpensesAction = managerAction === "meal-expenses";
+  const isManagerCreditPaymentsAction = managerAction === "credit-payments";
+  const isManagerRiceAction = ["rice-management", "rice-collection", "rice-distribution"]
+    .includes(managerAction);
   const adminAction = activeTab === "admin"
     ? (requestedSection === "admin" ? (action || "menu") : "menu")
     : undefined;
@@ -565,7 +570,23 @@ function Dashboard({
             onBack={() => handleNavigation("home")}
           />
         ) : activeTab === "manager" ? (
-          isManagerMealExpensesAction ? (
+          isManagerRiceAction ? (
+            <ManagerRiceManagement
+              key={pageKey}
+              view={managerAction}
+              block={params.get("block") || ""}
+              apiBase={apiBase}
+              sectionBasePath={`${basePath}/manager`}
+              onNavigate={navigateTo}
+              onBack={() => navigateTo(`${basePath}/manager`)}
+            />
+          ) : isManagerCreditPaymentsAction ? (
+            <ManagerCreditPayments
+              key={pageKey}
+              apiBase={apiBase}
+              onBack={() => navigateTo(`${basePath}/manager`)}
+            />
+          ) : isManagerMealExpensesAction ? (
             <ManagerMealExpenses
               key={pageKey}
               apiBase={apiBase}
@@ -594,7 +615,9 @@ function Dashboard({
                 onOpenMealManagement={() => navigateTo(`${basePath}/manager/meal-management`)}
                 onOpenCheckIns={() => navigateTo(`${basePath}/manager/check-ins`)}
                 onOpenMealBalance={() => navigateTo(`${basePath}/manager/meal-balance`)}
+                onOpenRiceManagement={() => navigateTo(`${basePath}/manager/rice-management`)}
                 onOpenMealExpenses={() => navigateTo(`${basePath}/manager/meal-expenses`)}
+                onOpenCreditPayments={() => navigateTo(`${basePath}/manager/credit-payments`)}
               />
             ) : managerAction === "check-ins" ? (
               <ManagerCheckIns

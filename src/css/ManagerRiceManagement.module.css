@@ -1,0 +1,93 @@
+.riceInput {
+  width: 100%;
+  color: var(--dash-field-text, #24352c);
+  background-color: var(--dash-field-bg, #fff);
+  border: 1px solid var(--dash-field-border, #cbd6cf);
+  font: inherit;
+  font-size: 13px;
+}
+
+.riceInput[type="date"],
+.riceInput[type="number"] {
+  min-width: 0;
+  padding: 0 2px;
+}
+
+textarea.riceInput {
+  min-height: 84px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.riceInput:focus {
+  border-color: var(--dash-primary, #32834e);
+  outline: 3px solid var(--dash-focus, #32834e20);
+}
+
+.riceInput::placeholder {
+  color: var(--dash-field-placeholder, #738178);
+  opacity: 1;
+}
+
+:global(:root[data-theme="dark"] .dashboard-layout) .riceInput {
+  color-scheme: dark;
+  color: var(--dash-text, #e7eee9);
+  background-color: var(--dash-surface-raised, #27332d);
+  border-color: var(--dash-border, #39483f);
+}
+
+.blockPicker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: var(--dash-text-soft, #66776c);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.blockPicker select {
+  width: auto;
+  min-width: 116px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--dash-field-border, #cbd6cf);
+  border-radius: 9px;
+  color: var(--dash-field-text, #24352c);
+  background: var(--dash-field-bg, #fff);
+  font: inherit;
+}
+
+:global(:root[data-theme="dark"] .dashboard-layout) .blockPicker select {
+  color-scheme: dark;
+  color: var(--dash-text, #e7eee9);
+  background-color: var(--dash-surface-raised, #27332d);
+  border-color: var(--dash-border, #39483f);
+}
+
+.negativeBalance {
+  border-color: var(--dash-status-error-border, #f1d5d1);
+  background: var(--dash-status-error-bg, #fff4f3);
+}
+
+.negativeBalance .summaryValue {
+  color: var(--dash-status-error-text, #9c332b);
+}
+
+.recordMeta {
+  color: var(--dash-text-muted, #849188);
+  font-size: 10px;
+  text-align: right;
+}
+
+@media (max-width: 520px) {
+  .recordMeta {
+    display: none;
+  }
+
+  .blockPicker {
+    justify-content: flex-start;
+  }
+}

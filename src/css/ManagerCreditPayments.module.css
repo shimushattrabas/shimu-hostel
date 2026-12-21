@@ -1,0 +1,530 @@
+.page {
+  width: min(1120px, 94%);
+  margin: 0 auto 34px;
+  padding: 22px 0 30px;
+  color: var(--dash-text, #263b2c);
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.headingCopy h1 {
+  margin: 0;
+  color: var(--dash-text, #263b2c);
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 850;
+}
+
+.headingCopy h1 span {
+  color: var(--dash-text-soft, #66776c);
+  font-size: 0.78em;
+}
+
+.headingCopy p {
+  margin: 5px 0 0;
+  color: var(--dash-text-soft, #66776c);
+  font-size: 12px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--dash-primary, #32834e);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+}
+
+.backButton,
+.addButton,
+.cancelButton,
+.saveButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 8px 11px;
+  border: 1px solid var(--dash-border, #dce8df);
+  border-radius: 10px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text, #263b2c);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.backButton {
+  flex: 0 0 auto;
+  color: var(--dash-primary-strong, #286e40);
+}
+
+.backButton:hover,
+.cancelButton:hover {
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.summaryCard {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--dash-border, #dde8e0);
+  border-radius: 14px;
+}
+
+.summaryIcon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-status-warning-text, #a15c00);
+}
+
+.outstanding {
+  border-color: var(--dash-status-warning-border, #f0ddb2);
+  background: var(--dash-status-warning-bg, #fff4de);
+}
+
+.paid {
+  border-color: var(--dash-status-success-border, #cde7d7);
+  background: var(--dash-status-success-bg, #e7f5ec);
+}
+
+.paid .summaryIcon {
+  color: var(--dash-status-success-text, #1f7a45);
+}
+
+.remaining {
+  border-color: var(--dash-status-info-border, #cbdcf1);
+  background: var(--dash-status-info-bg, #edf5ff);
+}
+
+.remaining .summaryIcon {
+  color: var(--dash-status-info-text, #245c91);
+}
+
+.summaryLabel {
+  color: var(--dash-text-soft, #66776c);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.summaryValue {
+  color: var(--dash-text, #24352c);
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 850;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.balanceNote {
+  margin: 9px 0 18px;
+  color: var(--dash-text-muted, #849188);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.categoryCard {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--dash-border, #dde8e0);
+  border-radius: 14px;
+  background: var(--dash-surface, #fff);
+}
+
+.categoryOpen {
+  border-color: var(--dash-primary-mid, #a9d5b5);
+}
+
+.categoryHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.categoryTitle h2 {
+  margin: 0;
+  color: var(--dash-text, #263b2c);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.categoryTitle > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--dash-text-muted, #849188);
+  font-size: 9px;
+}
+
+.addButton {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  padding: 0;
+  border-color: var(--dash-primary-mid, #a9d5b5);
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary-strong, #286e40);
+}
+
+.addButton:hover {
+  background: var(--dash-status-success-bg, #e7f5ec);
+}
+
+.addButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.categoryAmounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.categoryAmounts > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 9px;
+  border-radius: 9px;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+
+.categoryAmounts span {
+  color: var(--dash-text-muted, #849188);
+  font-size: 9px;
+}
+
+.categoryAmounts strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 12px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.categoryRemaining {
+  border: 1px solid var(--dash-status-warning-border, #f0ddb2);
+  background: var(--dash-status-warning-bg, #fff4de) !important;
+}
+
+.categoryRemaining strong {
+  color: var(--dash-status-warning-text, #a15c00);
+}
+
+.paymentForm {
+  margin-top: 11px;
+  padding: 11px;
+  border: 1px solid var(--dash-border, #dde8e0);
+  border-radius: 11px;
+  background: var(--dash-surface-raised, #fbfcfb);
+}
+
+.remainingCallout,
+.afterPayment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--dash-status-warning-bg, #fff4de);
+  color: var(--dash-status-warning-text, #a15c00);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.remainingCallout strong,
+.afterPayment strong {
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.formFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.formField {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  color: var(--dash-text-soft, #66776c);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.formField small {
+  color: var(--dash-text-muted, #849188);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.formField input,
+.formField select,
+.amountInput {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--dash-border, #cbd6cf);
+  border-radius: 9px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-text, #24352c);
+  font: inherit;
+  font-size: 11px;
+}
+
+.amountInput {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dash-primary, #32834e);
+}
+
+.amountInput input {
+  width: 100%;
+  min-width: 0;
+  height: 33px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--dash-text, #24352c);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.marketField {
+  grid-column: 1 / -1;
+}
+
+.afterPayment {
+  margin-top: 9px;
+  border: 1px solid var(--dash-status-success-border, #cde7d7);
+  background: var(--dash-status-success-bg, #e7f5ec);
+  color: var(--dash-status-success-text, #1f7a45);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.cancelButton,
+.saveButton {
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+
+.saveButton {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-primary, #32834e);
+  color: #fff;
+}
+
+.saveButton:disabled,
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.inlineError,
+.errorState {
+  margin: 9px 0 0;
+  padding: 8px 9px;
+  border: 1px solid var(--dash-status-error-border, #f1d5d1);
+  border-radius: 8px;
+  background: var(--dash-status-error-bg, #fff4f3);
+  color: var(--dash-status-error-text, #9c332b);
+  font-size: 10px;
+}
+
+.errorState {
+  margin: 0 0 12px;
+}
+
+.notice {
+  margin: 0 0 10px;
+  color: var(--dash-status-success-text, #1f7a45);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.paymentHistory {
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dash-border, #dde8df);
+}
+
+.paymentHistory h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 7px;
+  color: var(--dash-text, #263b2c);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.paymentHistory h3 span {
+  color: var(--dash-text-muted, #849188);
+  font-weight: 600;
+}
+
+.paymentHistory ul {
+  display: grid;
+  gap: 5px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.paymentHistory li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--dash-surface-raised, #f8faf9);
+  color: var(--dash-text-muted, #849188);
+  font-size: 9px;
+}
+
+.paymentHistory li > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.paymentHistory li > div strong {
+  color: var(--dash-text, #263b2c);
+  font-size: 9px;
+}
+
+.paymentHistory li small {
+  overflow: hidden;
+  color: var(--dash-text-muted, #849188);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paymentHistory li > span {
+  display: grid;
+  gap: 3px;
+}
+
+.paymentHistory li > span strong {
+  color: var(--dash-text-soft, #66776c);
+  font-size: 10px;
+}
+
+.historyState,
+.emptyState {
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--dash-surface-raised, #f8faf9);
+  color: var(--dash-text-muted, #849188);
+  font-size: 10px;
+  text-align: center;
+}
+
+.backButton:focus-visible,
+.addButton:focus-visible,
+.saveButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 3px solid var(--dash-focus, #32834e35);
+  outline-offset: 2px;
+}
+
+@media (max-width: 850px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .page {
+    width: min(100% - 24px, 520px);
+    padding-top: 15px;
+  }
+
+  .pageHeader {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .backButton {
+    min-height: 34px;
+  }
+
+  .categoryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryCard {
+    padding: 10px;
+  }
+
+  .categoryCard {
+    padding: 10px;
+  }
+
+  .formFields {
+    grid-template-columns: 1fr;
+  }
+
+  .marketField {
+    grid-column: auto;
+  }
+
+  .paymentHistory li {
+    grid-template-columns: minmax(0, 1fr) repeat(2, auto);
+    gap: 5px;
+    font-size: 8px;
+  }
+
+  .paymentHistory li > span strong {
+    font-size: 9px;
+  }
+}

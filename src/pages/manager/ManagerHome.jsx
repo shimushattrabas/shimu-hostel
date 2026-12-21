@@ -1,9 +1,28 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BriefcaseBusiness, ClipboardCheck, HandCoins, ReceiptText, Utensils } from "lucide-react";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  ClipboardCheck,
+  CookingPot,
+  CreditCard,
+  HandCoins,
+  ReceiptText,
+  Utensils,
+} from "lucide-react";
 
 import styles from "../../css/ManagerMealManagement.module.css";
+import { getRiceManagementText } from "../../i18n/riceManagement.js";
 
-function ManagerHome({ onOpenMealManagement, onOpenCheckIns, onOpenMealBalance, onOpenMealExpenses }) {
+const riceText = getRiceManagementText();
+
+function ManagerHome({
+  onOpenMealManagement,
+  onOpenCheckIns,
+  onOpenMealBalance,
+  onOpenRiceManagement,
+  onOpenMealExpenses,
+  onOpenCreditPayments,
+}) {
   return (
     <motion.section
       className={styles.page}
@@ -51,6 +70,18 @@ function ManagerHome({ onOpenMealManagement, onOpenCheckIns, onOpenMealBalance, 
         <button
           className={`${styles.optionCard} ${styles.managerDashboardCard}`}
           type="button"
+          onClick={onOpenRiceManagement}
+        >
+          <span className={styles.optionIcon}><CookingPot size={21} /></span>
+          <span className={styles.optionCopy}>
+            <strong>{riceText.menuTitle}</strong>
+            <small>{riceText.menuDescription}</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
           onClick={onOpenMealBalance}
         >
           <span className={styles.optionIcon}><HandCoins size={21} /></span>
@@ -69,6 +100,18 @@ function ManagerHome({ onOpenMealManagement, onOpenCheckIns, onOpenMealBalance, 
           <span className={styles.optionCopy}>
             <strong>Meal Expenses</strong>
             <small>Record market purchases, outstanding credit, and current meal funds.</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
+          onClick={onOpenCreditPayments}
+        >
+          <span className={styles.optionIcon}><CreditCard size={21} /></span>
+          <span className={styles.optionCopy}>
+            <strong>Credit Payments</strong>
+            <small>Record payments and review outstanding market credit.</small>
           </span>
           <ArrowRight size={19} className={styles.optionArrow} />
         </button>

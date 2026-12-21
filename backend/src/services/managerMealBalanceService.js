@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import DepositRecord from "../models/DepositRecord.js";
+import MealCreditPayment from "../models/MealCreditPayment.js";
 import MealExpense from "../models/MealExpense.js";
 import MealMarket from "../models/MealMarket.js";
 import User from "../models/User.js";
@@ -8,6 +9,7 @@ import { getDateKeyInTimeZone } from "../utils/date.js";
 import { resolveStoredImagePath } from "../utils/profileImage.js";
 import { hasManagerAccess } from "../utils/managerAccess.js";
 import { getManagerMealExpenseTotals } from "./managerMealExpenseService.js";
+import { getMealCreditPaymentOutflow } from "./managerMealCreditPaymentService.js";
 
 const BUSINESS_TIME_ZONE = "Asia/Dhaka";
 const roomCollator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -139,6 +141,7 @@ export const getManagerMealBalanceOverview = async ({
   DepositModel = DepositRecord,
   ExpenseModel = MealExpense,
   MarketModel = MealMarket,
+  PaymentModel = MealCreditPayment,
 }) => {
   const scope = getManagerScope(account);
   const members = await UserModel.find({
@@ -160,6 +163,10 @@ export const getManagerMealBalanceOverview = async ({
   });
   const cashExpensesMinor = toMinorUnits(expenseTotals.totalCashExpenses);
   const mealExpensesMinor = toMinorUnits(expenseTotals.totalMealExpenses);
+  const creditPaymentsMinor = toMinorUnits(await getMealCreditPaymentOutflow({
+    isDemo: scope.isDemo,
+    PaymentModel,
+  }));
   const totalsByMember = new Map();
   for (const deposit of deposits) {
     const key = String(deposit.user);
@@ -202,7 +209,10 @@ export const getManagerMealBalanceOverview = async ({
       mealExpenses: fromMinorUnits(mealExpensesMinor),
       cashExpenses: fromMinorUnits(cashExpensesMinor),
       creditExpenses: fromMinorUnits(mealExpensesMinor - cashExpensesMinor),
-      remainingBalance: fromMinorUnits(sumDepositsInMinorUnits(deposits) - cashExpensesMinor),
+      creditPaymentsPaid: fromMinorUnits(creditPaymentsMinor),
+      remainingBalance: fromMinorUnits(
+        sumDepositsInMinorUnits(deposits) - cashExpensesMinor - creditPaymentsMinor
+      ),
     },
     blocks,
   };

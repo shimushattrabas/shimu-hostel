@@ -10,12 +10,18 @@ import {
   updateManagerMealMarket,
   updateManagerMealExpense,
 } from "./managerMealExpenseService.js";
+import {
+  createManagerMealCreditPayment,
+  getManagerMealCreditPaymentDashboard,
+} from "./managerMealCreditPaymentService.js";
 
 const USER_A = "00000000000000000000000a";
+const ACCOUNT_A = "000000000000000000000001";
 const EXPENSE_A = "000000000000000000000101";
 const EXPENSE_B = "000000000000000000000102";
 
 const manager = (isDemo = false) => ({
+  _id: ACCOUNT_A,
   role: "manager",
   managerAssignmentStatus: "active",
   isDemo,
@@ -25,6 +31,7 @@ const makeQuery = (getValue) => {
   let sortFields = null;
   const query = {
     select() { return this; },
+    session() { return this; },
     sort(fields) {
       sortFields = fields;
       return this;
@@ -44,12 +51,19 @@ const makeQuery = (getValue) => {
   return query;
 };
 
-const createModels = ({ expenses = [], markets = [], deposits = [], members = [] } = {}) => {
+const createModels = ({
+  expenses = [],
+  markets = [],
+  deposits = [],
+  members = [],
+  payments = [],
+} = {}) => {
   const state = {
     expenses: structuredClone(expenses),
     markets: structuredClone(markets),
     deposits: structuredClone(deposits),
     members: structuredClone(members),
+    payments: structuredClone(payments),
   };
   const matchesExpense = (expense, filter) => (
     (!filter._id || expense._id === filter._id) &&
@@ -133,6 +147,44 @@ const createModels = ({ expenses = [], markets = [], deposits = [], members = []
       return makeQuery(() => market || null);
     },
   };
+  const matchesPayment = (payment, filter) => (
+    (filter.isDemo === undefined || payment.isDemo === filter.isDemo) &&
+    (!filter._id || payment._id === filter._id) &&
+    (!filter.idempotencyKey || payment.idempotencyKey === filter.idempotencyKey)
+  );
+  const PaymentModel = {
+    find(filter) {
+      return makeQuery(() => state.payments.filter((payment) => matchesPayment(payment, filter)));
+    },
+    findOne(filter) {
+      return makeQuery(() => state.payments.find((payment) => matchesPayment(payment, filter)) || null);
+    },
+    async create(docs) {
+      const created = docs.map((doc) => {
+        if (state.payments.some((payment) => matchesPayment(payment, {
+          isDemo: doc.isDemo,
+          idempotencyKey: doc.idempotencyKey,
+        }))) {
+          const error = new Error("duplicate key");
+          error.code = 11000;
+          throw error;
+        }
+        const payment = { _id: "000000000000000000000201", createdAt: new Date(), ...doc };
+        state.payments.push(payment);
+        return payment;
+      });
+      return created;
+    },
+  };
+  const LockModel = {
+    async updateOne() {
+      return { matchedCount: 1 };
+    },
+  };
+  const startSession = async () => ({
+    async withTransaction(callback) { await callback(); },
+    async endSession() {},
+  });
   const UserModel = {
     find(filter) {
       return makeQuery(() => state.members.filter((member) => (
@@ -150,7 +202,16 @@ const createModels = ({ expenses = [], markets = [], deposits = [], members = []
       )));
     },
   };
-  return { state, ExpenseModel, MarketModel, UserModel, DepositModel };
+  return {
+    state,
+    ExpenseModel,
+    MarketModel,
+    PaymentModel,
+    LockModel,
+    UserModel,
+    DepositModel,
+    startSession,
+  };
 };
 
 const expense = (id, category, cashAmount, creditAmount, overrides = {}) => ({
@@ -302,6 +363,106 @@ test("market edits and deletion recalculate cash balance and preserve deposits",
   dashboard = await getManagerMealExpenseDashboard({ account: manager(), ...models });
   assert.equal(dashboard.summary.totalMealExpenses, 0);
   assert.equal(dashboard.summary.currentMealBalance, 500);
+});
+
+test("credit payments are partial, idempotent, category-limited, and reduce only meal cash balance", async () => {
+  const models = createModels({
+    members: [member],
+    deposits: [{ user: USER_A, amount: 200, isDemo: false }],
+    expenses: [expense(EXPENSE_A, "raw-market", 5, 40)],
+    markets: [{
+      _id: "000000000000000000000104",
+      date: "2026-12-20",
+      title: "Market",
+      isDemo: false,
+      items: [{ _id: "item-1", category: "fish-meat", cashAmount: 0, creditAmount: 25 }],
+    }],
+  });
+  const paymentInput = {
+    category: "raw-market",
+    date: "2026-12-21",
+    amount: 10,
+  };
+  const create = (payment, key = "payment-key-0001") => createManagerMealCreditPayment({
+    account: manager(),
+    payment,
+    idempotencyKey: key,
+    ...models,
+  });
+
+  await assert.rejects(create({ ...paymentInput, amount: 0 }), { statusCode: 400 });
+  await assert.rejects(create({ ...paymentInput, date: "2026-02-31" }), { statusCode: 400 });
+  await assert.rejects(create({ ...paymentInput, amount: 40.01 }), { statusCode: 400 });
+  await assert.rejects(create({ ...paymentInput, category: "rent" }), { statusCode: 400 });
+
+  const saved = await create(paymentInput);
+  const replay = await create(paymentInput);
+  assert.equal(saved.duplicate, false);
+  assert.equal(replay.duplicate, true);
+  assert.equal(models.state.payments.length, 1);
+  assert.equal(models.state.payments[0].date, "2026-12-21");
+
+  const credit = await getManagerMealCreditPaymentDashboard({
+    account: manager(),
+    ...models,
+  });
+  assert.deepEqual(credit.summary, {
+    totalCredit: 65,
+    totalPaid: 10,
+    totalOutstanding: 55,
+  });
+  assert.equal(credit.categories["raw-market"].remaining, 30);
+  assert.equal(credit.categories["raw-market"].payments[0].remainingAfterPayment, 30);
+  assert.equal(credit.categories["fish-meat"].remaining, 25);
+
+  const mealDashboard = await getManagerMealExpenseDashboard({
+    account: manager(),
+    ...models,
+  });
+  assert.equal(mealDashboard.summary.totalMealExpenses, 70);
+  assert.equal(mealDashboard.summary.totalCashExpenses, 5);
+  assert.equal(mealDashboard.summary.currentMealBalance, 185);
+  assert.equal(models.state.expenses[0].creditAmount, 40);
+
+  await assert.rejects(create({ ...paymentInput, amount: 30.01 }, "payment-key-0002"), {
+    statusCode: 400,
+  });
+});
+
+test("credit payments require manager access and cannot refer to unrelated market categories", async () => {
+  const models = createModels({
+    expenses: [expense(EXPENSE_A, "raw-market", 0, 10)],
+    markets: [{
+      _id: "000000000000000000000104",
+      date: "2026-12-20",
+      isDemo: false,
+      items: [{ _id: "item-1", category: "fish-meat", cashAmount: 0, creditAmount: 10 }],
+    }],
+  });
+  const payment = {
+    category: "raw-market",
+    date: "2026-12-21",
+    amount: 5,
+    marketId: "000000000000000000000104",
+  };
+  await assert.rejects(
+    createManagerMealCreditPayment({
+      account: { role: "member" },
+      payment,
+      idempotencyKey: "payment-key-0001",
+      ...models,
+    }),
+    { statusCode: 403 }
+  );
+  await assert.rejects(
+    createManagerMealCreditPayment({
+      account: manager(),
+      payment,
+      idempotencyKey: "payment-key-0001",
+      ...models,
+    }),
+    { statusCode: 400 }
+  );
 });
 
 test("expense validation requires positive combined amount, valid date/category, and cent precision", async () => {

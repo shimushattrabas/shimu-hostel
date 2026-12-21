@@ -5,6 +5,8 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
+  CookingPot,
+  CreditCard,
   HandCoins,
   Info,
   Plus,
@@ -21,6 +23,9 @@ import MealActionPopup from "../meals/MealActionPopup";
 import { getCurrentMonthKey, getDateKeyInTimeZone, getMonthLabel } from "../meals/mealDate";
 import mealStyles from "../../css/Meals.module.css";
 import styles from "../../css/ManagerManagement.module.css";
+import { getRiceManagementText } from "../../i18n/riceManagement.js";
+
+const riceText = getRiceManagementText();
 
 const MEAL_SLOTS = [
   { id: "breakfast", label: "Breakfast" },
@@ -42,6 +47,12 @@ const MENU_ITEMS = [
     Icon: ShoppingBasket,
   },
   {
+    id: "rice-management",
+    title: riceText.menuTitle,
+    text: riceText.menuDescription,
+    Icon: CookingPot,
+  },
+  {
     id: "meal-balance",
     title: "Meal Balance",
     text: "Review member deposits and manage meal funds.",
@@ -52,6 +63,12 @@ const MENU_ITEMS = [
     title: "Meal Expenses",
     text: "Record cash and credit purchases and review meal expense history.",
     Icon: ReceiptText,
+  },
+  {
+    id: "credit-payments",
+    title: "Credit Payments",
+    text: "Record payments and review outstanding market credit.",
+    Icon: CreditCard,
   },
   {
     id: "monthly-bill",
