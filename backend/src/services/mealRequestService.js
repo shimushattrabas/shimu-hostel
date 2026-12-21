@@ -51,6 +51,36 @@ const normalizedWeeklySettings = (user) => {
 };
 
 const guestSlotKey = (slot) => `${slot}Guest`;
+const mealSlotOrder = new Map(MEAL_SLOT_IDS.map((slot, index) => [slot, index]));
+
+const compareMealPoints = (date, mealSlot, boundaryDate, boundaryMealSlot) => (
+  date === boundaryDate
+    ? mealSlotOrder.get(mealSlot) - mealSlotOrder.get(boundaryMealSlot)
+    : date < boundaryDate ? -1 : 1
+);
+
+const isAtOrAfterMealBoundary = (date, mealSlot, boundaryDate, boundaryMealSlot) => (
+  compareMealPoints(date, mealSlot, boundaryDate, boundaryMealSlot) >= 0
+);
+
+const isGloballyPaused = (pause, date, mealSlot) => {
+  if (!pause?.startDate || !isAtOrAfterMealBoundary(
+    date,
+    mealSlot,
+    pause.startDate,
+    pause.startMealSlot || "breakfast"
+  )) {
+    return false;
+  }
+  if (pause.active) return true;
+  if (!pause.resumeFrom) return false;
+  return !isAtOrAfterMealBoundary(
+    date,
+    mealSlot,
+    pause.resumeFrom,
+    pause.resumeFromMealSlot || "breakfast"
+  );
+};
 
 const getMemberSlotStates = async ({
   user,
@@ -137,6 +167,7 @@ const getUpcomingSlotValues = async ({
       weeklyMealCount: weeklyMeal ? 1 : 0,
       weeklyRiceCount: weeklyMeal ? weeklyRice : 0,
       status: request[mealSlot]?.mealCount ? "on" : "off",
+      globallyPaused: isGloballyPaused(user.mealPause, date, mealSlot),
       editable: !state.locked,
       lockStatus: state.confirmed ? "confirmed" : state.locked ? "locked" : "editable",
     };
@@ -171,12 +202,9 @@ export const ensureDailyRequest = async ({ user, date, isDemo, MealRequestModel 
   const preferences = normalizedWeeklySettings(user);
   const nextSlots = getWeeklySettingsForDate(date, preferences.weeklyMeals, preferences.weeklyRice);
   const pause = user.mealPause || {};
-  const pausedForDate =
-    (pause.active && pause.startDate && date >= pause.startDate) ||
-    (!pause.active && pause.startDate && pause.resumeFrom && date >= pause.startDate && date < pause.resumeFrom);
   let changed = false;
   for (const slot of MEAL_SLOT_IDS) {
-    if (pausedForDate) {
+    if (isGloballyPaused(pause, date, slot)) {
       const pausedSlot = { mealCount: 0, riceCount: 0, source: "weekly" };
       const current = request[slot] || {};
       if (current.mealCount !== 0 || current.riceCount !== 0 || current.source !== "manual") {
@@ -281,7 +309,9 @@ export const getUpcomingMealRequests = async ({
     pause: {
       active: Boolean(user.mealPause?.active),
       startDate: user.mealPause?.startDate || null,
+      startMealSlot: user.mealPause?.startMealSlot || null,
       resumeFrom: user.mealPause?.resumeFrom || null,
+      resumeFromMealSlot: user.mealPause?.resumeFromMealSlot || null,
     },
   };
 };
@@ -354,7 +384,9 @@ export const getMealPauseStatus = async ({ account, UserModel = User }) => {
   return {
     active: Boolean(user.mealPause?.active),
     startDate: user.mealPause?.startDate || null,
+    startMealSlot: user.mealPause?.startMealSlot || null,
     resumeFrom: user.mealPause?.resumeFrom || null,
+    resumeFromMealSlot: user.mealPause?.resumeFromMealSlot || null,
   };
 };
 
@@ -362,6 +394,7 @@ export const saveMealPause = async ({
   account,
   action,
   date,
+  mealSlot,
   now = new Date(),
   UserModel = User,
   MealRequestModel = MealRequest,
@@ -369,16 +402,52 @@ export const saveMealPause = async ({
   if (!["off", "on"].includes(action)) throw requestError("Choose a valid meal pause action.");
   validateRequestDate(date, now);
   const upcoming = getNextThreeMealSlots(now);
-  if (!upcoming.some((slot) => slot.date === date)) {
+  const selectedMealSlot = mealSlot || upcoming.find((slot) => slot.date === date)?.mealSlot;
+  if (!MEAL_SLOT_IDS.includes(selectedMealSlot) ||
+      !upcoming.some((slot) => slot.date === date && slot.mealSlot === selectedMealSlot)) {
     throw requestError("Choose one of the next three eligible meal slots.", 409);
   }
   const user = await getActiveUser(account, UserModel);
 
   if (action === "off") {
-    user.mealPause = { active: true, startDate: date, resumeFrom: null };
+    user.mealPause = {
+      active: true,
+      startDate: date,
+      startMealSlot: selectedMealSlot,
+      resumeFrom: null,
+      resumeFromMealSlot: null,
+    };
   } else {
-    if (!user.mealPause?.active) throw requestError("Meals are already active.", 409);
-    user.mealPause = { active: false, startDate: user.mealPause.startDate || date, resumeFrom: date };
+    const pause = user.mealPause || {};
+    const startsAtOrBeforeSelected = pause.startDate && isAtOrAfterMealBoundary(
+      date,
+      selectedMealSlot,
+      pause.startDate,
+      pause.startMealSlot || "breakfast"
+    );
+    const resumeBoundary = pause.resumeFrom && compareMealPoints(
+      pause.resumeFrom,
+      pause.resumeFromMealSlot || "breakfast",
+      date,
+      selectedMealSlot
+    ) > 0;
+    const canMoveResumeEarlier = !pause.active &&
+      pause.resumeFrom &&
+      startsAtOrBeforeSelected &&
+      resumeBoundary;
+    if (!pause.active && !canMoveResumeEarlier) {
+      throw requestError("Meals are already active.", 409);
+    }
+    if (pause.active && !startsAtOrBeforeSelected) {
+      throw requestError("The selected meal is outside the active pause.", 409);
+    }
+    user.mealPause = {
+      active: false,
+      startDate: pause.startDate || date,
+      startMealSlot: pause.startMealSlot || "breakfast",
+      resumeFrom: date,
+      resumeFromMealSlot: selectedMealSlot,
+    };
   }
   await user.save();
 
@@ -432,9 +501,6 @@ export const updateDailyMealRequest = async ({
   const user = await getActiveUser(account, UserModel);
   const slotEntries = Object.entries(slots || {});
   const guestEntries = Object.entries(guests || {});
-  if (slotEntries.length && user.mealPause?.active) {
-    throw requestError("Meals are on a global pause. Use Turn Meal ON before changing individual meal requests.", 409);
-  }
   for (const [slot] of slotEntries) {
     if (!MEAL_SLOT_IDS.includes(slot)) throw requestError("Invalid meal slot.");
   }
@@ -448,6 +514,9 @@ export const updateDailyMealRequest = async ({
       if (!upcoming.some((item) => item.date === date && item.mealSlot === slot)) {
         throw requestError("Only the next three upcoming meal slots can be changed.", 409);
       }
+    }
+    if (slotEntries.some(([slot]) => isGloballyPaused(user.mealPause, date, slot))) {
+      throw requestError("Meals are on a global pause. Use Turn Meal ON before changing individual meal requests.", 409);
     }
   }
   if (guestEntries.length) {

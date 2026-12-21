@@ -72,9 +72,16 @@ function ManagerManagement({ onBack }) {
   }, [loadData]);
 
   const candidates = data?.candidates || [];
+  const eligibleCandidates = candidates.filter((candidate) => (
+    candidate.eligible &&
+    !candidate.assigned &&
+    (candidate.role === "admin"
+      ? !candidate.block || candidate.block === selectedBlock
+      : candidate.block === selectedBlock)
+  ));
   const selectedPerson = useMemo(
-    () => candidates.find((candidate) => candidate.accountId === selectedAccountId) || null,
-    [candidates, selectedAccountId]
+    () => eligibleCandidates.find((candidate) => candidate.accountId === selectedAccountId) || null,
+    [eligibleCandidates, selectedAccountId]
   );
   const visibleManagers = useMemo(
     () => (data?.managers || []).filter((manager) => (
@@ -309,9 +316,11 @@ function ManagerManagement({ onBack }) {
 
                 <section className={styles.formSection}>
                   <h3><span>2</span> Select a person</h3>
-                  <p className={styles.helpText}>Choose an existing active member, current manager, or administrator.</p>
+                  <p className={styles.helpText}>
+                    Choose an eligible existing account in the selected block.
+                  </p>
                   <div className={styles.candidateList}>
-                    {candidates.map((candidate) => {
+                    {eligibleCandidates.map((candidate) => {
                       const disabled = !candidate.eligible || candidate.assigned;
                       const selected = candidate.accountId === selectedAccountId;
                       return (
@@ -335,7 +344,9 @@ function ManagerManagement({ onBack }) {
                         </button>
                       );
                     })}
-                    {candidates.length === 0 && <p className={styles.emptyCandidates}>No existing accounts are available.</p>}
+                    {eligibleCandidates.length === 0 && (
+                      <p className={styles.emptyCandidates}>No eligible members are available for Block {selectedBlock}.</p>
+                    )}
                   </div>
                 </section>
 

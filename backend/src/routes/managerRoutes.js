@@ -22,6 +22,10 @@ import {
   getManagerMemberMealBalanceDetail,
   removeManagerMemberDeposit,
 } from "../controllers/managerMealBalanceController.js";
+import {
+  addManagerAssignmentAsManager,
+  getManagerAssignmentOptionsController,
+} from "../controllers/managerAssignmentController.js";
 
 const router = express.Router();
 
@@ -44,5 +48,7 @@ router.get("/meal-balance/:memberId", authMiddleware, getManagerMemberMealBalanc
 router.post("/meal-balance/:memberId/deposits", authMiddleware, addManagerMemberDeposit);
 router.put("/meal-balance/:memberId/deposits/:depositId", authMiddleware, editManagerMemberDeposit);
 router.delete("/meal-balance/:memberId/deposits/:depositId", authMiddleware, removeManagerMemberDeposit);
+router.get("/manager-assignments", authMiddleware, getManagerAssignmentOptionsController);
+router.post("/manager-assignments", authMiddleware, addManagerAssignmentAsManager);
 
 export default router;

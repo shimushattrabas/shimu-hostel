@@ -9,8 +9,10 @@ import {
 const ACCOUNT_A = "00000000000000000000000a";
 const ACCOUNT_B = "00000000000000000000000b";
 const ACCOUNT_C = "00000000000000000000000c";
+const ACCOUNT_D = "00000000000000000000000d";
 const ADMIN_ID = "000000000000000000000001";
 const NOW = new Date("2026-12-21T10:00:00.000Z");
+const ADMIN = { _id: ADMIN_ID, role: "admin" };
 
 const matches = (record, filter) => Object.entries(filter).every(([key, value]) => {
   if (key === "_id") {
@@ -61,6 +63,7 @@ const makeModels = () => {
     makeAccount(ACCOUNT_A, "A", "Manager A"),
     makeAccount(ACCOUNT_B, "B", "Manager B"),
     makeAccount(ACCOUNT_C, "A", "Manager C"),
+    makeAccount(ACCOUNT_D, "B", "Manager D"),
   ];
   const assignments = [];
   let nextId = 100;
@@ -118,6 +121,7 @@ test("creates separate Block A and Block B assignments for the same month", asyn
     accountId: ACCOUNT_A,
     startMonth: "2026-12",
     block: "A",
+    actor: ADMIN,
     createdBy: ADMIN_ID,
     now: NOW,
   });
@@ -126,6 +130,7 @@ test("creates separate Block A and Block B assignments for the same month", asyn
     accountId: ACCOUNT_B,
     startMonth: "2026-12",
     block: "B",
+    actor: ADMIN,
     createdBy: ADMIN_ID,
     now: NOW,
   });
@@ -149,6 +154,7 @@ test("rejects a duplicate block-month slot and a manager already assigned to ano
     accountId: ACCOUNT_A,
     startMonth: "2026-12",
     block: "A",
+    actor: ADMIN,
     createdBy: ADMIN_ID,
     now: NOW,
   });
@@ -159,6 +165,7 @@ test("rejects a duplicate block-month slot and a manager already assigned to ano
       accountId: ACCOUNT_C,
       startMonth: "2026-12",
       block: "A",
+      actor: ADMIN,
       createdBy: ADMIN_ID,
       now: NOW,
     }),
@@ -170,10 +177,11 @@ test("rejects a duplicate block-month slot and a manager already assigned to ano
       accountId: ACCOUNT_A,
       startMonth: "2026-12",
       block: "B",
+      actor: ADMIN,
       createdBy: ADMIN_ID,
       now: NOW,
     }),
-    { statusCode: 409 }
+    { statusCode: 400 }
   );
 });
 
@@ -185,9 +193,11 @@ test("replaces a block assignment without deleting its original history", async 
     accountId: ACCOUNT_A,
     startMonth: "2026-12",
     block: "A",
+    actor: ADMIN,
     createdBy: ADMIN_ID,
     now: NOW,
   });
+
   const replaced = await replaceManagerAssignment({
     ...dependencies,
     assignmentId: created.assignment.assignmentId,
@@ -204,4 +214,144 @@ test("replaces a block assignment without deleting its original history", async 
   assert.equal(models.assignments[1].block, "A");
   assert.equal(models.assignments[1].startMonth, "2026-12");
   assert.equal(replaced.assignment.replacedAssignmentId, created.assignment.assignmentId);
+});
+
+test("replacing either block assignment leaves the other block assignment intact", async () => {
+  const models = makeModels();
+  const dependencies = withModels(models);
+  const assignmentA = await createManagerAssignment({
+    ...dependencies,
+    accountId: ACCOUNT_A,
+    startMonth: "2026-12",
+    block: "A",
+    actor: ADMIN,
+    now: NOW,
+  });
+  const assignmentB = await createManagerAssignment({
+    ...dependencies,
+    accountId: ACCOUNT_B,
+    startMonth: "2026-12",
+    block: "B",
+    actor: ADMIN,
+    now: NOW,
+  });
+
+  await replaceManagerAssignment({
+    ...dependencies,
+    assignmentId: assignmentA.assignment.assignmentId,
+    accountId: ACCOUNT_C,
+    replacedBy: ADMIN_ID,
+    now: NOW,
+  });
+  assert.equal(models.assignments.find((item) => item._id === assignmentB.assignment.assignmentId).settledAt, null);
+  assert.equal(models.assignments.find((item) => item._id === assignmentB.assignment.assignmentId).account, ACCOUNT_B);
+
+  await replaceManagerAssignment({
+    ...dependencies,
+    assignmentId: assignmentB.assignment.assignmentId,
+    accountId: ACCOUNT_D,
+    replacedBy: ADMIN_ID,
+    now: NOW,
+  });
+  const activeByBlock = models.assignments
+    .filter((item) => item.settledAt === null)
+    .map(({ account, block }) => ({ account, block }))
+    .sort((left, right) => left.block.localeCompare(right.block));
+  assert.deepEqual(activeByBlock, [
+    { account: ACCOUNT_C, block: "A" },
+    { account: ACCOUNT_D, block: "B" },
+  ]);
+});
+
+test("reuses a settled block-month slot while preserving its historical assignment", async () => {
+  const models = makeModels();
+  models.assignments.push({
+    _id: "000000000000000000000090",
+    account: ACCOUNT_A,
+    startMonth: "2026-12",
+    block: "A",
+    settledAt: new Date("2026-12-20T10:00:00.000Z"),
+  });
+
+  const result = await createManagerAssignment({
+    ...withModels(models),
+    accountId: ACCOUNT_C,
+    startMonth: "2026-12",
+    block: "A",
+    actor: ADMIN,
+    now: NOW,
+  });
+
+  assert.equal(result.assignment.block, "A");
+  assert.equal(models.assignments.length, 2);
+  assert.ok(models.assignments[0].settledAt);
+});
+
+test("managers may appoint only an eligible member in their own assigned block", async () => {
+  const models = makeModels();
+  const dependencies = withModels(models);
+  const blockAManager = {
+    _id: ADMIN_ID,
+    role: "manager",
+    managerAssignmentStatus: "active",
+    managerAssignmentBlock: "A",
+  };
+  const blockBManager = {
+    ...blockAManager,
+    _id: "000000000000000000000002",
+    managerAssignmentBlock: "B",
+  };
+
+  const blockAResult = await createManagerAssignment({
+    ...dependencies,
+    accountId: ACCOUNT_C,
+    startMonth: "2027-01",
+    block: "A",
+    actor: blockAManager,
+    now: NOW,
+  });
+  assert.equal(blockAResult.assignment.block, "A");
+  await assert.rejects(
+    createManagerAssignment({
+      ...dependencies,
+      accountId: ACCOUNT_B,
+      startMonth: "2027-01",
+      block: "A",
+      actor: blockAManager,
+      now: NOW,
+    }),
+    { statusCode: 400 }
+  );
+  await assert.rejects(
+    createManagerAssignment({
+      ...dependencies,
+      accountId: ACCOUNT_A,
+      startMonth: "2027-01",
+      block: "B",
+      actor: blockAManager,
+      now: NOW,
+    }),
+    { statusCode: 403 }
+  );
+
+  const blockBResult = await createManagerAssignment({
+    ...dependencies,
+    accountId: ACCOUNT_B,
+    startMonth: "2027-01",
+    block: "B",
+    actor: blockBManager,
+    now: NOW,
+  });
+  assert.equal(blockBResult.assignment.block, "B");
+  await assert.rejects(
+    createManagerAssignment({
+      ...dependencies,
+      accountId: ACCOUNT_A,
+      startMonth: "2027-02",
+      block: "B",
+      actor: blockBManager,
+      now: NOW,
+    }),
+    { statusCode: 400 }
+  );
 });

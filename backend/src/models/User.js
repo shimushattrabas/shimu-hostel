@@ -190,7 +190,9 @@ const userSchema = new mongoose.Schema(
     mealPause: {
       active: { type: Boolean, default: false },
       startDate: { type: String, default: null },
+      startMealSlot: { type: String, enum: ["breakfast", "lunch", "dinner"], default: "breakfast" },
       resumeFrom: { type: String, default: null },
+      resumeFromMealSlot: { type: String, enum: ["breakfast", "lunch", "dinner"], default: null },
     },
   },
   {

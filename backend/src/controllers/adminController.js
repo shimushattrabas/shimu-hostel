@@ -418,7 +418,7 @@ export const addManagerAssignment = async (req, res) => {
       accountId: req.body?.accountId,
       startMonth: req.body?.startMonth,
       block: req.body?.block,
-      createdBy: req.account._id,
+      actor: req.account,
     });
     return res.status(201).json(result);
   } catch (error) {

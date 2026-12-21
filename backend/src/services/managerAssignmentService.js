@@ -7,6 +7,7 @@ import {
   getRoleAfterManagerActivation,
   isValidManagerMonth,
 } from "../utils/managerAssignmentRules.js";
+import { hasManagerAccess } from "../utils/managerAccess.js";
 
 const ACCOUNT_ROLES = ["member", "manager", "admin"];
 const MANAGER_BLOCKS = ["A", "B"];
@@ -17,6 +18,19 @@ const assignmentError = (message, statusCode = 400) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
+};
+
+const getAppointingManagerBlock = (account) => {
+  if (!hasManagerAccess(account)) {
+    throw assignmentError("Active manager responsibility required.", 403);
+  }
+  const block = account.managerAssignmentBlock ||
+    account.managedBlocks?.find((value) => MANAGER_BLOCKS.includes(value)) ||
+    account.user?.block;
+  if (!MANAGER_BLOCKS.includes(block)) {
+    throw assignmentError("Your assigned manager block could not be determined.", 403);
+  }
+  return block;
 };
 
 const getPerson = (account) => {
@@ -170,17 +184,24 @@ export const createManagerAssignment = async ({
   accountId,
   startMonth,
   block,
-  createdBy,
+  actor,
   now = new Date(),
   AccountModel = Account,
   AssignmentModel = ManagerAssignment,
   startSession = () => mongoose.startSession(),
 }) => {
+  if (!actor?._id) {
+    throw assignmentError("An authenticated appointing account is required.", 403);
+  }
   if (!mongoose.isValidObjectId(accountId)) {
     throw assignmentError("Choose a valid person to assign.");
   }
   if (!MANAGER_BLOCKS.includes(block)) {
     throw assignmentError("Choose Block A or Block B for this assignment.");
+  }
+  const isAdmin = actor.role === "admin";
+  if (!isAdmin && getAppointingManagerBlock(actor) !== block) {
+    throw assignmentError("You can appoint a manager only for your assigned block.", 403);
   }
   if (!isValidManagerMonth(startMonth)) {
     throw assignmentError("Choose a valid responsibility start month.");
@@ -206,6 +227,12 @@ export const createManagerAssignment = async ({
       if (!target || !isEligibleAccount(target)) {
         throw assignmentError("This person is not eligible for manager responsibility.");
       }
+      if (target.user && target.user.block !== block) {
+        throw assignmentError(`The selected member does not belong to Block ${block}.`);
+      }
+      if (!isAdmin && !["member", "manager"].includes(target.role)) {
+        throw assignmentError("Managers can appoint only an eligible member in their block.");
+      }
 
       const existingForAccount = await AssignmentModel.exists({
         account: target._id,
@@ -215,7 +242,11 @@ export const createManagerAssignment = async ({
         throw assignmentError("This person already has an unsettled manager assignment.", 409);
       }
 
-      const existingForMonth = await AssignmentModel.exists({ startMonth, block }).session(session);
+      const existingForMonth = await AssignmentModel.exists({
+        startMonth,
+        block,
+        settledAt: null,
+      }).session(session);
       if (existingForMonth) {
         throw assignmentError(`A Block ${block} manager is already assigned for that month.`, 409);
       }
@@ -243,7 +274,7 @@ export const createManagerAssignment = async ({
           startMonth,
           block,
           activatedAt,
-          createdBy,
+          createdBy: actor._id,
         }],
         { session }
       );
@@ -264,7 +295,12 @@ export const createManagerAssignment = async ({
     });
   } catch (error) {
     if (error?.code === 11000) {
-      throw assignmentError(`A Block ${block} manager is already assigned for that month.`, 409);
+      if (error.keyPattern?.startMonth && error.keyPattern?.block) {
+        throw assignmentError(`A Block ${block} manager is already assigned for that month.`, 409);
+      }
+      if (error.keyPattern?.account) {
+        throw assignmentError("This person already has an unsettled manager assignment.", 409);
+      }
     }
     throw error;
   } finally {
@@ -314,6 +350,9 @@ export const replaceManagerAssignment = async ({
         .session(session);
       if (!target || !isEligibleAccount(target)) {
         throw assignmentError("This person is not eligible for manager responsibility.");
+      }
+      if (target.user && target.user.block !== previous.block) {
+        throw assignmentError(`The selected member does not belong to Block ${previous.block}.`);
       }
 
       const existingForAccount = await AssignmentModel.exists({
@@ -376,7 +415,12 @@ export const replaceManagerAssignment = async ({
     });
   } catch (error) {
     if (error?.code === 11000) {
-      throw assignmentError("This person or Block assignment is no longer available.", 409);
+      if (error.keyPattern?.startMonth && error.keyPattern?.block) {
+        throw assignmentError("A manager assignment already exists for that month and block.", 409);
+      }
+      if (error.keyPattern?.account) {
+        throw assignmentError("This person already has an unsettled manager assignment.", 409);
+      }
     }
     throw error;
   } finally {
@@ -471,7 +515,9 @@ export const getManagerManagementData = async (
         (assignment) => assignment.block === block && assignment.startMonth <= currentMonth
       );
       const alreadyAssignedThisMonth = allAssignments.some(
-        (assignment) => assignment.block === block && assignment.startMonth === currentMonth
+        (assignment) => assignment.block === block &&
+          assignment.startMonth === currentMonth &&
+          assignment.settledAt == null
       );
       return [
         block,
@@ -495,5 +541,28 @@ export const getManagerManagementData = async (
     currentMonth,
     managers,
     candidates,
+  };
+};
+
+export const getManagerAssignmentOptions = async ({
+  account,
+  now = new Date(),
+  AccountModel = Account,
+  AssignmentModel = ManagerAssignment,
+}) => {
+  if (account?.role === "admin") {
+    return getManagerManagementData(now, { AccountModel, AssignmentModel });
+  }
+  const block = getAppointingManagerBlock(account);
+  const data = await getManagerManagementData(now, { AccountModel, AssignmentModel });
+  return {
+    ...data,
+    authorizedBlock: block,
+    managers: data.managers.filter((manager) => (
+      manager.assignmentBlock === block || (manager.legacy && manager.block === block)
+    )),
+    candidates: data.candidates.filter((candidate) => (
+      ["member", "manager"].includes(candidate.role) && candidate.block === block
+    )),
   };
 };

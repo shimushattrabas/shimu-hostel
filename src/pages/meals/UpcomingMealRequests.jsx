@@ -121,7 +121,18 @@ function UpcomingMealRequests({ config, mode, onBack }) {
 
   const handleQuickAction = (slot) => {
     const turningOn = mode === "on";
-    if (!slot || slot.status === "off" && turningOn) return;
+    if (!slot || (turningOn ? slot.status !== "off" : slot.status !== "on")) return;
+    if (turningOn && !slot.globallyPaused) {
+      const confirmed = window.confirm(
+        `Turn ON ${MEAL_LABELS[slot.mealSlot]} for ${formatDate(slot.date)} using your saved weekly meal and rice setup?`
+      );
+      if (!confirmed) return;
+      saveSlot(slot, {
+        mealCount: slot.weeklyMealCount,
+        riceCount: slot.weeklyRiceCount,
+      });
+      return;
+    }
     const confirmed = window.confirm(
       turningOn
         ? "Resume meals starting from this selected meal? Your saved weekly meal and rice setup will apply again."
@@ -133,7 +144,7 @@ function UpcomingMealRequests({ config, mode, onBack }) {
     setSuccess("");
     apiRequest("/api/member/meal-pause", {
       method: "PUT",
-      body: { action: turningOn ? "on" : "off", date: slot.date },
+      body: { action: turningOn ? "on" : "off", date: slot.date, mealSlot: slot.mealSlot },
     }).then(async (data) => {
       setPause(data.pause || { active: turningOn ? false : true });
       setSuccess(
@@ -167,7 +178,9 @@ function UpcomingMealRequests({ config, mode, onBack }) {
           <p className={styles.requestFeedbackSuccess} role="status">
             {pause.active
               ? `Meal pause is active${pause.startDate ? ` from ${formatDate(pause.startDate)}` : ""}.`
-              : "Meals are currently active."}
+              : slots.some((slot) => slot.globallyPaused)
+                ? `Meal pause remains in effect until ${formatDate(pause.resumeFrom)}.`
+                : "Meals are currently active."}
           </p>
         )}
 
@@ -313,7 +326,7 @@ function UpcomingMealRequests({ config, mode, onBack }) {
                           type="button"
                           className={styles.mealActionButton}
                           onClick={() => handleQuickAction(slot)}
-                          disabled={!canEdit || pause.active || slot.status === "off" || !isSelected}
+                          disabled={!canEdit || pause.active || slot.status === "off"}
                         >
                           <PowerOff size={14} /> {isSaving ? "Saving…" : "Turn OFF"}
                         </button>
@@ -322,7 +335,7 @@ function UpcomingMealRequests({ config, mode, onBack }) {
                           type="button"
                           className={styles.mealActionButton}
                           onClick={() => handleQuickAction(slot)}
-                          disabled={!canEdit || !isSelected || !pause.active}
+                          disabled={!canEdit}
                         >
                           <Power size={14} /> {isSaving ? "Saving…" : "Turn ON"}
                         </button>

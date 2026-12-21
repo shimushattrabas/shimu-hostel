@@ -101,6 +101,7 @@ export const updateMyMealPause = async (req, res) => {
       account: req.account,
       action: req.body?.action,
       date: req.body?.date,
+      mealSlot: req.body?.mealSlot,
     });
     return res.status(200).json({ success: true, pause });
   } catch (error) {
