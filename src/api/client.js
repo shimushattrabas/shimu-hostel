@@ -12,6 +12,7 @@ const requireApiBase = () => {
   }
   return API_BASE;
 };
+export const getApiBaseUrl = requireApiBase;
 
 export const getToken = () => localStorage.getItem("shimu_token");
 export const setToken = (token) => {

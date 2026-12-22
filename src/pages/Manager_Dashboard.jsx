@@ -46,7 +46,7 @@ function ManagerDashboard() {
 
   const signOut = useCallback(() => {
     clearToken();
-    navigate("/login");
+    navigate("/", { replace: true });
   }, [navigate]);
 
   if (status === "allowed") {

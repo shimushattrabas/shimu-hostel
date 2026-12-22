@@ -46,7 +46,7 @@ app.use(express.json({ limit: "4mb" }));
 app.get("/api/health", (req, res) => {
   const isConnected = mongoose.connection.readyState === 1;
 
-  res.status(200).json({
+  res.status(isConnected ? 200 : 503).json({
     success: true,
     message: "Shimu Hostel Backend is running!",
     server: "Online",

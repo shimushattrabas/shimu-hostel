@@ -75,7 +75,7 @@ function AdminDashboard() {
 
   const signOut = useCallback(() => {
     clearToken();
-    navigate("/login");
+    navigate("/", { replace: true });
   }, [navigate]);
 
   const handleProfileUpdated = useCallback((patch = {}) => {

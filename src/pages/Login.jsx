@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   ArrowRight,
   LockKeyhole,
   UserRound,
@@ -61,15 +60,6 @@ function Login() {
       <div className="login-orb orb-one"></div>
       <div className="login-orb orb-two"></div>
       <div className="login-orb orb-three"></div>
-
-      {/* Back Button */}
-      <button
-        className="back-button"
-        onClick={() => navigate("/")}
-      >
-        <ArrowLeft size={19} />
-        <span>Back to Welcome</span>
-      </button>
 
       {/* Login Container */}
       <section className="login-container">

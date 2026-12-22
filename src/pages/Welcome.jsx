@@ -1,165 +1,140 @@
-
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Heart, Home, Users } from "lucide-react";
-import "../css/Welcome.css";
 import { motion } from "framer-motion";
+import { Building2, RefreshCw, ShieldCheck } from "lucide-react";
+
+import "../css/Welcome.css";
 import { apiRequest, clearToken, getToken } from "../api/client";
+import { waitForBackend } from "../utils/backendStartup";
 import { getDashboardPathForAccount } from "../utils/sessionRouting";
 
 function Welcome() {
   const navigate = useNavigate();
+  const startupStartedRef = useRef(false);
+  const [status, setStatus] = useState("Checking server...");
+  const [connectionError, setConnectionError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    let active = true;
-    const token = getToken();
-    if (!token) return undefined;
+    if (startupStartedRef.current) return;
+    startupStartedRef.current = true;
 
-    apiRequest("/api/auth/me", { token })
-      .then((session) => {
-        if (!active) return;
-        const path = getDashboardPathForAccount(session?.account);
-        if (!path) {
-          clearToken();
+    const start = async () => {
+      setConnectionError("");
+
+      try {
+        await waitForBackend({ onStatus: (nextStatus) => {
+          setStatus(nextStatus);
+        } });
+      } catch (error) {
+        setConnectionError(error.message || "Unable to connect to the server.");
+        setStatus("Connection problem");
+        return;
+      }
+
+      const token = getToken();
+      if (!token) {
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      setStatus("Verifying session...");
+
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+          const session = await apiRequest("/api/auth/me", { token });
+
+          const path = getDashboardPathForAccount(session?.account);
+          if (!path) {
+            clearToken();
+            navigate("/login", { replace: true });
+            return;
+          }
+
+          setStatus("Welcome back!");
+          navigate(path, { replace: true });
           return;
-        }
-        navigate(path, { replace: true });
-      })
-      .catch((error) => {
-        if (!active) return;
-        if (error.status === 401 || error.status === 403) clearToken();
-      });
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            clearToken();
+            navigate("/login", { replace: true });
+            return;
+          }
 
-    return () => { active = false; };
-  }, [navigate]);
+          if (attempt < 3) {
+            await new Promise((resolve) => window.setTimeout(resolve, 1000));
+          } else {
+            setConnectionError(error.message || "Unable to verify your session.");
+            setStatus("Connection problem");
+          }
+        }
+      }
+    };
+
+    start();
+  }, [navigate, retryKey]);
+
+  const retry = () => {
+    startupStartedRef.current = false;
+    setStatus("Checking server...");
+    setConnectionError("");
+    setRetryKey((value) => value + 1);
+  };
 
   return (
     <motion.main
-        className="welcome-page"
-        initial={{
-            opacity: 0,
-            scale: 1.04,
-            y: 20
-        }}
-        animate={{
-            opacity: 1,
-            scale: 1,
-            y: 0
-        }}
-        exit={{
-            opacity: 0,
-            scale: 0.96,
-            y: -15
-        }}
-        transition={{
-            duration: 0.45,
-            ease: [0.22, 1, 0.36, 1]
-        }}
+      className="intro-page"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35 }}
+    >
+      <div className="intro-ambient intro-ambient-one" />
+      <div className="intro-ambient intro-ambient-two" />
+
+      <section className="intro-card" aria-live="polite">
+        <motion.div
+          className="intro-brand-mark"
+          initial={{ scale: 0.82, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
+          <Building2 size={34} strokeWidth={1.8} />
+        </motion.div>
 
-      <div className="ambient ambient-one"></div>
-      <div className="ambient ambient-two"></div>
+        <motion.div
+          className="intro-brand"
+          initial={{ y: 18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.15, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span>শিমু ছাত্রাবাস</span>
+          <h1>Shimu Hostel</h1>
+        </motion.div>
 
-      <header className="welcome-header">
-        <div className="brand">
-          <div className="brand-icon">
-            <Home size={24} />
-          </div>
-          <span>Shimu Hostel</span>
+        <div className="intro-progress" aria-hidden="true">
+          <span />
         </div>
 
-        <span className="header-caption">
-          A Place to Belong
-        </span>
-      </header>
-
-      <section className="hero">
-
-        <div className="hero-content">
-
-          <div className="welcome-label">
-            <span className="live-dot"></span>
-            YOUR HOME AWAY FROM HOME
-          </div>
-
-          <h1>
-            More Than a Hostel,
-            <span> It's a Family.</span>
-          </h1>
-
-          <p className="hero-description">
-            A welcoming place where students live, learn,
-            share everyday moments and build lifelong
-            friendships. Shimu Hostel brings together
-            comfort, companionship and a sense of home.
-          </p>
-
-          <div className="hero-features">
-            <div>
-              <Users size={19} />
-              <span>Friendly Community</span>
-            </div>
-
-            <div>
-              <Heart size={19} />
-              <span>Comfortable Living</span>
-            </div>
-          </div>
-
-          <button
-            className="get-in-button"
-            onClick={() => navigate("/login")}
-          >
-            Get In
-            <ArrowRight size={20} />
-          </button>
-
-          <p className="hero-note">
-            A little place filled with big memories.
-          </p>
-
+        <div className="intro-status">
+          {!connectionError ? (
+            <ShieldCheck size={17} />
+          ) : (
+            <RefreshCw size={17} />
+          )}
+          <span>{status}</span>
         </div>
 
-        <div className="hero-visual">
-
-          <div className="image-main">
-            <img
-              src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1000"
-              alt="Comfortable shared living space"
-            />
+        {connectionError && (
+          <div className="intro-error">
+            <p>{connectionError}</p>
+            <button type="button" onClick={retry}>
+              <RefreshCw size={16} />
+              Retry
+            </button>
           </div>
-
-          <div className="image-small image-top">
-            <img
-              src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=500"
-              alt="Study and community space"
-            />
-          </div>
-
-          <div className="image-small image-bottom">
-            <img
-              src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500"
-              alt="Friends spending time together"
-            />
-          </div>
-
-          <div className="floating-card">
-            <span className="floating-icon">✦</span>
-            <div>
-              <strong>Feel at Home</strong>
-              <small>Live. Learn. Grow.</small>
-            </div>
-          </div>
-
-        </div>
-
+        )}
       </section>
-
-      <footer className="welcome-footer">
-        <span>© Shimu Hostel</span>
-        <span>Made for a better living experience.</span>
-      </footer>
-
     </motion.main>
   );
 }
