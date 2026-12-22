@@ -1,27 +1,13 @@
 import User from "../models/User.js";
 import { resolveStoredImagePath } from "../utils/profileImage.js";
+import { ensureSharedInformationAccess } from "../utils/sharedInformationAccess.js";
 
 const BLOCKS = ["A", "B"];
 const DIRECTORY_FIELDS = "memberId name block room profileImage status isDemo updatedAt";
 const DETAIL_FIELDS = "memberId name block room profileImage joinedAt status isDemo updatedAt";
 
-const directoryError = (message) => {
-  const error = new Error(message);
-  error.statusCode = 403;
-  return error;
-};
-
-const requireMemberAccount = (account) => {
-  if (account?.role !== "member") {
-    throw directoryError("Member account required.");
-  }
-  if (!account.user || account.user.status !== "active") {
-    throw directoryError("Active member profile required.");
-  }
-};
-
 export const getActiveMemberDirectory = async ({ account, UserModel = User }) => {
-  requireMemberAccount(account);
+  ensureSharedInformationAccess(account);
 
   const users = await UserModel.find({
     status: "active",
@@ -62,7 +48,7 @@ export const getActiveMemberDetails = async ({
   memberId,
   UserModel = User,
 }) => {
-  requireMemberAccount(account);
+  ensureSharedInformationAccess(account);
   const user = await UserModel.findOne({
     memberId,
     status: "active",

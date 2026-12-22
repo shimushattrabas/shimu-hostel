@@ -64,10 +64,30 @@ test("member directory keeps demo accounts isolated", async () => {
   });
 });
 
-test("member directory rejects non-member and inactive profiles", async () => {
+test("shared directory supports member, manager, and admin roles", async () => {
+  for (const account of [
+    { ...activeMember, role: "manager" },
+    { role: "admin", isDemo: false, user: null },
+  ]) {
+    const result = await getActiveMemberDirectory({
+      account,
+      UserModel: { find: () => query([]) },
+    });
+    assert.deepEqual(result.blockOrder, ["A", "B"]);
+  }
+});
+
+test("shared directory rejects unrelated roles and inactive member profiles", async () => {
   await assert.rejects(
     getActiveMemberDirectory({
-      account: { ...activeMember, role: "manager" },
+      account: { ...activeMember, role: "guest" },
+      UserModel: { find: () => { throw new Error("Should not query"); } },
+    }),
+    { statusCode: 403 },
+  );
+  await assert.rejects(
+    getActiveMemberDirectory({
+      account: { ...activeMember, role: "manager", user: { status: "ex_member" } },
       UserModel: { find: () => { throw new Error("Should not query"); } },
     }),
     { statusCode: 403 },

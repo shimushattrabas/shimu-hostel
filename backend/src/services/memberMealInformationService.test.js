@@ -118,10 +118,27 @@ test("member meal information reuses recorded fund, expense, credit, and market 
   assert.equal(result.markets[0].title, "Weekly market");
 });
 
-test("meal market information rejects inactive and non-member accounts", async () => {
+test("meal market information supports managers and admins", async () => {
+  for (const account of [
+    { role: "manager", isDemo: false, user: { status: "active" } },
+    { role: "admin", isDemo: false, user: null },
+  ]) {
+    const result = await getMemberMealMarketInformation({
+      account,
+      UserModel: { find: () => query([]) },
+      DepositModel: { find: () => query([]) },
+      ExpenseModel: { find: () => query([]) },
+      MarketModel: { find: () => query([]) },
+      PaymentModel: { find: () => query([]) },
+    });
+    assert.equal(result.success, true);
+  }
+});
+
+test("meal market information rejects unrelated roles and inactive profiles", async () => {
   await assert.rejects(
     getMemberMealMarketInformation({
-      account: { role: "manager", user: { status: "active" } },
+      account: { role: "guest", user: { status: "active" } },
     }),
     { statusCode: 403 },
   );

@@ -1,11 +1,6 @@
 import { getMealCreditPaymentSummary } from "./managerMealCreditPaymentService.js";
 import { getMealExpenseDashboardData } from "./managerMealExpenseService.js";
-
-const memberInformationError = (message) => {
-  const error = new Error(message);
-  error.statusCode = 403;
-  return error;
-};
+import { ensureSharedInformationAccess } from "../utils/sharedInformationAccess.js";
 
 export const getMemberMealMarketInformation = async ({
   account,
@@ -15,12 +10,7 @@ export const getMemberMealMarketInformation = async ({
   MarketModel,
   PaymentModel,
 }) => {
-  if (account?.role !== "member") {
-    throw memberInformationError("Member account required.");
-  }
-  if (!account.user || account.user.status !== "active") {
-    throw memberInformationError("Active member profile required.");
-  }
+  ensureSharedInformationAccess(account);
 
   const isDemo = Boolean(account.isDemo);
   const modelOptions = {

@@ -569,14 +569,7 @@ function Dashboard({
             onBack={() => handleNavigation("home")}
           />
         ) : activeTab === "information" ? (
-          isManager || isAdmin ? (
-            <UnderDevelopment
-              key="information"
-              title="Information"
-              Icon={Info}
-              onBack={() => handleNavigation("home")}
-            />
-          ) : informationAction === "meal-market-information" ? (
+          informationAction === "meal-market-information" ? (
             <MealMarketInformation
               key="information-meal-market"
               onBack={() => navigateTo(`${basePath}/information`)}
