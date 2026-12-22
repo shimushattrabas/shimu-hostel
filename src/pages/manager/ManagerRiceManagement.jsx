@@ -569,7 +569,7 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
                       }}
                     >
                       <MemberAvatar member={member} />
-                      <span className={balanceStyles.memberCardCopy}>
+                      <span className={balanceStyles.memberDetails}>
                         <strong>{member.name}</strong>
                         <small>
                           {member.memberId ? `${text.memberId} ${member.memberId} · ` : ""}

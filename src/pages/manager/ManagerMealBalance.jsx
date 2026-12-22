@@ -485,7 +485,7 @@ function ManagerMealBalance({ apiBase = "/api/manager", onBack }) {
                           onClick={() => openMember(member.id)}
                         >
                           <MemberAvatar member={member} />
-                          <span className={styles.memberCardCopy}>
+                          <span className={styles.memberDetails}>
                             <strong>{member.name}</strong>
                             <small>Room {member.room}</small>
                           </span>

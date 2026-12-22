@@ -521,7 +521,7 @@
   background: var(--dash-surface, #fff);
 }
 
-.marketCardHeading {
+.marketHeading {
   display: flex;
   align-items: stretch;
 }
@@ -842,7 +842,7 @@
     font-size: 8px;
   }
 
-  .marketCardHeading {
+  .marketHeading {
     flex-wrap: wrap;
   }
 

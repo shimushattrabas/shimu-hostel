@@ -193,10 +193,10 @@ function ManagerMenu({ onNavigate }) {
               <Icon size={20} />
             </span>
             <span>
-              <span className={styles.menuCardTitle}>{title}</span>
-              <span className={styles.menuCardText}>{text}</span>
+              <span className={styles.menuTitle}>{title}</span>
+              <span className={styles.menuDescription}>{text}</span>
             </span>
-            <ArrowRight className={styles.cardArrow} size={16} />
+            <ArrowRight className={styles.arrowIcon} size={16} />
           </button>
         ))}
       </div>
@@ -647,8 +647,8 @@ function MealFunds({ profile, onNavigate }) {
             onClick={() => onNavigate("/manager/manager/meal-funds-details")}
           >
             <Avatar profile={member} large />
-            <span className={styles.memberCardCopy}>
-              <span className={styles.memberCardRole}>Authenticated linked profile</span>
+            <span className={styles.memberDetails}>
+              <span className={styles.memberRole}>Authenticated linked profile</span>
               <span className={styles.memberName}>{member.name}</span>
               <span className={styles.memberMeta}>
                 {member.memberId}
@@ -656,7 +656,7 @@ function MealFunds({ profile, onNavigate }) {
                 {member.room ? ` · Room ${member.room}` : ""}
               </span>
             </span>
-            <ArrowRight size={15} className={styles.cardArrow} />
+            <ArrowRight size={15} className={styles.arrowIcon} />
           </button>
         </div>
       )}
@@ -788,8 +788,8 @@ function MonthlyBill({ profile, currentMonthKey, onNavigate }) {
             onClick={() => onNavigate("/manager/manager/monthly-bill-details")}
           >
             <Avatar profile={member} large />
-            <span className={styles.memberCardCopy}>
-              <span className={styles.memberCardRole}>Linked profile only</span>
+            <span className={styles.memberDetails}>
+              <span className={styles.memberRole}>Linked profile only</span>
               <span className={styles.memberName}>{member.name}</span>
               <span className={styles.memberMeta}>
                 {member.memberId}
@@ -797,7 +797,7 @@ function MonthlyBill({ profile, currentMonthKey, onNavigate }) {
                 {member.room ? ` · Room ${member.room}` : ""}
               </span>
             </span>
-            <ArrowRight size={15} className={styles.cardArrow} />
+            <ArrowRight size={15} className={styles.arrowIcon} />
           </button>
         </div>
       )}

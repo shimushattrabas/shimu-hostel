@@ -260,7 +260,7 @@ function Balance() {
                   }
                   aria-expanded={isOpen}
                 >
-                  <div className={styles.balanceCardTop}>
+                  <div className={styles.balanceHeader}>
                     <span className={styles.monthName}>
                       <CalendarDays size={15} />
                       {balance.month}
@@ -277,7 +277,7 @@ function Balance() {
                     </span>
                   </div>
 
-                  <div className={styles.balanceCardBottom}>
+                  <div className={styles.balanceFooter}>
                     <div>
                       <strong>{formatMoney(balance.amount)}</strong>
                       <span>

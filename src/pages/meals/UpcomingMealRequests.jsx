@@ -26,7 +26,15 @@ const formatDate = (dateKey) => {
 
 const getSlotKey = ({ date, mealSlot }) => `${date}:${mealSlot}`;
 
-function UpcomingMealRequests({ config, mode, onBack }) {
+function UpcomingMealRequests({
+  config,
+  mode,
+  onBack,
+  apiBase = "/api/member",
+  compact = false,
+  showBack = true,
+  enabled = true,
+}) {
   const reduceMotion = useReducedMotion();
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,11 +48,12 @@ function UpcomingMealRequests({ config, mode, onBack }) {
   const [pause, setPause] = useState({ active: false });
 
   const loadSlots = useCallback(async (showLoading = true) => {
+    if (!enabled) return;
     if (showLoading) setLoading(true);
     setError("");
     setLoadError("");
     try {
-      const data = await apiRequest("/api/member/meal-requests/upcoming");
+      const data = await apiRequest(`${apiBase}/meal-requests/upcoming`);
       setSlots(data.slots || []);
       setPause(data.pause || { active: false });
     } catch (err) {
@@ -54,11 +63,15 @@ function UpcomingMealRequests({ config, mode, onBack }) {
     } finally {
       if (showLoading) setLoading(false);
     }
-  }, []);
+  }, [apiBase, enabled]);
 
   useEffect(() => {
-    loadSlots();
-  }, [loadSlots]);
+    if (enabled) {
+      loadSlots();
+    } else {
+      setLoading(false);
+    }
+  }, [enabled, loadSlots]);
 
   const visibleSlots = useMemo(() => (
     mode === "on"
@@ -88,7 +101,7 @@ function UpcomingMealRequests({ config, mode, onBack }) {
     setError("");
     setSuccess("");
     try {
-      const data = await apiRequest("/api/member/meal-requests", {
+      const data = await apiRequest(`${apiBase}/meal-requests`, {
         method: "PUT",
         body: {
           date: slot.date,
@@ -142,7 +155,7 @@ function UpcomingMealRequests({ config, mode, onBack }) {
     setSavingKey(getSlotKey(slot));
     setError("");
     setSuccess("");
-    apiRequest("/api/member/meal-pause", {
+    apiRequest(`${apiBase}/meal-pause`, {
       method: "PUT",
       body: { action: turningOn ? "on" : "off", date: slot.date, mealSlot: slot.mealSlot },
     }).then(async (data) => {
@@ -170,8 +183,12 @@ function UpcomingMealRequests({ config, mode, onBack }) {
   };
 
   return (
-    <MealActionPage config={config} onBack={onBack}>
+    <MealActionPage config={config} onBack={onBack} compact={compact} showBack={showBack}>
       <div className={styles.upcomingRequests}>
+        {!enabled ? (
+          <div className={styles.todayState} role="note">Meal actions are available only for your assigned block.</div>
+        ) : (
+          <>
         {error && !loadError && <p className={styles.requestFeedbackError} role="alert">{error}</p>}
         {success && <p className={styles.requestFeedbackSuccess} role="status">{success}</p>}
         {(mode === "off" || mode === "on") && (
@@ -347,6 +364,8 @@ function UpcomingMealRequests({ config, mode, onBack }) {
               );
             })}
           </div>
+        )}
+          </>
         )}
       </div>
     </MealActionPage>

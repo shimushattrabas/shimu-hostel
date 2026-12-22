@@ -303,7 +303,7 @@ function ManagerCheckIns({ onBack }) {
             const mealTheme = styles[`theme${checkIn.mealSlot?.charAt(0).toUpperCase()}${checkIn.mealSlot?.slice(1)}`] || "";
             return (
               <article className={`${styles.checkInCard} ${mealTheme}`} key={checkIn.id}>
-                <div className={styles.cardTop}>
+                <div className={styles.checkInTop}>
                   <button
                     type="button"
                     className={styles.summaryButton}
@@ -312,15 +312,15 @@ function ManagerCheckIns({ onBack }) {
                     aria-expanded={expanded}
                     aria-controls={`check-in-detail-${checkIn.id}`}
                   >
-                    <span className={styles.cardMain}>
-                      <span className={styles.cardTitleRow}>
+                    <span className={styles.checkInMain}>
+                      <span className={styles.checkInTitleRow}>
                         <strong>{getCheckInTitle(checkIn)} · Block {checkIn.block}</strong>
                         <span className={styles.pendingBadge}>
                           {checkIn.status === "confirmed" ? "Confirmed" : "Pending"}
                         </span>
                       </span>
                       <small>{formatDate(checkIn.date)}</small>
-                      <span className={styles.cardSummary}>
+                      <span className={styles.checkInSummary}>
                         <span className={styles.summaryMetric}>
                           <strong>Expected meals</strong>
                           <b>{formatQuantity(checkIn.expectedTotals.meals + checkIn.expectedTotals.guestMeals)}</b>
@@ -333,7 +333,7 @@ function ManagerCheckIns({ onBack }) {
                     </span>
                     <ChevronDown className={`${styles.expandIcon} ${expanded ? styles.expanded : ""}`} size={17} />
                   </button>
-                  <div className={styles.cardActions}>
+                  <div className={styles.checkInActions}>
                     <button
                       type="button"
                       className={styles.editButton}
@@ -346,7 +346,7 @@ function ManagerCheckIns({ onBack }) {
                     {!expanded && (
                       <button
                         type="button"
-                        className={styles.cardConfirmButton}
+                        className={styles.checkInConfirmButton}
                         onClick={() => confirmFromCard(checkIn)}
                         disabled={Boolean(confirmingId) || Boolean(active)}
                       >

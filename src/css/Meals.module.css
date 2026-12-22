@@ -371,6 +371,16 @@
   padding-bottom: 35px;
 }
 
+.mealActionPageCompact {
+  padding-bottom: 0;
+}
+
+.mealActionCardCompact {
+  margin: 0;
+  padding: 18px;
+  border-radius: 15px;
+}
+
 .mealActionTopBar {
   padding: 24px 6% 0;
 }

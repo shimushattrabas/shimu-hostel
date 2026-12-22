@@ -108,19 +108,19 @@ function AdminSection({
               whileHover={card.disabled ? undefined : { y: -2 }}
               whileTap={card.disabled ? undefined : { scale: 0.99 }}
             >
-              <span className="admin-card-icon">
+              <span className="admin-nav-icon">
                 <Icon size={20} />
               </span>
 
-              <span className="admin-card-text">
+              <span className="admin-nav-copy">
                 <strong>{card.label}</strong>
                 <small>{card.description}</small>
               </span>
 
               {card.tag ? (
-                <span className="admin-card-tag">{card.tag}</span>
+                <span className="admin-nav-tag">{card.tag}</span>
               ) : (
-                <ChevronRight className="admin-card-arrow" size={18} />
+                <ChevronRight className="admin-nav-arrow" size={18} />
               )}
             </motion.button>
           );

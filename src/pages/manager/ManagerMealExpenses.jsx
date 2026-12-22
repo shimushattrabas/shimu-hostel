@@ -256,7 +256,7 @@ function MarketCard({ market, expanded, busy, onToggle, onEdit, onDelete }) {
   }));
   return (
     <article className={styles.marketCard}>
-      <div className={styles.marketCardHeading}>
+      <div className={styles.marketHeading}>
         <button
           type="button"
           className={styles.marketToggle}

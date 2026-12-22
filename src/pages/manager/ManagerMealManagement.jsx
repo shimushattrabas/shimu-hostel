@@ -10,12 +10,14 @@ import {
   Pencil,
   Save,
   Utensils,
+  UsersRound,
   X,
 } from "lucide-react";
 
 import { apiRequest, clearToken, getToken } from "../../api/client";
 import UnderDevelopment from "../../components/common/UnderDevelopment";
 import Meals from "../Meals";
+import AllMemberMealStatus from "./AllMemberMealStatus";
 import {
   getDateKeyInTimeZone,
   getCurrentMonthKey,
@@ -42,6 +44,12 @@ const OPTIONS = [
     title: "Edit Meal Records",
     description: "Review and update a member's meal and rice records by day.",
     Icon: Pencil,
+  },
+  {
+    id: "members",
+    title: "All Member Meal Status",
+    description: "Browse members by block and manage meal availability and requests.",
+    Icon: UsersRound,
   },
 ];
 
@@ -1027,6 +1035,15 @@ function ManagerMealManagement({
   onBack,
   onNavigate,
 }) {
+  if (action === "members") {
+    return (
+      <AllMemberMealStatus
+        apiBase={apiBase}
+        onBack={() => onNavigate(landingPath)}
+      />
+    );
+  }
+
   if (action === "personal") {
     return (
       <Meals
@@ -1043,7 +1060,6 @@ function ManagerMealManagement({
     return (
       <PersonalMealAction
         onBack={() => onNavigate(`${sectionPath}/personal`)}
-        apiBase={apiBase}
       />
     );
   }

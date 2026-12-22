@@ -281,8 +281,8 @@
   cursor: pointer;
 }
 
-.balanceCardTop,
-.balanceCardBottom {
+.balanceHeader,
+.balanceFooter {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -316,23 +316,23 @@
   background: var(--dash-surface-soft, #edf3ee);
 }
 
-.balanceCardBottom {
+.balanceFooter {
   margin-top: 18px;
 }
 
-.balanceCardBottom > div:first-child {
+.balanceFooter > div:first-child {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.balanceCardBottom strong {
+.balanceFooter strong {
   color: var(--dash-primary, #287744);
   font-size: 27px;
   letter-spacing: -0.7px;
 }
 
-.balanceCardBottom span {
+.balanceFooter span {
   color: var(--dash-text-soft, #91a096);
   font-size: 10px;
 }
@@ -734,7 +734,7 @@
     padding: 15px;
   }
 
-  .balanceCardBottom strong {
+  .balanceFooter strong {
     font-size: 24px;
   }
 

@@ -10,7 +10,7 @@ import {
 
 import styles from "../css/Meals.module.css";
 
-const actions = [
+export const MEAL_NAVIGATION_ACTIONS = [
   {
     id: "today",
     title: "Meal Information",
@@ -49,6 +49,31 @@ const actions = [
   },
 ];
 
+export function MealNavigationCards({ actions = MEAL_NAVIGATION_ACTIONS, onNavigate, className = "" }) {
+  return (
+    <div className={`${styles.actionGrid} ${className}`.trim()}>
+      {actions.map(({ id, title, description, Icon }) => (
+        <motion.button
+          key={id}
+          type="button"
+          className={styles.actionCard}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.99 }}
+          onClick={() => onNavigate?.(id)}
+        >
+          <div className={styles.actionIcon}>
+            <Icon size={20} />
+          </div>
+          <div className={styles.actionCopy}>
+            <strong className={styles.actionTitle}>{title}</strong>
+            <span className={styles.actionDescription}>{description}</span>
+          </div>
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
 function Meals({ onNavigate }) {
   return (
     <motion.div
@@ -61,41 +86,17 @@ function Meals({ onNavigate }) {
       <section className={styles.mealsSection}>
         <div className={styles.sectionHeading}>
           <div>
-            <span className={styles.sectionEyebrow}>
-              MEALS
-            </span>
+            <span className={styles.sectionEyebrow}>MEALS</span>
             <h2>Meal Actions</h2>
             <p className={styles.sectionIntro}>
-              Review today's information or manage upcoming meal requests.
+              Review today&apos;s information or manage upcoming meal requests.
             </p>
           </div>
-
           <div className={styles.headingIcon}>
             <CalendarDays size={21} />
           </div>
         </div>
-
-        <div className={styles.actionGrid}>
-          {actions.map(({ id, title, description, Icon }) => (
-            <motion.button
-              key={id}
-              type="button"
-              className={styles.actionCard}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.99 }}
-              onClick={() => onNavigate?.(id)}
-            >
-              <div className={styles.actionIcon}>
-                <Icon size={20} />
-              </div>
-              <div className={styles.actionCopy}>
-                <strong className={styles.actionTitle}>{title}</strong>
-                <span className={styles.actionDescription}>{description}</span>
-              </div>
-            </motion.button>
-          ))}
-        </div>
-
+        <MealNavigationCards actions={MEAL_NAVIGATION_ACTIONS} onNavigate={onNavigate} />
         <p className={styles.mealsNote}>
           Meal requests remain separate from actual records until manager confirmation.
         </p>

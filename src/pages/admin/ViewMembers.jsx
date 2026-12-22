@@ -8,18 +8,11 @@ import {
   Search,
   UserRound,
   X,
-  Phone,
-  Droplet,
-  Home,
-  CalendarDays,
-  BadgeCheck,
-  Wallet,
 } from "lucide-react";
 
 import { apiRequest } from "../../api/client";
+import AdminMemberProfileDetails from "../../components/profile/AdminMemberProfileDetails";
 import "../../css/AdminSection.css";
-import styles from "../../css/Settings.module.css";
-import defaultProfileImage from "../../assets/profile.png";
 
 const GROUPS = [
   { key: "administrators", label: "Administrators", hint: "Active admin access" },
@@ -31,19 +24,6 @@ const GROUPS = [
 
 const BLOOD_GROUPS = ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
-const toDisplay = (value, fallback = "Not provided") => {
-  if (value === null || value === undefined) return fallback;
-  if (typeof value === "string" && value.trim() === "") return fallback;
-  return value;
-};
-
-const formatDate = (value) => {
-  if (!value) return "Not provided";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "Not provided";
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-};
-
 const formatDateInput = (value) => {
   if (!value) return "";
   const d = new Date(value);
@@ -52,7 +32,6 @@ const formatDateInput = (value) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
-const rentType = (block) => (block === "A" ? "Postpaid" : block === "B" ? "Prepaid" : "Not provided");
 const statusLabel = (status) => (status === "active" ? "Active" : status === "ex_member" ? "Ex-Member" : "Not provided");
 
 function resolveImageUrl(url) {
@@ -81,18 +60,6 @@ function Avatar({ name, src }) {
     return <img className="vm-avatar" src={resolved} alt={name || "Member"} onError={() => setBroken(true)} />;
   }
   return <div className="vm-avatar vm-avatar-fallback" aria-hidden="true">{letter}</div>;
-}
-
-function InfoRow({ label, value, icon: Icon }) {
-  const shown = toDisplay(value);
-  const isEmpty = shown === "Not provided";
-  return (
-    <div className={styles.infoRow}>
-      <span className={styles.infoIcon}>{Icon ? <Icon size={16} /> : null}</span>
-      <span className={styles.infoLabel}>{label}</span>
-      <span className={`${styles.infoValue} ${isEmpty ? styles.infoEmpty : ""}`}>{shown}</span>
-    </div>
-  );
 }
 
 function EditForm({ member, onCancel, onSaved }) {
@@ -381,72 +348,10 @@ export default function ViewMembers({ onBack }) {
             )}
 
             {!detailLoading && !detailError && detail && !editing && (
-              <div className={styles.profileDetailsWrap}>
-                <div className={styles.profileHeroCard}>
-                  <div className={styles.profileHeroCover}>
-                    {resolveImageUrl(detail.coverImage) ? (
-                      <img src={resolveImageUrl(detail.coverImage)} alt="Cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-                    ) : (
-                      <div className={styles.profileHeroCoverFallback} aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className={styles.profileHeroBody}>
-                    <div className={styles.profileHeroAvatar}>
-                      <img
-                        src={resolveImageUrl(detail.profileImage) || defaultProfileImage}
-                        alt="Profile"
-                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = defaultProfileImage; }}
-                      />
-                    </div>
-                    <div className={styles.profileHeroText}>
-                      <strong className={styles.profileHeroName} title={detail.name || "Member"}>
-                        {detail.name || "Member"}
-                      </strong>
-                      <span className={styles.profileHeroMeta}>
-                        {detail.memberId ? `${detail.memberId} · ` : ""}
-                        {detail.block ? `Block ${detail.block}` : "Block not set"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
+              <>
                 {notice && <div className="vm-notice" role="status">{notice}</div>}
-
-                <section className={styles.infoSection}>
-                  <h3>PERSONAL INFORMATION</h3>
-                  <div className={styles.infoList}>
-                    <InfoRow label="Full Name" value={detail.name} icon={UserRound} />
-                    <InfoRow label="Member ID" value={detail.memberId} icon={BadgeCheck} />
-                    <InfoRow label="Login User ID" value={detail.account?.loginId} icon={BadgeCheck} />
-                    <InfoRow label="Personal Phone Number" value={detail.phone} icon={Phone} />
-                    <InfoRow label="Blood Group" value={detail.bloodGroup} icon={Droplet} />
-                  </div>
-                </section>
-
-                <section className={styles.infoSection}>
-                  <h3>PARENT / GUARDIAN</h3>
-                  <div className={styles.infoList}>
-                    <InfoRow label="Father's Name" value={detail.fatherName} icon={UserRound} />
-                    <InfoRow label="Father's Phone Number" value={detail.fatherPhone} icon={Phone} />
-                    <InfoRow label="Mother's Name" value={detail.motherName} icon={UserRound} />
-                    <InfoRow label="Mother's Phone Number" value={detail.motherPhone} icon={Phone} />
-                    <InfoRow label="Additional Parent Phone Number" value={detail.additionalParentPhone} icon={Phone} />
-                  </div>
-                </section>
-
-                <section className={styles.infoSection}>
-                  <h3>HOSTEL INFORMATION</h3>
-                  <div className={styles.infoList}>
-                    <InfoRow label="Block" value={detail.block ? `Block ${detail.block}` : ""} icon={Home} />
-                    <InfoRow label="Room Number" value={detail.room} icon={Home} />
-                    <InfoRow label="Monthly Rent" value={typeof detail.monthlyRent === "number" ? `BDT ${detail.monthlyRent.toLocaleString("en-US")}` : ""} icon={Wallet} />
-                    <InfoRow label="Rent Payment Type" value={rentType(detail.block)} icon={BadgeCheck} />
-                    <InfoRow label="Account Status" value={statusLabel(detail.status)} icon={BadgeCheck} />
-                    <InfoRow label="Joined Date" value={formatDate(detail.joinedAt)} icon={CalendarDays} />
-                  </div>
-                  <p className="vm-form-note"><UserRound size={14} /> Login User ID is read-only for admins. Members can change their own Login User ID from Password &amp; Security.</p>
-                </section>
-              </div>
+                <AdminMemberProfileDetails member={detail} />
+              </>
             )}
 
             {!detailLoading && !detailError && detail && editing && (

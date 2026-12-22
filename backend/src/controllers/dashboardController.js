@@ -1,4 +1,8 @@
 import { getMemberDashboardData } from "../services/dashboardService.js";
+import {
+  getActiveMemberDetails,
+  getActiveMemberDirectory,
+} from "../services/memberDirectoryService.js";
 import { hasManagerAccess } from "../utils/managerAccess.js";
 
 const sendRoleDashboard = async ({ req, res, role, errorMessage }) => {
@@ -59,3 +63,34 @@ export const getAdminDashboard = (req, res) => sendRoleDashboard({
   role: "admin",
   errorMessage: "Unable to load admin personal dashboard",
 });
+
+export const getMemberDirectory = async (req, res) => {
+  try {
+    const directory = await getActiveMemberDirectory({ account: req.account });
+    return res.status(200).json(directory);
+  } catch (error) {
+    console.error("Unable to load active member directory:", error.message);
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to load active member directory" : error.message,
+    });
+  }
+};
+
+export const getMemberDirectoryProfile = async (req, res) => {
+  try {
+    const result = await getActiveMemberDetails({
+      account: req.account,
+      memberId: req.params.memberId,
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Unable to load active member profile:", error.message);
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to load active member profile" : error.message,
+    });
+  }
+};

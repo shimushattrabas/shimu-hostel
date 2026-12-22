@@ -44,12 +44,24 @@ import {
   getManagerRice,
   getManagerRiceDistributionHistory,
 } from "../controllers/managerRiceController.js";
+import {
+  getManagerMember,
+  getManagerMemberUpcomingMealRequests,
+  getManagerMembers,
+  updateManagerMemberMealPause,
+  updateManagerMemberMealRequest,
+} from "../controllers/managerMemberMealController.js";
 
 const router = express.Router();
 
 // Protected manager dashboard and meal views for the manager's own linked
 // member profile. Every endpoint re-checks the role on the backend.
 router.get("/dashboard", authMiddleware, getManagerDashboard);
+router.get("/members", authMiddleware, getManagerMembers);
+router.get("/members/:memberId", authMiddleware, getManagerMember);
+router.get("/members/:memberId/meal-requests/upcoming", authMiddleware, getManagerMemberUpcomingMealRequests);
+router.put("/members/:memberId/meal-requests", authMiddleware, updateManagerMemberMealRequest);
+router.put("/members/:memberId/meal-pause", authMiddleware, updateManagerMemberMealPause);
 router.get("/meals/today", authMiddleware, getManagerTodayMeal);
 router.get("/meals/history", authMiddleware, getManagerMealHistory);
 router.get("/meals/records", authMiddleware, getManagerMealRecords);

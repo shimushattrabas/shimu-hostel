@@ -38,6 +38,9 @@ import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
 import ViewMembers from "./admin/ViewMembers";
 import AdminManagerManagement from "./admin/ManagerManagement";
+import InformationHome from "./information/InformationHome";
+import AllMembersDirectory from "./information/AllMembersDirectory";
+import MealMarketInformation from "./information/MealMarketInformation";
 
 import "../css/Member_Dashboard.css";
 import profileImage from "../assets/profile.png";
@@ -396,8 +399,11 @@ function Dashboard({
   const adminAction = activeTab === "admin"
     ? (requestedSection === "admin" ? (action || "menu") : "menu")
     : undefined;
+  const informationAction = activeTab === "information" ? action : undefined;
   const pageKey = mealAction
     ? `meals-${mealAction}`
+    : activeTab === "information"
+    ? `information-${informationAction || "home"}`
     : activeTab === "manager"
       ? `manager-${managerAction}`
       : activeTab === "meal-management"
@@ -563,12 +569,32 @@ function Dashboard({
             onBack={() => handleNavigation("home")}
           />
         ) : activeTab === "information" ? (
-          <UnderDevelopment
-            key="information"
-            title="Information"
-            Icon={Info}
-            onBack={() => handleNavigation("home")}
-          />
+          isManager || isAdmin ? (
+            <UnderDevelopment
+              key="information"
+              title="Information"
+              Icon={Info}
+              onBack={() => handleNavigation("home")}
+            />
+          ) : informationAction === "meal-market-information" ? (
+            <MealMarketInformation
+              key="information-meal-market"
+              onBack={() => navigateTo(`${basePath}/information`)}
+            />
+          ) : informationAction === "all-members" ? (
+            <AllMembersDirectory
+              key="information-all-members"
+              onBack={() => navigateTo(`${basePath}/information`)}
+            />
+          ) : (
+            <InformationHome
+              key="information-home"
+              onOpenAllMembers={() => navigateTo(`${basePath}/information/all-members`)}
+              onOpenMealMarketInformation={() => navigateTo(
+                `${basePath}/information/meal-market-information`
+              )}
+            />
+          )
         ) : activeTab === "manager" ? (
           isManagerRiceAction ? (
             <ManagerRiceManagement

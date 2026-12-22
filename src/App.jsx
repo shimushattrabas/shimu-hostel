@@ -9,8 +9,8 @@ import AdminDashboard from "./pages/Admin_Dashboard";
 
 function AnimatedRoutes() {
   const location = useLocation();
-  // Keep Dashboard mounted across /dashboard/:section(/:action) changes to preserve
-  // profile animation state and avoid refetching dashboard data on tab navigation.
+  // Keep Dashboard mounted across its routes to preserve profile animation
+  // state and avoid refetching dashboard data during section navigation.
   const routeKey = location.pathname.startsWith("/dashboard")
     ? "dashboard"
     : location.pathname.startsWith("/manager")

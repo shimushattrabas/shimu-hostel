@@ -83,7 +83,7 @@
   cursor: default;
 }
 
-.admin-card-icon {
+.admin-nav-icon {
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
@@ -94,7 +94,7 @@
   color: var(--dash-primary, #185abd);
 }
 
-.admin-card-text {
+.admin-nav-copy {
   min-width: 0;
   flex: 1;
   display: flex;
@@ -102,23 +102,23 @@
   gap: 5px;
 }
 
-.admin-card-text strong {
+.admin-nav-copy strong {
   font-size: 14px;
   font-weight: 700;
 }
 
-.admin-card-text small {
+.admin-nav-copy small {
   color: var(--dash-text-muted, #71849b);
   font-size: 11px;
   line-height: 1.4;
 }
 
-.admin-card-arrow {
+.admin-nav-arrow {
   flex: 0 0 auto;
   color: var(--dash-primary, #185abd);
 }
 
-.admin-card-tag {
+.admin-nav-tag {
   flex: 0 0 auto;
   padding: 5px 9px;
   border-radius: 20px;

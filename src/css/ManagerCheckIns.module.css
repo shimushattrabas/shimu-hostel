@@ -126,15 +126,15 @@
   --meal-border: #bdd8e8;
 }
 
-.themeBreakfast .cardTop,
-.themeLunch .cardTop,
-.themeDinner .cardTop {
+.themeBreakfast .checkInTop,
+.themeLunch .checkInTop,
+.themeDinner .checkInTop {
   box-shadow: inset 4px 0 var(--meal-accent);
 }
 
-.themeBreakfast .cardTitleRow > strong,
-.themeLunch .cardTitleRow > strong,
-.themeDinner .cardTitleRow > strong {
+.themeBreakfast .checkInTitleRow > strong,
+.themeLunch .checkInTitleRow > strong,
+.themeDinner .checkInTitleRow > strong {
   color: var(--meal-accent);
 }
 
@@ -235,7 +235,7 @@
   opacity: 0.7;
 }
 
-.cardTop {
+.checkInTop {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -262,7 +262,7 @@
   border-radius: 8px;
 }
 
-.cardMain {
+.checkInMain {
   min-width: 0;
   flex: 1;
   display: grid;
@@ -279,25 +279,25 @@
   transform: rotate(180deg);
 }
 
-.cardTitleRow {
+.checkInTitleRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.cardTitleRow strong {
+.checkInTitleRow strong {
   color: var(--dash-text, #263b2c);
   font-size: 13px;
   font-weight: 800;
 }
 
-.cardMain small {
+.checkInMain small {
   color: var(--dash-text-muted, #7f9187);
   font-size: 10px;
 }
 
-.cardSummary {
+.checkInSummary {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
@@ -335,7 +335,7 @@
   font-weight: 800;
 }
 
-.cardActions {
+.checkInActions {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -343,7 +343,7 @@
 }
 
 .editButton,
-.cardConfirmButton,
+.checkInConfirmButton,
 .collapseButton {
   min-height: 34px;
   display: inline-flex;
@@ -368,18 +368,18 @@
   background: var(--dash-tint, #e8f4eb);
 }
 
-.cardConfirmButton {
+.checkInConfirmButton {
   border-color: var(--dash-primary, #32834e);
   background: var(--dash-primary, #32834e);
   color: #fff;
 }
 
-.cardConfirmButton:hover:not(:disabled) {
+.checkInConfirmButton:hover:not(:disabled) {
   background: var(--dash-primary-strong, #286e40);
 }
 
 .editButton:disabled,
-.cardConfirmButton:disabled {
+.checkInConfirmButton:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -802,7 +802,7 @@
     width: 92%;
   }
 
-  .cardTop {
+  .checkInTop {
     display: grid;
     gap: 11px;
     padding: 12px;
@@ -812,11 +812,11 @@
     width: 100%;
   }
 
-  .cardTitleRow {
+  .checkInTitleRow {
     align-items: flex-start;
   }
 
-  .cardActions {
+  .checkInActions {
     width: 100%;
     justify-content: flex-end;
   }
@@ -854,7 +854,7 @@
   .confirmButton,
   .checkInCard,
   .editButton,
-  .cardConfirmButton,
+  .checkInConfirmButton,
   .collapseButton {
     transition: none;
   }

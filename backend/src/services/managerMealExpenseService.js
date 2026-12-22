@@ -190,16 +190,15 @@ export const getManagerMealExpenseTotals = async ({
   return sumExpenses(expenses, markets);
 };
 
-export const getManagerMealExpenseDashboard = async ({
-  account,
+export const getMealExpenseDashboardData = async ({
+  isDemo: demoMode,
   UserModel = User,
   DepositModel = DepositRecord,
   ExpenseModel = MealExpense,
   MarketModel = MealMarket,
   PaymentModel = MealCreditPayment,
 }) => {
-  ensureManagerAccess(account);
-  const isDemo = Boolean(account.isDemo);
+  const isDemo = Boolean(demoMode);
   const members = await UserModel.find({
     status: "active",
     isDemo,
@@ -312,6 +311,25 @@ export const getManagerMealExpenseDashboard = async ({
     markets: marketEntries,
     legacyExpenseCount: expenses.length,
   };
+};
+
+export const getManagerMealExpenseDashboard = async ({
+  account,
+  UserModel = User,
+  DepositModel = DepositRecord,
+  ExpenseModel = MealExpense,
+  MarketModel = MealMarket,
+  PaymentModel = MealCreditPayment,
+}) => {
+  ensureManagerAccess(account);
+  return getMealExpenseDashboardData({
+    isDemo: account.isDemo,
+    UserModel,
+    DepositModel,
+    ExpenseModel,
+    MarketModel,
+    PaymentModel,
+  });
 };
 
 export const createManagerMealMarket = async ({

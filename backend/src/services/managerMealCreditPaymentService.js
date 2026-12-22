@@ -167,6 +167,19 @@ const summarizeCredit = ({ purchases, payments }) => {
   };
 };
 
+export const getMealCreditPaymentSummary = async ({
+  isDemo,
+  ExpenseModel = MealExpense,
+  MarketModel = MealMarket,
+  PaymentModel = MealCreditPayment,
+}) => {
+  const [{ purchases }, payments] = await Promise.all([
+    getCreditPurchases({ isDemo, ExpenseModel, MarketModel }),
+    getPayments({ isDemo, PaymentModel }),
+  ]);
+  return summarizeCredit({ purchases, payments });
+};
+
 export const getManagerMealCreditPaymentDashboard = async ({
   account,
   ExpenseModel = MealExpense,
@@ -174,12 +187,12 @@ export const getManagerMealCreditPaymentDashboard = async ({
   PaymentModel = MealCreditPayment,
 }) => {
   ensureManagerAccess(account);
-  const isDemo = Boolean(account.isDemo);
-  const [{ purchases }, payments] = await Promise.all([
-    getCreditPurchases({ isDemo, ExpenseModel, MarketModel }),
-    getPayments({ isDemo, PaymentModel }),
-  ]);
-  const summary = summarizeCredit({ purchases, payments });
+  const summary = await getMealCreditPaymentSummary({
+    isDemo: Boolean(account.isDemo),
+    ExpenseModel,
+    MarketModel,
+    PaymentModel,
+  });
   return {
     summary: {
       totalCredit: summary.totalCredit,
