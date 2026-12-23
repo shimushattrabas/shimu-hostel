@@ -275,7 +275,7 @@ body {
   border-color: var(--dash-border, var(--app-border));
 }
 
-:root[data-theme="dark"] .dashboard-layout .admin-card-list,
+:root[data-theme="dark"] .admin-dashboard .dashboard-layout .admin-section .admin-card-list,
 :root[data-theme="dark"] .dashboard-layout [class*="securityMenu"] {
   background-color: transparent;
   border-color: transparent;

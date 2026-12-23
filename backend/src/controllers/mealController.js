@@ -66,6 +66,25 @@ export const getAdminMealInfo = async (req, res) => {
   }
 };
 
+export const getAdminMealHistory = async (req, res) => {
+  if (req.account?.role !== "admin") {
+    return res.status(403).json({ success: false, message: "Admin account required" });
+  }
+  try {
+    const history = await getMemberMealHistoryData({
+      account: req.account,
+      monthKey: req.query.month,
+    });
+    return res.status(200).json({ success: true, history });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: status === 500 ? "Unable to load meal history" : error.message,
+    });
+  }
+};
+
 export const getMemberTodayMeal = (req, res) => loadMealDataForRole({
   req,
   res,

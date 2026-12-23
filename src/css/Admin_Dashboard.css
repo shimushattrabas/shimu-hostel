@@ -19,6 +19,14 @@
   --dash-focus: #185abd1a;
 }
 
+/* Remove the shared dashboard frame on admin so each section reads as an
+   independent item instead of one large boxed container. Member and manager
+   dashboards keep the default .member-dashboard styling. */
+.admin-dashboard .member-dashboard {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .admin-access-screen {
   min-height: 100vh;
   display: grid;

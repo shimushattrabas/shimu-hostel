@@ -1030,6 +1030,7 @@ function ManagerMealManagement({
   action,
   mealActions = {},
   apiBase,
+  personalApiBase = "/api/member",
   sectionPath,
   landingPath = sectionPath,
   onBack,
@@ -1060,6 +1061,7 @@ function ManagerMealManagement({
     return (
       <PersonalMealAction
         onBack={() => onNavigate(`${sectionPath}/personal`)}
+        apiBase={personalApiBase}
       />
     );
   }

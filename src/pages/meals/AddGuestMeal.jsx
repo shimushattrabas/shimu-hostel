@@ -23,7 +23,7 @@ const formatDate = (dateKey) => {
   });
 };
 
-function AddGuestMeal({ onBack }) {
+function AddGuestMeal({ onBack, apiBase = "/api/member" }) {
   const reduceMotion = useReducedMotion();
   const [requests, setRequests] = useState([]);
   const [availableSlots, setAvailableSlots] = useState([]);
@@ -42,7 +42,7 @@ function AddGuestMeal({ onBack }) {
     setError("");
     setLoadError("");
     try {
-      const data = await apiRequest("/api/member/meal-requests/guests");
+      const data = await apiRequest(`${apiBase}/meal-requests/guests`);
       setRequests(data.requests || []);
       setAvailableSlots(data.availableSlots || []);
     } catch (requestError) {
@@ -52,7 +52,7 @@ function AddGuestMeal({ onBack }) {
     } finally {
       if (showLoading) setLoading(false);
     }
-  }, []);
+  }, [apiBase]);
 
   useEffect(() => {
     loadRequests();
@@ -97,7 +97,7 @@ function AddGuestMeal({ onBack }) {
     setError("");
     setSuccess("");
     try {
-      await apiRequest("/api/member/meal-requests", {
+      await apiRequest(`${apiBase}/meal-requests`, {
         method: "PUT",
         body: {
           date: slot.date,
@@ -127,7 +127,7 @@ function AddGuestMeal({ onBack }) {
     setError("");
     setSuccess("");
     try {
-      await apiRequest("/api/member/meal-requests", {
+      await apiRequest(`${apiBase}/meal-requests`, {
         method: "PUT",
         body: {
           date: request.date,

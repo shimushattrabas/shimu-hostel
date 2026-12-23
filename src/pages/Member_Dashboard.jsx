@@ -649,6 +649,7 @@ function Dashboard({
                 action={managerAction}
                 mealActions={MEAL_ACTIONS}
                 apiBase={apiBase}
+                personalApiBase={isAdmin ? "/api/admin" : "/api/member"}
                 sectionPath={`${basePath}/manager`}
                 landingPath={`${basePath}/manager/meal-management`}
                 onBack={() => navigateTo(`${basePath}/manager`)}
@@ -662,6 +663,7 @@ function Dashboard({
             action={mealManagementAction}
             mealActions={MEAL_ACTIONS}
             apiBase={apiBase}
+            personalApiBase={isAdmin ? "/api/admin" : "/api/member"}
             sectionPath={`${basePath}/meal-management`}
             onNavigate={navigateTo}
           />

@@ -2,8 +2,16 @@ import express from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
 import adminMiddleware from "../middleware/adminMiddleware.js";
-import { getAdminMealInfo } from "../controllers/mealController.js";
+import { getAdminMealHistory, getAdminMealInfo } from "../controllers/mealController.js";
 import { getAdminDashboard } from "../controllers/dashboardController.js";
+import {
+  getMyDailyMealRequest,
+  getMyGuestMealRequests,
+  getMyMealPause,
+  getMyUpcomingMealRequests,
+  updateMyDailyMealRequest,
+  updateMyMealPause,
+} from "../controllers/memberMealRequestController.js";
 
 import {
   promoteMemberToAdmin,
@@ -21,6 +29,15 @@ import {
 const router = express.Router();
 
 router.get("/meals/today", authMiddleware, adminMiddleware, getAdminMealInfo);
+router.get("/meals/history", authMiddleware, adminMiddleware, getAdminMealHistory);
+router.get("/meal-requests/upcoming", authMiddleware, adminMiddleware, getMyUpcomingMealRequests);
+router.get("/meal-requests/guests", authMiddleware, adminMiddleware, getMyGuestMealRequests);
+router.route("/meal-requests")
+  .get(authMiddleware, adminMiddleware, getMyDailyMealRequest)
+  .put(authMiddleware, adminMiddleware, updateMyDailyMealRequest);
+router.route("/meal-pause")
+  .get(authMiddleware, adminMiddleware, getMyMealPause)
+  .put(authMiddleware, adminMiddleware, updateMyMealPause);
 router.get("/dashboard", authMiddleware, adminMiddleware, getAdminDashboard);
 
 // Search Members
