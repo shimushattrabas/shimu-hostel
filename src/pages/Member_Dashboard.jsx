@@ -34,6 +34,8 @@ import ManagerMealBalance from "./manager/ManagerMealBalance";
 import ManagerMealExpenses from "./manager/ManagerMealExpenses";
 import ManagerCreditPayments from "./manager/ManagerCreditPayments";
 import ManagerRiceManagement from "./manager/ManagerRiceManagement";
+import NextMonthBilling from "./manager/NextMonthBilling";
+import MonthlyBasicOverview from "./manager/MonthlyBasicOverview";
 import AdminSection from "./admin/AdminSection";
 import AddMember from "./admin/AddMember";
 import ViewMembers from "./admin/ViewMembers";
@@ -41,6 +43,7 @@ import AdminManagerManagement from "./admin/ManagerManagement";
 import InformationHome from "./information/InformationHome";
 import AllMembersDirectory from "./information/AllMembersDirectory";
 import MealMarketInformation from "./information/MealMarketInformation";
+import PublishedMonthlyBasicOverview from "./information/MonthlyBasicOverview";
 
 import "../css/Member_Dashboard.css";
 import profileImage from "../assets/profile.png";
@@ -396,6 +399,8 @@ function Dashboard({
   const isManagerCreditPaymentsAction = managerAction === "credit-payments";
   const isManagerRiceAction = ["rice-management", "rice-collection", "rice-distribution"]
     .includes(managerAction);
+  const isNextMonthBillingAction = managerAction === "next-month-billing";
+  const isMonthlyBasicOverviewAction = managerAction === "monthly-basic-overview";
   const adminAction = activeTab === "admin"
     ? (requestedSection === "admin" ? (action || "menu") : "menu")
     : undefined;
@@ -569,7 +574,12 @@ function Dashboard({
             onBack={() => handleNavigation("home")}
           />
         ) : activeTab === "information" ? (
-          informationAction === "meal-market-information" ? (
+          informationAction === "monthly-basic-overview" ? (
+            <PublishedMonthlyBasicOverview
+              key="information-monthly-basic"
+              onBack={() => navigateTo(`${basePath}/information`)}
+            />
+          ) : informationAction === "meal-market-information" ? (
             <MealMarketInformation
               key="information-meal-market"
               onBack={() => navigateTo(`${basePath}/information`)}
@@ -586,10 +596,26 @@ function Dashboard({
               onOpenMealMarketInformation={() => navigateTo(
                 `${basePath}/information/meal-market-information`
               )}
+              onOpenMonthlyBasicOverview={() => navigateTo(
+                `${basePath}/information/monthly-basic-overview`
+              )}
             />
           )
         ) : activeTab === "manager" ? (
-          isManagerRiceAction ? (
+          isMonthlyBasicOverviewAction ? (
+            <MonthlyBasicOverview
+              key={pageKey}
+              apiBase={apiBase}
+              onBack={() => navigateTo(`${basePath}/manager`)}
+            />
+          ) : isNextMonthBillingAction ? (
+            <NextMonthBilling
+              key={pageKey}
+              apiBase={apiBase}
+              preparedBy={profile?.name}
+              onBack={() => navigateTo(`${basePath}/manager`)}
+            />
+          ) : isManagerRiceAction ? (
             <ManagerRiceManagement
               key={pageKey}
               view={managerAction}
@@ -637,6 +663,8 @@ function Dashboard({
                 onOpenRiceManagement={() => navigateTo(`${basePath}/manager/rice-management`)}
                 onOpenMealExpenses={() => navigateTo(`${basePath}/manager/meal-expenses`)}
                 onOpenCreditPayments={() => navigateTo(`${basePath}/manager/credit-payments`)}
+                onOpenNextMonthBilling={() => navigateTo(`${basePath}/manager/next-month-billing`)}
+                onOpenMonthlyBasicOverview={() => navigateTo(`${basePath}/manager/monthly-basic-overview`)}
               />
             ) : managerAction === "check-ins" ? (
               <ManagerCheckIns

@@ -71,6 +71,12 @@ const MENU_ITEMS = [
     Icon: CreditCard,
   },
   {
+    id: "next-month-billing",
+    title: "Next Month Billing",
+    text: "Prepare and save upcoming member-wise WiFi, electricity, gas, and Khala charges.",
+    Icon: ReceiptText,
+  },
+  {
     id: "monthly-bill",
     title: "Confirm Monthly Bill",
     text: "Review month-based bill sections and prepare confirmation details.",

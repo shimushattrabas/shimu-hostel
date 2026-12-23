@@ -88,6 +88,22 @@ const toRiceUnits = (value) => {
   return units;
 };
 
+const toRiceAdjustmentUnits = (value) => {
+  const quantity = typeof value === "number" ? value : Number(String(value ?? "").trim());
+  if (
+    !Number.isFinite(quantity) ||
+    quantity === 0 ||
+    !Number.isFinite(quantity * 10000)
+  ) {
+    throw riceError("Enter a non-zero rice quantity in pots.");
+  }
+  const units = Math.round(quantity * 10000);
+  if (!Number.isSafeInteger(units) || Math.abs(quantity * 10000 - units) > 1e-6) {
+    throw riceError("Rice quantities may have no more than four decimal places.");
+  }
+  return units;
+};
+
 const fromRiceUnits = (units) => Math.round(units) / 10000;
 
 const validateIdempotencyKey = (value) => {
@@ -147,7 +163,7 @@ const getRiceTotals = async ({
     unassignedDistributionsQuery.lean(),
   ]);
   const totalCollectedUnits = contributions.reduce(
-    (total, record) => total + toRiceUnits(record.quantity),
+    (total, record) => total + toRiceAdjustmentUnits(record.quantity),
     0
   );
   const distributionUnits = distributions.reduce(
@@ -193,7 +209,7 @@ export const getManagerRiceDashboard = async ({
     const memberId = String(contribution.member);
     totalsByMember.set(
       memberId,
-      (totalsByMember.get(memberId) || 0) + toRiceUnits(contribution.quantity)
+      (totalsByMember.get(memberId) || 0) + toRiceAdjustmentUnits(contribution.quantity)
     );
   }
   const groupedMembers = [{
@@ -250,7 +266,7 @@ export const getManagerRiceMemberDetail = async ({
     .select("_id date quantity createdAt")
     .sort({ date: -1, createdAt: -1, _id: -1 })
     .lean();
-  const totalUnits = contributions.reduce((total, record) => total + toRiceUnits(record.quantity), 0);
+  const totalUnits = contributions.reduce((total, record) => total + toRiceAdjustmentUnits(record.quantity), 0);
   return {
     member: { ...formatMember(member), totalContributed: fromRiceUnits(totalUnits) },
     contributions: contributions.map((record) => ({
@@ -325,7 +341,7 @@ export const createManagerRiceContribution = async ({
   const scope = getScope(account, requestedBlock);
   validateObjectId(memberId);
   validateDate(date, "contribution date");
-  const quantityUnits = toRiceUnits(rawQuantity);
+  const quantityUnits = toRiceAdjustmentUnits(rawQuantity);
   const quantity = fromRiceUnits(quantityUnits);
   const idempotencyKey = validateIdempotencyKey(rawIdempotencyKey);
   const session = await startSession();
@@ -356,7 +372,7 @@ export const createManagerRiceContribution = async ({
         if (
           existing.block !== scope.block ||
           existing.date !== date ||
-          toRiceUnits(existing.quantity) !== quantityUnits
+            toRiceAdjustmentUnits(existing.quantity) !== quantityUnits
         ) {
           throw riceError("This contribution request was already used. Refresh and try again.", 409);
         }
@@ -385,7 +401,7 @@ export const createManagerRiceContribution = async ({
         existing &&
         existing.block === scope.block &&
         existing.date === date &&
-        toRiceUnits(existing.quantity) === quantityUnits
+        toRiceAdjustmentUnits(existing.quantity) === quantityUnits
       ) {
         return { contribution: existing, duplicate: true };
       }
@@ -396,6 +412,58 @@ export const createManagerRiceContribution = async ({
     await session.endSession();
   }
   return result;
+};
+
+export const updateManagerRiceContribution = async ({
+  account,
+  memberId,
+  contributionId,
+  block: requestedBlock,
+  date,
+  quantity: rawQuantity,
+  UserModel = User,
+  ContributionModel = RiceContribution,
+  startSession = () => mongoose.startSession(),
+}) => {
+  const scope = getScope(account, requestedBlock);
+  validateObjectId(memberId);
+  validateObjectId(contributionId);
+  validateDate(date, "contribution date");
+  const quantityUnits = toRiceAdjustmentUnits(rawQuantity);
+  const quantity = fromRiceUnits(quantityUnits);
+  const session = await startSession();
+  let updated;
+
+  try {
+    await session.withTransaction(async () => {
+      const member = await findActiveMember({
+        memberId,
+        isDemo: scope.isDemo,
+        block: scope.block,
+        UserModel,
+        session,
+      });
+      if (!member) throw riceError("Active member not found in your manager scope.", 404);
+
+      const existing = await ContributionModel.findOne({
+        _id: contributionId,
+        member: member._id,
+        block: scope.block,
+        isDemo: scope.isDemo,
+      }).session(session);
+      if (!existing) throw riceError("Rice contribution record not found.", 404);
+
+      existing.date = date;
+      existing.quantity = quantity;
+      existing.createdBy = existing.createdBy;
+      await existing.save({ session });
+      updated = existing;
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return { contribution: updated };
 };
 
 export const createManagerRiceDistribution = async ({

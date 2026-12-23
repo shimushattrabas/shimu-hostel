@@ -43,6 +43,7 @@ import {
   getManagerMemberRice,
   getManagerRice,
   getManagerRiceDistributionHistory,
+  editManagerRiceContribution,
 } from "../controllers/managerRiceController.js";
 import {
   getManagerMember,
@@ -51,6 +52,14 @@ import {
   updateManagerMemberMealPause,
   updateManagerMemberMealRequest,
 } from "../controllers/managerMemberMealController.js";
+import {
+  getNextMonthBillingController,
+  saveNextMonthBillingController,
+} from "../controllers/nextMonthBillingController.js";
+import {
+  getMonthlyBasicOverviewController,
+  publishMonthlyBasicOverviewController,
+} from "../controllers/monthlyBasicOverviewController.js";
 
 const router = express.Router();
 
@@ -58,6 +67,12 @@ const router = express.Router();
 // member profile. Every endpoint re-checks the role on the backend.
 router.get("/dashboard", authMiddleware, getManagerDashboard);
 router.get("/members", authMiddleware, getManagerMembers);
+router.route("/next-month-billing")
+  .get(authMiddleware, getNextMonthBillingController)
+  .put(authMiddleware, saveNextMonthBillingController);
+router.route("/monthly-basic-overview")
+  .get(authMiddleware, getMonthlyBasicOverviewController)
+  .post(authMiddleware, publishMonthlyBasicOverviewController);
 router.get("/members/:memberId", authMiddleware, getManagerMember);
 router.get("/members/:memberId/meal-requests/upcoming", authMiddleware, getManagerMemberUpcomingMealRequests);
 router.put("/members/:memberId/meal-requests", authMiddleware, updateManagerMemberMealRequest);
@@ -81,6 +96,11 @@ router.delete("/meal-balance/:memberId/deposits/:depositId", authMiddleware, rem
 router.get("/rice-management", authMiddleware, getManagerRice);
 router.get("/rice-management/members/:memberId", authMiddleware, getManagerMemberRice);
 router.post("/rice-management/members/:memberId/contributions", authMiddleware, addManagerRiceContribution);
+router.put(
+  "/rice-management/members/:memberId/contributions/:contributionId",
+  authMiddleware,
+  editManagerRiceContribution
+);
 router.route("/rice-management/distributions")
   .get(authMiddleware, getManagerRiceDistributionHistory)
   .post(authMiddleware, addManagerRiceDistribution);

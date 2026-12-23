@@ -5,8 +5,10 @@ import {
   ClipboardCheck,
   CookingPot,
   CreditCard,
+  FileCheck2,
   HandCoins,
   ReceiptText,
+  WalletCards,
   Utensils,
 } from "lucide-react";
 
@@ -22,6 +24,8 @@ function ManagerHome({
   onOpenRiceManagement,
   onOpenMealExpenses,
   onOpenCreditPayments,
+  onOpenNextMonthBilling,
+  onOpenMonthlyBasicOverview,
 }) {
   return (
     <motion.section
@@ -108,10 +112,44 @@ function ManagerHome({
           type="button"
           onClick={onOpenCreditPayments}
         >
-          <span className={styles.optionIcon}><CreditCard size={21} /></span>
+          <span
+            className={`${styles.optionIcon} ${styles.bottomManagerIcon}`}
+            style={{ color: "#f2763a" }}
+          >
+            <CreditCard size={21} style={{ color: "#f2763a", stroke: "#f2763a" }} />
+          </span>
           <span className={styles.optionCopy}>
             <strong>Credit Payments</strong>
             <small>Record payments and review outstanding market credit.</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
+          onClick={onOpenNextMonthBilling}
+        >
+          <span
+            className={`${styles.optionIcon} ${styles.bottomManagerIcon}`}
+            style={{ color: "#f2763a" }}
+          >
+            <WalletCards size={21} style={{ color: "#f2763a", stroke: "#f2763a" }} />
+          </span>
+          <span className={styles.optionCopy}>
+            <strong>Next Month Billing</strong>
+            <small>Prepare and save upcoming member-wise WiFi, electricity, gas, and Khala charges.</small>
+          </span>
+          <ArrowRight size={19} className={styles.optionArrow} />
+        </button>
+        <button
+          className={`${styles.optionCard} ${styles.managerDashboardCard}`}
+          type="button"
+          onClick={onOpenMonthlyBasicOverview}
+        >
+          <span className={styles.optionIcon}><FileCheck2 size={21} /></span>
+          <span className={styles.optionCopy}>
+            <strong>Monthly Basic Payment Preview</strong>
+            <small>Review meal rates, rice balances, member additions, and publish the monthly overview.</small>
           </span>
           <ArrowRight size={19} className={styles.optionArrow} />
         </button>

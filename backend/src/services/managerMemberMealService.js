@@ -13,7 +13,7 @@ const managerMemberError = (message, statusCode = 400) => {
   return error;
 };
 
-const getAuthorizedBlocks = (account) => {
+export const getManagerAuthorizedBlocks = (account) => {
   const hasResponsibility = hasManagerAccess(account) ||
     (account?.role === "admin" && Boolean(account.hasManagerResponsibilities || account.managedBlocks?.length));
   if (!hasResponsibility) {
@@ -81,7 +81,7 @@ const getScopedUser = async ({
   memberId,
   UserModel = User,
 }) => {
-  const authorizedBlocks = getAuthorizedBlocks(account);
+  const authorizedBlocks = getManagerAuthorizedBlocks(account);
   if (!authorizedBlocks.length) {
     throw managerMemberError("An assigned manager block could not be determined.", 403);
   }
@@ -103,7 +103,7 @@ export const getManagerMemberDirectory = async ({
   UserModel = User,
   AccountModel = Account,
 }) => {
-  const authorizedBlocks = getAuthorizedBlocks(account);
+  const authorizedBlocks = getManagerAuthorizedBlocks(account);
   const users = await UserModel.find({
     status: "active",
     block: { $in: BLOCKS },
@@ -150,7 +150,7 @@ export const getManagerMemberProfile = async ({
   UserModel = User,
   AccountModel = Account,
 }) => {
-  getAuthorizedBlocks(account);
+  getManagerAuthorizedBlocks(account);
   if (!mongoose.isObjectIdOrHexString(memberId)) {
     throw managerMemberError("Active member not found.", 404);
   }

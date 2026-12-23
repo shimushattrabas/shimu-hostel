@@ -3,8 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   CookingPot,
   Info,
+  Pencil,
   Plus,
   UsersRound,
   Wheat,
@@ -13,6 +15,7 @@ import {
 
 import { apiRequest } from "../../api/client";
 import profileFallback from "../../assets/profile.png";
+import allMembersStyles from "../../css/AllMembers.module.css";
 import balanceStyles from "../../css/ManagerMealBalance.module.css";
 import menuStyles from "../../css/ManagerMealManagement.module.css";
 import riceStyles from "../../css/ManagerRiceManagement.module.css";
@@ -84,6 +87,23 @@ function MemberAvatar({ member, large = false }) {
   );
 }
 
+function ProfileHeroAvatar({ member }) {
+  const [failed, setFailed] = useState(false);
+  const image = resolveImageUrl(member?.profileImage);
+
+  useEffect(() => setFailed(false), [image]);
+
+  return (
+    <img
+      className={allMembersStyles.profileAvatar}
+      src={!failed && image ? image : profileFallback}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function RiceSummary({ summary }) {
   const remaining = Number(summary?.remainingBalance || 0);
   return (
@@ -145,9 +165,9 @@ function PageHeader({ title, description, onBack, backLabel = text.riceManagemen
   );
 }
 
-function ContributionDialog({ memberName, onClose, onSave, saving, error }) {
-  const [date, setDate] = useState(() => getDateKeyInTimeZone());
-  const [quantity, setQuantity] = useState("");
+function ContributionDialog({ memberName, record, onClose, onSave, saving, error }) {
+  const [date, setDate] = useState(() => record?.date || getDateKeyInTimeZone());
+  const [quantity, setQuantity] = useState(() => record ? String(record.quantity) : "");
   const [idempotencyKey] = useState(createRequestKey);
 
   const submit = (event) => {
@@ -157,7 +177,7 @@ function ContributionDialog({ memberName, onClose, onSave, saving, error }) {
 
   return (
     <RiceDialog
-      title={text.addContributionTitle}
+      title={record ? "Edit Rice Contribution" : text.addContributionTitle}
       subtitle={memberName}
       onClose={onClose}
       onSubmit={submit}
@@ -167,7 +187,7 @@ function ContributionDialog({ memberName, onClose, onSave, saving, error }) {
       setDate={setDate}
       quantity={quantity}
       setQuantity={setQuantity}
-      submitLabel={text.saveContribution}
+      submitLabel={record ? "Update Rice" : text.saveContribution}
     />
   );
 }
@@ -218,6 +238,7 @@ function RiceDialog({
   submitLabel,
 }) {
   const reduceMotion = useReducedMotion();
+  const allowNegative = typeof setNote !== "function";
   return (
     <AnimatePresence>
       <motion.div
@@ -271,7 +292,7 @@ function RiceDialog({
                 className={riceStyles.riceInput}
                 id="rice-quantity"
                 type="number"
-                min="0.0001"
+                min={allowNegative ? "-100000" : "0.0001"}
                 step="0.0001"
                 inputMode="decimal"
                 value={quantity}
@@ -280,7 +301,11 @@ function RiceDialog({
                 required
               />
             </div>
-            <small className={balanceStyles.amountHelp}>{text.quantityHelp}</small>
+            <small className={balanceStyles.amountHelp}>
+              {allowNegative
+                ? text.adjustmentHelp
+                : text.quantityHelp}
+            </small>
             {setNote && (
               <>
                 <label htmlFor="rice-note">{text.optionalNote}</label>
@@ -323,6 +348,7 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
   const [dialogError, setDialogError] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [editingContribution, setEditingContribution] = useState(null);
   const overviewRequestId = useRef(0);
   const memberRequestId = useRef(0);
 
@@ -393,17 +419,20 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
   const saveContribution = async (contribution) => {
     if (saving) return;
     const quantity = Number(contribution.quantity);
-    if (!Number.isFinite(quantity) || quantity <= 0 || Math.abs(quantity * 10000 - Math.round(quantity * 10000)) > 1e-6) {
+    if (!Number.isFinite(quantity) || quantity === 0 || Math.abs(quantity * 10000 - Math.round(quantity * 10000)) > 1e-6) {
       setDialogError(text.invalidQuantity);
       return;
     }
     setSaving(true);
     setDialogError("");
     try {
+      const base = `${apiBase}/rice-management/members/${encodeURIComponent(selectedMemberId)}/contributions`;
       await apiRequest(
-        `${apiBase}/rice-management/members/${encodeURIComponent(selectedMemberId)}/contributions`,
+        editingContribution
+          ? `${base}/${encodeURIComponent(editingContribution.id)}`
+          : base,
         {
-          method: "POST",
+          method: editingContribution ? "PUT" : "POST",
           body: {
             ...contribution,
             block: selectedMember?.block || overview?.meta?.block || block,
@@ -417,7 +446,8 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
       return;
     }
     setDialogOpen(false);
-    setNotice(text.contributionSaved);
+    setEditingContribution(null);
+    setNotice(editingContribution ? "Rice contribution updated." : text.contributionSaved);
     try {
       await Promise.all([loadOverview(), loadMember(selectedMemberId)]);
     } catch {
@@ -463,26 +493,15 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
           <div className={`${balanceStyles.stateCard} ${balanceStyles.errorState}`} role="alert">{detailError}</div>
         ) : selectedMember ? (
           <div className={balanceStyles.detailView}>
-            <section className={balanceStyles.profileCard}>
-              <div className={balanceStyles.profileCover}>
-                {resolveImageUrl(selectedMember.coverImage) && (
-                  <img
-                    src={resolveImageUrl(selectedMember.coverImage)}
-                    alt=""
-                    onError={(event) => { event.currentTarget.style.display = "none"; }}
-                  />
-                )}
-              </div>
-              <div className={balanceStyles.profileIdentity}>
-                <MemberAvatar member={selectedMember} large />
-                <div>
-                  <span className={balanceStyles.eyebrow}>{text.memberProfile}</span>
-                  <h2>{selectedMember.name}</h2>
-                  <p>
-                    {selectedMember.memberId && <>{text.memberId} {selectedMember.memberId} <span aria-hidden="true">·</span> </>}
-                    {text.block} {selectedMember.block} <span aria-hidden="true">·</span> {text.room} {selectedMember.room}
-                  </p>
-                </div>
+            <section className={allMembersStyles.profileHero}>
+              <ProfileHeroAvatar member={selectedMember} />
+              <div className={allMembersStyles.profileIdentity}>
+                <span className={allMembersStyles.profileEyebrow}>ACTIVE HOSTEL MEMBER</span>
+                <h1>{selectedMember.name || "Unnamed member"}</h1>
+                <span className={allMembersStyles.profileMemberId}>
+                  <BadgeCheck size={15} aria-hidden="true" />
+                  {selectedMember.memberId || "No Member ID"}
+                </span>
               </div>
             </section>
             <section className={balanceStyles.memberSummary} aria-label={text.memberRiceSummary}>
@@ -514,6 +533,7 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
                 </div>
                 <button type="button" className={balanceStyles.addButton} onClick={() => {
                   setDialogError("");
+                  setEditingContribution(null);
                   setDialogOpen(true);
                 }}>
                   <Plus size={17} />
@@ -524,14 +544,29 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
               {memberDetail.contributions?.length ? (
                 <div className={balanceStyles.depositList}>
                   {memberDetail.contributions.map((record) => (
-                    <article className={balanceStyles.depositCard} key={record.id}>
-                      <div className={balanceStyles.depositButton}>
+                    <article className={`${balanceStyles.depositCard} ${riceStyles.contributionCard}`} key={record.id}>
+                      <div className={`${balanceStyles.depositButton} ${riceStyles.editableRow}`}>
                         <span className={balanceStyles.depositIcon}><Wheat size={18} /></span>
                         <span className={balanceStyles.depositCopy}>
-                          <strong>{formatPots(record.quantity)}</strong>
+                          <strong className={Number(record.quantity) < 0 ? riceStyles.negativeRecord : ""}>
+                            {formatPots(record.quantity)}
+                          </strong>
                           <small>{formatDate(record.date)}</small>
                         </span>
                         <span className={balanceStyles.depositTime} />
+                        <button
+                          type="button"
+                          className={riceStyles.editRecordButton}
+                          aria-label={`Edit rice record for ${selectedMember.name}`}
+                          title="Edit rice record"
+                          onClick={() => {
+                            setDialogError("");
+                            setEditingContribution(record);
+                            setDialogOpen(true);
+                          }}
+                        >
+                          <Pencil size={15} />
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -594,7 +629,13 @@ function RiceCollection({ apiBase, block, onBlockChange, onBack }) {
       {dialogOpen && selectedMember && (
         <ContributionDialog
           memberName={selectedMember.name}
-          onClose={() => { if (!saving) setDialogOpen(false); }}
+          record={editingContribution}
+          onClose={() => {
+            if (!saving) {
+              setDialogOpen(false);
+              setEditingContribution(null);
+            }
+          }}
           onSave={saveContribution}
           saving={saving}
           error={dialogError}

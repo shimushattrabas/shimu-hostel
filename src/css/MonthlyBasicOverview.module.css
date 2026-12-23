@@ -1,0 +1,264 @@
+.page {
+  width: min(1320px, 96%);
+  margin: 0 auto 36px;
+  padding: 22px 0 30px;
+  color: var(--dash-text, #263b2c);
+}
+
+.header,
+.formulaCard,
+.tablePanel {
+  border: 1px solid var(--dash-border, #dce8df);
+  border-radius: 15px;
+  background: var(--dash-surface, #fff);
+  box-shadow: 0 7px 22px var(--dash-shadow, #25452e08);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
+  margin-bottom: 12px;
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--dash-text, #263b2c);
+  font-size: clamp(22px, 3vw, 29px);
+  line-height: 1.2;
+}
+
+.header p,
+.tableHeading p {
+  margin: 5px 0 0;
+  color: var(--dash-text-muted, #7d8c82);
+  font-size: 11px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--dash-primary, #32834e);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+}
+
+.backButton,
+.publishBar button,
+.stateError button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--dash-border, #dce8df);
+  border-radius: 9px;
+  background: var(--dash-surface, #fff);
+  color: var(--dash-primary-strong, #286e40);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.formulaCard {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 11px;
+  align-items: center;
+  padding: 13px;
+  margin-bottom: 12px;
+}
+
+.formulaIcon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.ready .formulaIcon {
+  background: var(--dash-status-success-bg, #e7f5ec);
+  color: var(--dash-status-success-text, #1f7a45);
+}
+
+.waiting .formulaIcon {
+  background: var(--dash-status-warning-bg, #fff4de);
+  color: var(--dash-status-warning-text, #a15c00);
+}
+
+.formulaCard strong { color: var(--dash-text, #263b2c); font-size: 12px; }
+.formulaCard p { margin: 4px 0 0; color: var(--dash-text-soft, #66776c); font-size: 10px; line-height: 1.5; }
+.formulaCard small { display: block; margin-top: 5px; color: var(--dash-status-warning-text, #a15c00); font-size: 9px; }
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.summaryGrid article {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--dash-border, #dce8df);
+  border-radius: 12px;
+  background: var(--dash-surface, #fff);
+}
+
+.summaryGrid span { color: var(--dash-text-muted, #7d8c82); font-size: 9px; font-weight: 700; }
+.summaryGrid strong { color: var(--dash-text, #263b2c); font-size: 18px; }
+
+.tablePanel { padding: 17px; }
+.tableHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 11px;
+}
+.tableHeading h2 { margin: 0; color: var(--dash-text, #263b2c); font-size: 16px; }
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--dash-text-muted, #7d8c82);
+  font-size: 9px;
+  font-weight: 700;
+}
+.filter select {
+  min-height: 40px;
+  min-width: 130px;
+  padding: 7px 9px;
+  border: 1px solid var(--dash-field-border, #cbd6cf);
+  border-radius: 9px;
+  background: var(--dash-field-bg, #fff);
+  color: var(--dash-field-text, #24352c);
+}
+
+.blockTable { margin-top: 12px; }
+.blockHeading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--dash-border, #dde8df);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--dash-surface-raised, #f8faf9);
+}
+.blockHeading strong { font-size: 11px; }
+.blockHeading span { color: var(--dash-text-muted, #7d8c82); font-size: 9px; }
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--dash-border, #dde8df);
+  border-radius: 0 0 10px 10px;
+}
+.tableWrap table {
+  width: 100%;
+  min-width: 1500px;
+  border-collapse: collapse;
+  font-size: 10px;
+  text-align: left;
+}
+.tableWrap th {
+  padding: 9px 8px;
+  background: var(--dash-surface-raised, #f7faf8);
+  color: var(--dash-text-muted, #7d8c82);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.tableWrap td {
+  padding: 8px;
+  border-top: 1px solid var(--dash-border, #e6ede8);
+  white-space: nowrap;
+  transition: background 160ms ease;
+}
+.tableWrap tbody tr:hover { background: var(--dash-surface-raised, #f8faf9); }
+.tableWrap td:first-child { min-width: 200px; }
+
+.memberIdentity { display: flex; align-items: center; gap: 9px; }
+.memberIdentity > span { display: grid; gap: 2px; }
+.memberIdentity strong { color: var(--dash-text, #263b2c); font-size: 10px; }
+.memberIdentity small { color: var(--dash-text-muted, #7d8c82); font-size: 8px; }
+.avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 2px solid var(--dash-surface, #fff);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--dash-border, #dde8df);
+}
+
+.negative { color: var(--dash-status-error-text, #9c332b); font-weight: 800; }
+.positive { color: var(--dash-status-success-text, #1f7a45); font-weight: 800; }
+.basicPayment { color: var(--dash-primary-strong, #286e40); font-size: 11px; font-weight: 850; }
+
+.validationError,
+.successNotice,
+.stateError,
+.state {
+  margin: 10px 0;
+  padding: 11px 12px;
+  border: 1px solid var(--dash-status-error-border, #f1d5d1);
+  border-radius: 9px;
+  background: var(--dash-status-error-bg, #fff4f3);
+  color: var(--dash-status-error-text, #9c332b);
+  font-size: 10px;
+}
+.successNotice {
+  border-color: var(--dash-status-success-border, #cde7d7);
+  background: var(--dash-status-success-bg, #e7f5ec);
+  color: var(--dash-status-success-text, #1f7a45);
+}
+.state { text-align: center; }
+
+.publishBar {
+  position: sticky;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--dash-border, #dce8df);
+  border-radius: 11px;
+  background: var(--dash-surface, #fffffff2);
+  box-shadow: 0 5px 20px var(--dash-shadow, #25452e14);
+  backdrop-filter: blur(8px);
+}
+.publishBar > div { display: flex; align-items: center; gap: 7px; color: var(--dash-text-muted, #7d8c82); font-size: 10px; }
+.publishBar button {
+  border-color: var(--dash-primary, #32834e);
+  background: var(--dash-primary, #32834e);
+  color: #fff;
+}
+.publishBar button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .page { width: min(100% - 20px, 540px); padding-top: 13px; }
+  .header { flex-direction: column-reverse; }
+  .backButton { min-height: 33px; }
+  .formulaCard { grid-template-columns: 38px 1fr; }
+  .formulaIcon { width: 38px; height: 38px; }
+  .summaryGrid { grid-template-columns: 1fr 1fr; }
+  .tablePanel { padding: 12px; }
+  .tableHeading { align-items: flex-start; }
+  .publishBar { align-items: flex-end; }
+  .publishBar > div { max-width: 180px; }
+}

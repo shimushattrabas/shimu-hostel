@@ -1,5 +1,14 @@
 # React + Vite
 
+## Manager next-month billing
+
+Managers can open **Manager Dashboard → Next Month Billing** to prepare future-month WiFi, electricity, prepaid gas, and postpaid Khala charges for active members in their assigned blocks. The API stores per-member records and gas distribution settings in MongoDB; duplicate member/month records are prevented by a compound unique index. Charge totals are recalculated and validated by the backend.
+
+- `GET /api/manager/next-month-billing?month=YYYY-MM` loads a billing month.
+- `PUT /api/manager/next-month-billing` saves its member charges and gas distribution.
+
+Both endpoints require the existing authenticated manager responsibility. Admin access follows the existing manager-block permissions. This section does not collect payments or settle balances.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

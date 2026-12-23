@@ -50,6 +50,25 @@
   color: var(--dash-primary, #32834e);
 }
 
+.optionIcon svg,
+.bottomManagerIcon svg {
+  color: var(--dash-primary, #32834e);
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.bottomManagerIcon {
+  background: var(--dash-tint, #e8f4eb);
+  color: var(--dash-primary, #32834e);
+}
+
+:root[data-theme="dark"] .bottomManagerIcon,
+:root[data-theme="dark"] .bottomManagerIcon svg {
+  color: #f2763a;
+  stroke: #f2763a;
+  fill: none;
+}
+
 .eyebrow {
   display: block;
   margin-bottom: 4px;

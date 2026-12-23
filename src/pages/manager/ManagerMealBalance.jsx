@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   CircleDollarSign,
   Info,
   Pencil,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { apiRequest } from "../../api/client";
+import allMembersStyles from "../../css/AllMembers.module.css";
 import profileFallback from "../../assets/profile.png";
 import styles from "../../css/ManagerMealBalance.module.css";
 
@@ -73,6 +75,23 @@ function MemberAvatar({ member, large = false }) {
       className={`${styles.avatar} ${large ? styles.avatarLarge : ""}`}
       src={!failed && image ? image : profileFallback}
       alt={large ? `${member?.name || "Member"} profile` : ""}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function ProfileHeroAvatar({ member }) {
+  const [failed, setFailed] = useState(false);
+  const image = resolveImageUrl(member?.profileImage);
+
+  useEffect(() => setFailed(false), [image]);
+
+  return (
+    <img
+      className={allMembersStyles.profileAvatar}
+      src={!failed && image ? image : profileFallback}
+      alt=""
       loading="lazy"
       onError={() => setFailed(true)}
     />
@@ -353,23 +372,15 @@ function ManagerMealBalance({ apiBase = "/api/manager", onBack }) {
                 <div className={`${styles.stateCard} ${styles.errorState}`} role="alert">{detailError}</div>
               ) : memberDetail?.member ? (
                 <>
-                  <section className={styles.profileCard}>
-                    <div className={styles.profileCover}>
-                      {resolveImageUrl(memberDetail.member.coverImage) && (
-                        <img
-                          src={resolveImageUrl(memberDetail.member.coverImage)}
-                          alt=""
-                          onError={(event) => { event.currentTarget.style.display = "none"; }}
-                        />
-                      )}
-                    </div>
-                    <div className={styles.profileIdentity}>
-                      <MemberAvatar member={memberDetail.member} large />
-                      <div>
-                        <span className={styles.eyebrow}>MEMBER PROFILE</span>
-                        <h2>{memberDetail.member.name}</h2>
-                        <p>Block {memberDetail.member.block} <span aria-hidden="true">·</span> Room {memberDetail.member.room}</p>
-                      </div>
+                  <section className={allMembersStyles.profileHero}>
+                    <ProfileHeroAvatar member={memberDetail.member} />
+                    <div className={allMembersStyles.profileIdentity}>
+                      <span className={allMembersStyles.profileEyebrow}>ACTIVE HOSTEL MEMBER</span>
+                      <h1>{memberDetail.member.name || "Unnamed member"}</h1>
+                      <span className={allMembersStyles.profileMemberId}>
+                        <BadgeCheck size={15} aria-hidden="true" />
+                        {memberDetail.member.memberId || "No Member ID"}
+                      </span>
                     </div>
                   </section>
 

@@ -4,6 +4,7 @@ import {
   getManagerRiceDashboard,
   getManagerRiceDistributions,
   getManagerRiceMemberDetail,
+  updateManagerRiceContribution,
 } from "../services/managerRiceService.js";
 
 const serializeRecord = (record) => ({
@@ -66,6 +67,25 @@ export const addManagerRiceContribution = async (req, res) => {
     });
   } catch (error) {
     return handleRiceError(res, error, "Unable to add rice contribution");
+  }
+};
+
+export const editManagerRiceContribution = async (req, res) => {
+  try {
+    const result = await updateManagerRiceContribution({
+      account: req.account,
+      memberId: req.params.memberId,
+      contributionId: req.params.contributionId,
+      block: req.body?.block,
+      date: req.body?.date,
+      quantity: req.body?.quantity,
+    });
+    return res.status(200).json({
+      success: true,
+      contribution: serializeRecord(result.contribution),
+    });
+  } catch (error) {
+    return handleRiceError(res, error, "Unable to edit rice contribution");
   }
 };
 

@@ -23,7 +23,6 @@ const riceContributionSchema = new mongoose.Schema(
     quantity: {
       type: Number,
       required: true,
-      min: 0.0001,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

@@ -316,10 +316,13 @@ test("rice contributions persist idempotently and validate member, date, and qua
   assert.equal(first.duplicate, false);
   assert.equal(retry.duplicate, true);
   assert.equal(models.state.contributions.length, 1);
-  await assert.rejects(
-    createManagerRiceContribution({ ...input, quantity: -1, idempotencyKey: "rice-contribution-2" }),
-    { statusCode: 400 }
-  );
+  const negativeAdjustment = await createManagerRiceContribution({
+    ...input,
+    quantity: -1,
+    idempotencyKey: "rice-contribution-2",
+  });
+  assert.equal(negativeAdjustment.duplicate, false);
+  assert.equal(models.state.contributions.length, 2);
   await assert.rejects(
     createManagerRiceContribution({ ...input, date: "2026-02-30", idempotencyKey: "rice-contribution-3" }),
     { statusCode: 400 }
