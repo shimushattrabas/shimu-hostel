@@ -115,7 +115,7 @@ function MonthlyBasicOverview({ apiBase = "/api/manager", onBack }) {
         <div>
           <strong>{data?.canPublish ? "Ready for monthly publication" : "Publication is currently locked"}</strong>
           <p>
-            Meal rate = Monthly meal expense / Total verified meals.
+            Meal rate = Monthly meal expense / Total counted meals.
             {" "}Basic payment = House rent + next-month additions + minimum-meal payment + meal outstanding balance.
           </p>
           {!data?.canPublish && (
@@ -126,7 +126,7 @@ function MonthlyBasicOverview({ apiBase = "/api/manager", onBack }) {
 
       <section className={styles.summaryGrid}>
         <article><span>Month meal expense</span><strong>{formatMoney(data?.mealExpenseTotal)}</strong></article>
-        <article><span>Total verified meals</span><strong>{formatCount(data?.totalMealCount)}</strong></article>
+        <article><span>Total counted meals</span><strong>{formatCount(data?.totalMealCount)}</strong></article>
         <article><span>Calculated meal rate</span><strong>{formatMoney(data?.mealRate)}</strong></article>
         <article><span>Published status</span><strong>{data?.published ? "Published" : "Draft preview"}</strong></article>
       </section>
@@ -174,6 +174,7 @@ function MonthlyBasicOverview({ apiBase = "/api/manager", onBack }) {
                       <th>Khala</th>
                       <th>Other</th>
                       <th>Min. meals</th>
+                      <th>Actual meals</th>
                       <th>Counted meals</th>
                       <th>Feast meal</th>
                       <th>Meal rate</th>
@@ -208,6 +209,7 @@ function MonthlyBasicOverview({ apiBase = "/api/manager", onBack }) {
                           <td>{formatMoney(member.khalaAmount)}</td>
                           <td>{formatMoney(member.otherAmount)}</td>
                           <td>{formatCount(member.minimumMealCount)}</td>
+                          <td>{formatCount(member.mealCount)}</td>
                           <td>{formatCount(member.countedMealCount)}</td>
                           <td>{formatMoney(member.feastMealAmount)}</td>
                           <td>{formatMoney(member.mealRate)}</td>

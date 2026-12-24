@@ -134,9 +134,13 @@ export const getMonthlyBasicOverview = async ({
     riceByMember.set(id, (riceByMember.get(id) || 0) + quantityUnits);
   }
 
+  const billingByMember = new Map(nextBillings.map((item) => [String(item.member), item]));
   let totalMealCount = 0;
-  for (const record of mealRecords) {
-    totalMealCount += sumMealRecords([record]).mealCount;
+  for (const member of members) {
+    const id = String(member._id);
+    const actualMealCount = sumMealRecords(mealRecordsByMember.get(id) || []).mealCount;
+    const minimumMealCount = Number(billingByMember.get(id)?.minimumMealCount || 0);
+    totalMealCount += Math.max(actualMealCount, minimumMealCount);
   }
   const mealExpenseTotal = fromMinorUnits(mealExpenseMinor);
   const mealRateMinor = totalMealCount > 0
@@ -144,7 +148,6 @@ export const getMonthlyBasicOverview = async ({
     : 0;
   const mealRate = fromMinorUnits(mealRateMinor);
 
-  const billingByMember = new Map(nextBillings.map((item) => [String(item.member), item]));
   const memberRows = members.map((member) => {
     const id = String(member._id);
     const mealTotals = sumMealRecords(mealRecordsByMember.get(id) || []);

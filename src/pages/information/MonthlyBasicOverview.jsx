@@ -59,6 +59,7 @@ export default function PublishedMonthlyBasicOverview({ onBack }) {
         <article><span>Khala</span><strong>{formatMoney(member.khalaAmount)}</strong></article>
         <article><span>Other</span><strong>{formatMoney(member.otherAmount)}</strong></article>
         <article><span>Minimum meals</span><strong>{member.minimumMealCount}</strong></article>
+        <article><span>Actual meals</span><strong>{member.mealCount}</strong></article>
         <article><span>Counted meals</span><strong>{member.countedMealCount}</strong></article>
         <article><span>Feast meal</span><strong>{formatMoney(member.feastMealAmount)}</strong></article>
         <article><span>Meal cost</span><strong>{formatMoney(member.mealCost)}</strong></article>
